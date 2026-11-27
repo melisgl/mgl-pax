@@ -720,22 +720,35 @@ Now let's examine the most important pieces.
 
     **Entries**
 
-    `ENTRIES` consists of docstrings and references in any order.
-    Docstrings are arbitrary strings in Markdown format.
+    `ENTRIES` consists of docstrings, references and dynamically generated
+    "splices" thereof in any order.
 
-    References are `XREF`s given in the form `(NAME LOCATIVE)`.
-    For example, `(FOO FUNCTION)` refers to the function `FOO`, `(@BAR
-    SECTION)` says that `@BAR` is a subsection of this
-    one. `(BAZ (METHOD (T T T)))` refers to the default method of the
-    three argument generic function `BAZ`. `(FOO FUNCTION)` is
-    equivalent to `(FOO (FUNCTION))`. See the DRef Introduction
-    for more.
+    - Docstrings are arbitrary strings in Markdown format.
 
-    The same name may occur in multiple references, typically with
-    different locatives, but this is not required.
+    - References are `XREF`s given in the form `(NAME LOCATIVE)`.
+      For example, `(FOO FUNCTION)` refers to the function `FOO`, `(@BAR
+      SECTION)` says that `@BAR` is a subsection of this
+      one. `(BAZ (METHOD (T T T)))` refers to the default method of the
+      three argument generic function `BAZ`. `(FOO FUNCTION)` is
+      equivalent to `(FOO (FUNCTION))`. See the DRef Introduction
+      for more.
 
-    The references are not `LOCATE`d until documentation is generated, so
-    they may refer to things yet to be defined.
+        The same name may occur in multiple references, typically with
+        different locatives, but this is not required.
+
+        The references are not `LOCATE`d until documentation is generated,
+        so they may refer to things yet to be defined.
+
+    - Splices consist of two elements: the `:SPLICE` keyword followed by a
+      form that evaluates to a list of docstrings and references as
+      described above. The returned list is spliced in the spirit of
+      `,@` into the `ENTRIES` list. The spliced form is evaluated every
+      time [`SECTION-ENTRIES`][d850] is accessed (e.g. when
+      [Generating Documentation][2c93]) Example:
+
+            :splice (list (if (find-package "ABC")
+                              (read-from-string "(abc:foo function)")
+                              "ABC is not loaded."))
 
     **Exporting**
 
@@ -751,6 +764,8 @@ Now let's examine the most important pieces.
     See [`DEFINE-PACKAGE`][63f3] if you use the export feature. The idea with
     conflating documentation and exporting is to force documentation of
     all exported symbols and to reduce duplication.
+
+    > *Note*: Names in references from splices are not exported.
 
     **Misc**
 
@@ -5263,7 +5278,7 @@ presented.
 - \[function\] **SECTION-ENTRIES** *SECTION*
 
     A list of Markdown docstrings and `XREF`s in the order they
-    occurred in [`DEFSECTION`][72b4].
+    occurred in [`DEFSECTION`][72b4]. `:SPLICE`s are reevaluated.
 
 <a id="x-28MGL-PAX-3A-40GLOSSARY-TERMS-20MGL-PAX-3ASECTION-29"></a>
 

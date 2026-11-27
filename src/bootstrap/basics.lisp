@@ -22,22 +22,35 @@
 
   **Entries**
 
-  ENTRIES consists of docstrings and references in any order.
-  Docstrings are arbitrary strings in Markdown format.
+  ENTRIES consists of docstrings, references and dynamically generated
+  \"splices\" thereof in any order.
 
-  References are [XREF][class]s given in the form `(NAME LOCATIVE)`.
-  For example, `(FOO FUNCTION)` refers to the function `FOO`, `(@BAR
-  SECTION)` says that `@BAR` is a subsection of this
-  one. `(BAZ (METHOD (T T T)))` refers to the default method of the
-  three argument generic function `BAZ`. `(FOO FUNCTION)` is
-  equivalent to `(FOO (FUNCTION))`. See the DRef DREF::@INTRODUCTION
-  for more.
+  - Docstrings are arbitrary strings in Markdown format.
 
-  The same name may occur in multiple references, typically with
-  different DREF::@LOCATIVEs, but this is not required.
+  - References are [XREF][class]s given in the form `(NAME LOCATIVE)`.
+    For example, `(FOO FUNCTION)` refers to the function `FOO`, `(@BAR
+    SECTION)` says that `@BAR` is a subsection of this
+    one. `(BAZ (METHOD (T T T)))` refers to the default method of the
+    three argument generic function `BAZ`. `(FOO FUNCTION)` is
+    equivalent to `(FOO (FUNCTION))`. See the DRef DREF::@INTRODUCTION
+    for more.
 
-  The references are not LOCATEd until documentation is generated, so
-  they may refer to things yet to be defined.
+      The same name may occur in multiple references, typically with
+      different DREF::@LOCATIVEs, but this is not required.
+
+      The references are not LOCATEd until documentation is generated,
+      so they may refer to things yet to be defined.
+
+  - Splices consist of two elements: the :SPLICE keyword followed by a
+    form that evaluates to a list of docstrings and references as
+    described above. The returned list is spliced in the spirit of
+    `,@` into the ENTRIES list. The spliced form is evaluated every
+    time SECTION-ENTRIES is accessed (e.g. when
+    @GENERATING-DOCUMENTATION) Example:
+
+          :splice (list (if (find-package \"ABC\")
+                            (read-from-string \"(abc:foo function)\")
+                            \"ABC is not loaded.\"))
 
   **Exporting**
 
@@ -53,6 +66,8 @@
   See DEFINE-PACKAGE if you use the export feature. The idea with
   conflating documentation and exporting is to force documentation of
   all exported symbols and to reduce duplication.
+
+  > _Note_: Names in references from splices are not exported.
 
   **Misc**
 
@@ -128,9 +143,13 @@
   (and (listp obj) (= (length obj) 2)))
 
 (defun check-section-entries (entries section-name)
-  (loop for entry in entries
-        do (unless (or (stringp entry) (ref-list-p entry))
-             (malformed-ref-list-in-section-error "entry" entry section-name))))
+  (loop while entries
+        do (let ((entry (pop entries)))
+             (if (eq entry :splice)
+                 (pop entries)
+                 (unless (or (stringp entry) (ref-list-p entry))
+                   (malformed-ref-list-in-section-error "entry"
+                                                        entry section-name))))))
 
 (defun check-link-title-to (link-title-to section-name)
   (unless (or (null link-title-to)
@@ -176,12 +195,16 @@
              'defsection section-name package))
     (when (exportablep section-name package1 section-name 'section)
       (export section-name package1))
-    (dolist (entry entries)
-      (when (listp entry)
-        (destructuring-bind (name locative) entry
-          (when (and (symbolp name)
-                     (exportablep section-name package1 name locative))
-            (export name package1)))))))
+    (loop while entries
+          do (let ((entry (pop entries)))
+               (cond ((eq entry :splice)
+                      (pop entries))
+                     ((listp entry)
+                      (destructuring-bind (name locative) entry
+                        (when (and (symbolp name)
+                                   (exportablep section-name package1
+                                                name locative))
+                          (export name package1)))))))))
 
 (defvar *on-exporting-non-accessible* nil)
 

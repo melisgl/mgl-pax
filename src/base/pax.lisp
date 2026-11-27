@@ -30,12 +30,24 @@
 
 (defun section-entries (section)
   "A list of Markdown docstrings and [XREF][class]s in the order they
-  occurred in DEFSECTION."
+  occurred in DEFSECTION. :SPLICEs are reevaluated."
   (let ((%entries (slot-value section '%entries)))
-    (if (eq (first %entries) '%to-xref)
-        (setf (slot-value section '%entries)
-              (mapcar #'section-entry-to-xref (rest %entries)))
-        %entries)))
+    (cond ((find :splice %entries)
+           (assert (eq (pop %entries) '%to-xref))
+           (splice-section-entries %entries))
+          ((eq (first %entries) '%to-xref)
+           (setf (slot-value section '%entries)
+                 (mapcar #'section-entry-to-xref (rest %entries))))
+          (t
+           %entries))))
+
+(defun splice-section-entries (entries)
+  (mapcar #'section-entry-to-xref
+          (loop while entries
+                append (let ((entry (pop entries)))
+                         (if (eq entry :splice)
+                             (eval (pop entries))
+                             (list entry))))))
 
 (defun section-entry-to-xref (entry)
   (if (listp entry)

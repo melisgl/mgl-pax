@@ -1655,7 +1655,27 @@ docstring</li>
 (deftest test-section ()
   (check-head "PAX::@INTRODUCTION" "Introduction" :format :plain)
   (check-head "PAX::@INTRODUCTION" "Introduction")
-  (check-head "PAX::@INTRODUCTION" "Introduction" :format :html))
+  (check-head "PAX::@INTRODUCTION" "Introduction" :format :html)
+  (test-splice))
+
+(defparameter *splice* '((foo function)))
+
+(defsection @spliced ()
+  "a"
+  :splice *splice*)
+
+(defun unxref (entries)
+  (loop for entry in entries
+        collect (if (typep entry 'xref)
+                    (list (xref-name entry) (xref-locative entry))
+                    entry)))
+
+(deftest test-splice ()
+  (is (equal (unxref (section-entries @spliced))
+             '("a" (foo function))))
+  (let ((*splice* '((foo2 function) (foo3 function))))
+    (is (equal (unxref (section-entries @spliced))
+               '("a" (foo2 function) (foo3 function))))))
 
 (deftest test-glossary-term ()
   (with-test ("external links")
