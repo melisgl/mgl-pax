@@ -2335,9 +2335,16 @@
     ht))
 
 (defun hyperspec-glossary-entry-anchor (title)
-  (if (string= title "()")
-      "OPCP"
-      (string-downcase (substitute #\_ #\Space title))))
+  (with-output-to-string (out)
+    (loop for char across title
+          do (case char
+               ((#\*) (write-string "st" out))
+               ((#\+) (write-string "pl" out))
+               ((#\/) (write-string "sl" out))
+               ((#\() (write-string "OP" out))
+               ((#\)) (write-string "CP" out))
+               ((#\Space) (write-char #\_ out))
+               (t (write-char (char-downcase char) out))))))
 
 (defun hyperspec-glossary-entry-filename-part (title)
   (let ((char (aref title 0)))
