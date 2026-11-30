@@ -466,8 +466,8 @@
   issue summaries in the Common Lisp HyperSpec. These have no source
   location so @M-. will not work. What works is linking in
   documentation, including @BROWSING-LIVE-DOCUMENTATION. The generated
-  links are relative to *DOCUMENT-HYPERSPEC-ROOT* and work even if
-  *DOCUMENT-LINK-TO-HYPERSPEC* is NIL. All matching is
+  links are relative to *DOCUMENT-HYPERSPEC-ROOT*. Explicit CLHS links
+  are not subject to *DOCUMENT-LINK-TO-HYPERSPEC*. All matching is
   case-insensitive.
 
   - *definitions*: These are typically unnecessary as DOCUMENT will
@@ -478,22 +478,37 @@
     everything is linkable, so using the CLHS link bypasses the page
     with the definition in the running Lisp.
 
-      - *unambiguous definition*: `[pprint][clhs]` ([pprint][clhs])
+      - *fully specified locative* links to the only definition in the
+         HyperSpec if any:
 
-      - *disambiguation page*: `[function][clhs]` ([function][clhs])
+          `[FUNCTION][(clhs class)]` _renders as_ [FUNCTION][(clhs class)]
 
-      - *specific*: `[function][(clhs class)]` ([function][(clhs class)])
+      - *plain CLHS locatives with exactly one matching definition* in
+         the HyperSpec link to that definition:
+
+          `[PPRINT][clhs]` _renders as_ [PPRINT][clhs]
+
+      - *plain CLHS locatives with 0 or more than 1 definition* in the
+         HyperSpec do not link:
+
+          `[FUNCTION][clhs]` _renders as_ [FUNCTION][clhs]
+
+          This link is ambiguous because `\FUNCTION` names a [special
+          operator][function (clhs macro)] and a [system
+          class][function (clhs class)] among other things.
+
 
   - *glossary terms*:
 
-      - `[lambda list][(clhs glossary-term)]`
-        ([lambda list][(clhs glossary-term)])
+      - `[lambda list][(clhs glossary-term)]` _renders as_
+        [lambda list][(clhs glossary-term)]
 
   - *issues*:
 
-      - `[ISSUE:AREF-1D][clhs]` ([ISSUE:AREF-1D][clhs])
+      - `[ISSUE:AREF-1D][clhs]` _renders as_ [ISSUE:AREF-1D][clhs]
 
-      - `[ISSUE:AREF-1D][(clhs section)]` ([ISSUE:AREF-1D][clhs])
+      - `[ISSUE:AREF-1D][(clhs section)]` _renders as_
+        [ISSUE:AREF-1D][clhs]
 
   - *issue summaries*: These render
      as ([SUMMARY:CHARACTER-PROPOSAL:2-6-5][clhs]):

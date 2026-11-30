@@ -2862,12 +2862,17 @@
 
 (defvar/auto *document-hyperspec-root*
   "http://www.lispworks.com/documentation/HyperSpec/"
-  """A \URL to the Common Lisp HyperSpec.
-  The \URL may not have a scheme, in which case `file` is assumed.
+  """The \URL to the Common Lisp HyperSpec or the Metaspec. The \URL may
+  not have a scheme, in which case `file` is assumed.
+
+  In its full form, this is either `(:HYPERSPEC <URL>)` or `(:METASPEC
+  <URL>)`. If a string, then :HYPERSPEC is assumed.
+
+  To use the Metaspec, set this to e.g. `(:METASPEC "https://metaspec.dev/")`.
 
   The default value is the canonical location. When [invoked from
   Emacs][ @browsing-live-documentation], the Elisp variable
-  `common-lisp-hyperspec-root` is in effect.""")
+  `mgl-pax-hyperspec-root` is in effect.""")
 
 (defun find-clhs-url (dref)
   (when (eq (dref-locative-type dref) 'clhs)

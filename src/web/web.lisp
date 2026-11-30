@@ -126,33 +126,35 @@
 ;;;; HyperSpec
 
 ;;; The previous hyperspec root with which ENSURE-WEB-SERVER was
-;;; called.
+;;; called. Same format as *DOCUMENT-HYPERSPEC-ROOT*.
 (defvar *web-hyperspec-root* nil)
 
-;;; Dispatcher if the hyperspec is published via this web server.
+;;; Dispatcher if the hyperspec is published via this web server
 (defvar *hyperspec-dispatch-table* ())
 
-;;; The *DOCUMENT-HYPERSPEC-ROOT* to use when DOCUMENTing.
+;;; The *DOCUMENT-HYPERSPEC-ROOT* to use when DOCUMENTing. This is
+;;; *WEB-HYPERSPEC-ROOT*, unless that's a file: URL, in which case we
+;;; publish the files through our web server under "/CLHS/" because by
+;;; default, Chrome and Firefox don't allow linking or redirection
+;;; from a http: URL to a file: URL.
 (defvar *web-document-hyperspec-root* nil)
 
 (defun set-web-hyperspec-root (hyperspec-root)
   (unless (equal hyperspec-root *web-hyperspec-root*)
     (setq *web-hyperspec-root* hyperspec-root)
     ;; Treat normal file names as file URLs.
-    (if (equal (or (ignore-errors (split-url hyperspec-root))
-                   "file")
-               "file")
-        ;; By default, Chrome and Firefox don't allow linking or
-        ;; redirection from a http: URL to a file: URL, so we publish
-        ;; the files under CLHS/.
-        (let ((path (or (ignore-errors (nth-value 2 (split-url hyperspec-root)))
-                        hyperspec-root)))
-          (setq *hyperspec-dispatch-table*
-                (list (hunchentoot:create-folder-dispatcher-and-handler
-                       "/CLHS/" path)))
-          (setq *web-document-hyperspec-root* "/CLHS/"))
-        (setq *hyperspec-dispatch-table* ()
-              *web-document-hyperspec-root* hyperspec-root))))
+    (multiple-value-bind (kind url) (parse-hyperspec-root hyperspec-root)
+      (if (equal (or (ignore-errors (split-url url)) "file")
+                 "file")
+          (let ((path (or (ignore-errors (nth-value 2 (split-url url)))
+                          url)))
+            (setq *hyperspec-dispatch-table*
+                  (list (hunchentoot:create-folder-dispatcher-and-handler
+                         "/CLHS/" path)))
+            (setq *web-document-hyperspec-root*
+                  (make-hyperspec-root kind "/CLHS/")))
+          (setq *hyperspec-dispatch-table* ()
+                *web-document-hyperspec-root* hyperspec-root)))))
 
 
 ;;;; Web server
@@ -241,8 +243,15 @@
         (*document-hyperspec-root*
           (cond ((null *web-document-hyperspec-root*)
                  *document-hyperspec-root*)
-                ((equal *web-document-hyperspec-root* "/CLHS/")
-                 (format nil "~A/CLHS/" (web-base-url)))
+                ;; Without this branch, we'd end up doing
+                ;; (HUNCHENTOOT:REDIRECT "file:/CLHS/f_write.html")
+                ;; when e.g. clicking on CLHS link on a disambiguation
+                ;; page.
+                ((equal (hyperspec-root-root *web-document-hyperspec-root*)
+                        "/CLHS/")
+                 (make-hyperspec-root
+                  (hyperspec-root-kind *web-document-hyperspec-root*)
+                  (format nil "~A/CLHS/" (web-base-url))))
                 (t
                  *web-document-hyperspec-root*)))
         (*read-eval* nil))

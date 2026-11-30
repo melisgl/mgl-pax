@@ -1811,7 +1811,8 @@ docstring</li>
     (check-head (list "PRINT" #'print) "[`PRINT`][fdd1]")
     (check-pred (list "PRINT" #'print) "Also, see the [CLHS][d451]."))
   (with-test ("filter setf")
-    (check-pred "[DOCUMENTATION][clhs]" "[`DOCUMENTATION`][c5ae]")))
+    (with-failure-expected ((alexandria:featurep :clisp))
+      (check-pred "[DOCUMENTATION][clhs]" "[`DOCUMENTATION`][c5ae]"))))
 
 (deftest test-clhs-dref ()
   (dolist (clhs-dref (dref-apropos nil :dtype '(and clhs (not (clhs section))

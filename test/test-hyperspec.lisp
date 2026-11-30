@@ -1,5 +1,9 @@
 (in-package :mgl-pax-test)
 
+(deftest test-hyperspec ()
+  (test-hyperspec-files)
+  (test-metaspec-issues))
+
 (defparameter *clhs-body-files*
   '("00_" "01_aa" "01_ab" "01_a" "01_b" "01_c"
     "01_daa" "01_daba" "01_dabb" "01_dabc" "01_dab" "01_dac"
@@ -253,14 +257,24 @@
     "v_rd_sup" "v_rdtabl" "v_rnd_st" "v_short_" "v_sl_sls" "v__stst_"
     "v_termin" "v_t"))
 
+(defun extract-clhs-body-part (filename)
+  (let ((end (- (length filename) 4)))
+    (assert (string= filename "Body/" :end1 5))
+    (assert (string= filename ".htm" :start1 end))
+    (subseq filename 5 end)))
+
+(defun clhs-body-part-to-file (part)
+  (format nil "Body/~A.htm" part))
+
 (defparameter *files-with-definitions*
   (remove-duplicates
-   (append (remove-if-not #'stringp
-                          (mapcar #'third pax::*hyperspec-definitions*))
+   (append (mapcar #'extract-clhs-body-part
+                   (remove-if-not #'stringp
+                                  (mapcar #'third pax::*hyperspec-definitions*)))
            (mapcar #'first pax::*hyperspec-sections*))
    :test #'equal))
 
-(deftest test-hyperspec ()
+(deftest test-hyperspec-files ()
   ;; Check that all each file under "Body/" has at least one section
   ;; or definition associated with it. The "26_glo_?" pages use
   ;; another mechanism. That leaves only the disambiguation pages
@@ -284,3 +298,9 @@
          "h_glossa")))
   (is (endp (set-difference *files-with-definitions* *clhs-body-files*
                             :test #'string=))))
+
+(deftest test-metaspec-issues ()
+  (dolist (entry pax::*hyperspec-issue-summaries*)
+    (pax::metaspec-issue-file-name (first entry)))
+  (dolist (entry pax::*hyperspec-issues*)
+    (pax::metaspec-issue-file-name (first entry))))
