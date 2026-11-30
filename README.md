@@ -2894,7 +2894,10 @@ documented (and thus among the links).
 
 4. Non-[linkable][7eb5] definitions are removed.
 
-5. If the definitions include a `GENERIC-FUNCTION`, then
+5. If there is a definition with a non-`SETF` locative, then all
+definitions with a `SETF` locative are filtered out.
+
+6. If the definitions include a `GENERIC-FUNCTION`, then
 all definitions with `LOCATIVE-TYPE` `METHOD`,
 `ACCESSOR`, `READER` and `WRITER` are
 removed to avoid linking to a possibly large number of methods.

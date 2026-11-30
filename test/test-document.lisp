@@ -1809,7 +1809,9 @@ docstring</li>
                 "[`PRINT`][d451] [`PRINT`][d451]"))
   (with-test ("filter clhs for stuff being documented")
     (check-head (list "PRINT" #'print) "[`PRINT`][fdd1]")
-    (check-pred (list "PRINT" #'print) "Also, see the [CLHS][d451].")))
+    (check-pred (list "PRINT" #'print) "Also, see the [CLHS][d451]."))
+  (with-test ("filter setf")
+    (check-pred "[DOCUMENTATION][clhs]" "[`DOCUMENTATION`][c5ae]")))
 
 (deftest test-clhs-dref ()
   (dolist (clhs-dref (dref-apropos nil :dtype '(and clhs (not (clhs section))
@@ -2156,7 +2158,7 @@ docstring</li>
                   :format :md-w3m)))
   (when (null (dref 'otherwise 'macro nil))
     (with-test ("if no live definition, then link to CLHS")
-      (check-head "[otherwise][]" "[otherwise][b23d]" :format :md-w3m))))
+      (check-head "[otherwise][]" "[otherwise][1686]" :format :md-w3m))))
 
 (deftest test-document/live/object ()
   (check-head "[PAX][package] [MGL-PAX][package] [`mgl-pax`][asdf:system]"

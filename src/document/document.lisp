@@ -2091,7 +2091,9 @@
 
   4. Non-[@LINKABLE][] definitions are removed.
 
-  5. [filter-method-targets function][docstring]
+  5. [filter-setf-targets function][docstring]
+
+  6. [filter-method-targets function][docstring]
 
   If at most a single definition remains, then the output is the same
   as with a @SPECIFIC-LINK.
@@ -2113,10 +2115,11 @@
 
 (defun drefs-to-targets/unspecific (drefs)
   (filter-method-targets
-   (drefs-to-targets
-    (filter-locative-drefs
-     (maybe-filter-clhs-drefs
-      (replace-go-targets drefs))))))
+   (filter-setf-targets
+    (drefs-to-targets
+     (filter-locative-drefs
+      (maybe-filter-clhs-drefs
+       (replace-go-targets drefs)))))))
 
 (defun replace-go-targets (drefs)
   (mapcar #'replace-go-target drefs))
@@ -2137,6 +2140,19 @@
 (defun string-based-dref-p (dref)
   (stringp (dref-name dref)))
 
+(defun filter-setf-targets (targets)
+  "If there is a definition with a non-SETF locative, then all
+  definitions with a SETF locative are filtered out."
+  (flet ((setf-target-p (target)
+           (let ((dref (target-dref target)))
+             (or (typep dref 'setf-dref)
+                 (and (typep dref 'clhs-dref)
+                      (member (locative-type (dref-locative-args dref))
+                              '(setf setf-function setf-generic-function)))))))
+    (when (find-if-not #'setf-target-p targets)
+      (setq targets (remove-if #'setf-target-p targets)))
+    targets))
+
 (defun filter-method-targets (targets)
   "If the definitions include a [GENERIC-FUNCTION][locative], then
   all definitions with LOCATIVE-TYPE [METHOD][locative],
@@ -2144,8 +2160,7 @@
   removed to avoid linking to a possibly large number of methods."
   (flet ((non-method-targets ()
            (remove-if (lambda (target)
-                        (member (target-locative-type target)
-                                '(accessor reader writer method)))
+                        (typep (target-dref target) 'method-dref))
                       targets)))
     (cond
       ;; If in doubt, prefer the generic function to methods.
