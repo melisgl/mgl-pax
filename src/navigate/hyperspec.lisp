@@ -192,7 +192,7 @@
     (cadr function "f_car_c")
     (call-arguments-limit constant "v_call_a")
     (call-method macro "m_call_m")
-    (call-next-method (go (defmethod macro)) "f_call_n")
+    (call-next-method (go (defmethod (clhs macro))) "f_call_n")
     (car function "f_car_c")
     (case macro "m_case_")
     (catch operator "s_catch")
@@ -243,6 +243,9 @@
     (cis function "f_cis")
     (class class "t_class")
     (class-name generic-function "f_class_")
+    ;; FIXME: Because this doesn't have a disambiguation page,
+    ;; [DOCUMENTATION][clhs] only looks specific, but it's ambiguous.
+    #+nil
     (class-name setf-generic-function "f_opsetf")
     (class-of function "f_clas_1")
     (clear-input function "f_clear_")
@@ -346,6 +349,8 @@
     (do-external-symbols macro "m_do_sym")
     (do-symbols macro "m_do_sym")
     (documentation generic-function "f_docume")
+    #+nil
+    (documentation setf-generic-function "f_docume")
     (dolist macro "m_dolist")
     (dotimes macro "m_dotime")
     (double-float type "t_short_")
@@ -646,7 +651,7 @@
     (namestring function "f_namest")
     (nbutlast function "f_butlas")
     (nconc function "f_nconc")
-    (next-method-p (go (defmethod clhs)) "f_next_m")
+    (next-method-p (go (defmethod (clhs macro))) "f_next_m")
     (nil constant "v_nil")
     (nil type "t_nil")
     (nintersection function "f_isec_")
@@ -687,7 +692,7 @@
     (optimize declaration "d_optimi")
     (or macro "m_or")
     (or type "t_or")
-    (otherwise macro "m_case_")
+    (otherwise (go (case (clhs macro))) "m_case_")
     (output-stream-p function "f_in_stm")
     (package class "t_pkg")
     (package-error condition "e_pkg_er")
@@ -881,6 +886,7 @@
     (speed declaration "d_optimi")
     (sqrt function "f_sqrt_")
     (stable-sort function "f_sort_")
+    (standard method-combination "07_ffb")
     (standard-char type "t_std_ch")
     (standard-char-p function "f_std_ch")
     (standard-class class "t_std_cl")

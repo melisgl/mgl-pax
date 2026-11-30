@@ -1753,7 +1753,7 @@ docstring</li>
   (check-head "[T][constant]" "[`T`][fe21]")
   (check-head "LAMBDA" "[`LAMBDA`][650d]")
   (with-failure-expected ((alexandria:featurep :clisp))
-    (check-head "CLASS-NAME" "`CLASS-NAME`([`0`][b679] [`1`][03fa])"))
+    (check-head "CLASS-NAME" "[`CLASS-NAME`][03fa]"))
   (check-pred #'print (lambda (output)
                         (search "- \\[function\\] **PRINT**" output))))
 
@@ -1798,8 +1798,8 @@ docstring</li>
                   "[`DOCUMENTATION`][68f1]")))
   (when (null (dref 'otherwise 'macro nil))
     (with-test ("if no live definition, then link to CLHS")
-      (check-head "[otherwise][macro]" "[otherwise][c9ce]")
-      (check-head "[OTHERWISES][macro]" "[`OTHERWISE`s][c9ce]")))
+      (check-head "[otherwise][]" "[otherwise][b23d]")
+      (check-head "[OTHERWISES][]" "[`OTHERWISE`s][b23d]")))
   (with-test ("explicit definition link always works")
     (check-head "[PRINT][pax:clhs]" "[`PRINT`][d451]"))
   (with-test ("clhs fallback link is EQ to explicit link")
@@ -2156,7 +2156,7 @@ docstring</li>
                   :format :md-w3m)))
   (when (null (dref 'otherwise 'macro nil))
     (with-test ("if no live definition, then link to CLHS")
-      (check-head "[otherwise][macro]" "[otherwise][c9ce]" :format :md-w3m))))
+      (check-head "[otherwise][]" "[otherwise][b23d]" :format :md-w3m))))
 
 (deftest test-document/live/object ()
   (check-head "[PAX][package] [MGL-PAX][package] [`mgl-pax`][asdf:system]"

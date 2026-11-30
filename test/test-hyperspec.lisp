@@ -278,6 +278,9 @@
          "a_logica" "a_member" "a_method" "a_mod" "a_muffle" "a_nil" "a_not"
          "a_null" "a_or" "a_pl" "a_pn" "a_ration" "a_setf" "a_sl" "a_st"
          "a_store_" "a_string" "a_t" "a_type" "a_use_va" "a_values"
-         "a_vector" "h_glossa")))
+         "a_vector"
+         ;; (CLASS-NAME SETF-GENERIC-FUNCTION)
+         "f_opsetf"
+         "h_glossa")))
   (is (endp (set-difference *files-with-definitions* *clhs-body-files*
                             :test #'string=))))
