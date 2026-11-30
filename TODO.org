@@ -97,7 +97,7 @@ Maybe this could be reserved for when there is a HOME-SECTION (so
 written-with-pax-in-mind can be assumed)?
 
 Notes:
-- 3bmd's smart quote escaping does't roundtrip.
+- 3bmd's smart quote escaping doesn't roundtrip.
 - 3bmd's smart quote includes lots of stuff (e.g. arrows).
 - Pandoc markdown+smart to pdf works nicely except where we output
   code as non-code (e.g. in the bullet line "- [function] ...")
@@ -111,10 +111,9 @@ apparent that sanitization is happening.
 so that one can write "X is a STRING" without having to disambiguate
 with "X is a [STRING][class]". Even less important now that PAX links
 to CLHS disambiguation pages.
-** MAYBE use https://codeberg.org/dlowe/metaspectre for something?
-Or just link to metaspec.dev instead of the hyperspec? They have
-different URL structure though. It would be nice if metaspec.dev were
-a drop-in for the hyperspec (with possibly more pages).
+** MAYBE Live metaspectre-based docs?
+This would allow the spec "definitions" to be listed on the PAX
+disambiguation page with arglist, docstring.
 ** TODO linking in arglist default values is broken
 We can't disambiguate 100% correctly: &KEY (TYPE 'FUNCTION), which can
 clutter the index.

@@ -14,6 +14,8 @@
 ;;;;
 ;;;; - `mgl-pax-web-server-port'
 ;;;;
+;;;; - `mgl-pax-hyperspec-root'
+;;;;
 ;;;; Backend-specific key bindings setup (see MGL-PAX::@EMACS-KEYS):
 ;;;;
 ;;;; - `mgl-pax-hijack-slime-doc-keys' variable and function
@@ -240,10 +242,10 @@ other mgl-pax commands in interactive use."
     (read (current-buffer))))
 
 ;;; See MGL-PAX::CHECK-PAX-ELISP-VERSION.
-(defvar mgl-pax-version nil)
-;;; The next line is `(setq mgl-pax-version (mgl-pax-read-version))`
-;;; in the sources, which gets replaced by the version in
-;;; `version.lisp-expr` by MGL-PAX:INSTALL-PAX-ELISP.
+(defvar mgl-pax-version)
+;;; The next line must be `(setq mgl-pax-version
+;;; (mgl-pax-read-version))' in the sources, which gets replaced by
+;;; the version in `version.lisp-expr` by MGL-PAX:INSTALL-PAX-ELISP.
 (setq mgl-pax-version (mgl-pax-read-version))
 
 ;;; Check that the Elisp and CL PAX versions match, ensure that
@@ -256,12 +258,12 @@ other mgl-pax commands in interactive use."
 ;;; the immediately containing function was `called-interactively-p'
 ;;; (and `mgl-pax-autoload' is true, of course).
 ;;;
-;;; If the ASDF-SYSTEM is `:mgl-pax/document' and `(mgl-pax-use-w3m)`
+;;; If the ASDF-SYSTEM is `:mgl-pax/document' and `(mgl-pax-use-w3m)'
 ;;; is nil, then `:mgl-pax/web' is loaded instead and the web server
 ;;; is started.
 (cl-defmacro mgl-pax-with-component
-    ((asdf-system &optional
-                  (interactivep `(called-interactively-p 'any))) &body body)
+    ((asdf-system &optional (interactivep `(called-interactively-p 'any)))
+     &body body)
   (declare (indent 1))
   `(let* ((asdf-system (if (and (eq ',asdf-system :mgl-pax/document)
                                 (not (mgl-pax-use-w3m)))
@@ -386,16 +388,35 @@ See `mgl-pax-autoload'. If nil, then a free port will be used."
   :type 'natnum
   :group 'mgl-pax)
 
+(defcustom mgl-pax-hyperspec-root nil
+  "A URL to the Common Lisp HyperSpec or Metaspec.
+May be `nil' (in which case `common-lisp-hyperspec-root' is used),
+a URL string (implicitly `:hyperspec'), or a list of the form
+`(:hyperspec URL)' or `(:metaspec URL)' (e.g. `(:metaspec
+\"https://metaspec.dev/\")')."
+  :type '(choice (const :tag "Use `common-lisp-hyperspec-root'" nil)
+                 (string :tag "HyperSpec URL")
+                 (list :tag "Tagged Spec URL"
+                       (choice (const :tag "HyperSpec" :hyperspec)
+                               (const :tag "Metaspec" :metaspec))
+                       (string :tag "URL")))
+  :group 'mgl-pax)
+
 (defun mgl-pax-use-w3m ()
   (eq (or mgl-pax-browser-function browse-url-browser-function)
       'w3m-browse-url))
 
 (defvar mgl-pax-web-server-base-url nil)
 
+(defun mgl-pax-hyperspec-root ()
+  (or mgl-pax-hyperspec-root
+      (and (boundp 'common-lisp-hyperspec-root)
+           common-lisp-hyperspec-root)))
+
 (defun mgl-pax-call-with-web-server/async (fn)
   (mgl-pax-eval-async
    `(mgl-pax::ensure-web-server-for-emacs
-     :hyperspec-root ',common-lisp-hyperspec-root
+     :hyperspec-root ',(mgl-pax-hyperspec-root)
      :port ,mgl-pax-web-server-port)
    (lambda (values)
      (if (eq (cl-first values) :error)
@@ -1194,7 +1215,7 @@ macro on that page."
 
 (cl-defun mgl-pax-call-document-for-emacs (url dir &key ok-cont abort-cont)
   (mgl-pax-eval-async
-   `(mgl-pax::document-for-emacs  ',url ',dir ',common-lisp-hyperspec-root)
+   `(mgl-pax::document-for-emacs  ',url ',dir ',(mgl-pax-hyperspec-root))
    (lambda (values)
      (if (eq (cl-first values) :url)
          (apply ok-cont (cl-rest values))
@@ -1219,8 +1240,7 @@ if the current page was generated from a PAX URL."
 
 (defun mgl-pax-call-redocument-for-emacs (file-url dir cont)
   (mgl-pax-eval-async
-   `(mgl-pax::redocument-for-emacs ',file-url ',dir
-                                   ',common-lisp-hyperspec-root)
+   `(mgl-pax::redocument-for-emacs ',file-url ',dir ',(mgl-pax-hyperspec-root))
    (lambda (values)
      (if (eq (cl-first values) :error)
          (error "%s" (cl-second values))

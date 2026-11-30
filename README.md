@@ -361,7 +361,7 @@ PAX is built on top of the DRef library. See <https://github.com/melisgl/dref>.
 
 - \[system\] **"mgl-pax"**
 
-    - *Version:* 0.6
+    - *Version:* 0.6.1
 
     - *Description:* Documentation system, browser, generator. See the
     [PAX Manual][2415].
@@ -1176,8 +1176,8 @@ in the context of [Generating Documentation][2c93]).
     issue summaries in the Common Lisp HyperSpec. These have no source
     location so [`M-.`][cb15] will not work. What works is linking in
     documentation, including [Browsing Live Documentation][a595]. The generated
-    links are relative to [`*DOCUMENT-HYPERSPEC-ROOT*`][f585] and work even if
-    [`*DOCUMENT-LINK-TO-HYPERSPEC*`][875e] is `NIL`. All matching is
+    links are relative to [`*DOCUMENT-HYPERSPEC-ROOT*`][f585]. Explicit `CLHS` links
+    are not subject to [`*DOCUMENT-LINK-TO-HYPERSPEC*`][875e]. All matching is
     case-insensitive.
 
     - *definitions*: These are typically unnecessary as [`DOCUMENT`][432c] will
@@ -1188,22 +1188,36 @@ in the context of [Generating Documentation][2c93]).
       everything is linkable, so using the `CLHS` link bypasses the page
       with the definition in the running Lisp.
 
-        - *unambiguous definition*: `[pprint][clhs]` ([pprint][6af6])
+        - *fully specified locative* links to the only definition in the
+           HyperSpec if any:
 
-        - *disambiguation page*: `[function][clhs]` ([function][aeb6])
+            `[FUNCTION][(clhs class)]` *renders as* [`FUNCTION`][119e]
 
-        - *specific*: `[function][(clhs class)]` ([function][119e])
+        - *plain `CLHS` locatives with exactly one matching definition* in
+           the HyperSpec link to that definition:
+
+            `[PPRINT][clhs]` *renders as* [`PPRINT`][6af6]
+
+        - *plain `CLHS` locatives with 0 or more than 1 definition* in the
+           HyperSpec do not link:
+
+            `[FUNCTION][clhs]` *renders as* [`FUNCTION`][aeb6]
+
+            This link is ambiguous because `FUNCTION` names a [special
+            operator][81f7] and a [system
+            class][119e] among other things.
 
     - *glossary terms*:
 
-        - `[lambda list][(clhs glossary-term)]`
-          ([lambda list][98ff])
+        - `[lambda list][(clhs glossary-term)]` *renders as*
+          [lambda list][98ff]
 
     - *issues*:
 
-        - `[ISSUE:AREF-1D][clhs]` ([ISSUE:AREF-1D][63ef])
+        - `[ISSUE:AREF-1D][clhs]` *renders as* [ISSUE:AREF-1D][63ef]
 
-        - `[ISSUE:AREF-1D][(clhs section)]` ([ISSUE:AREF-1D][63ef])
+        - `[ISSUE:AREF-1D][(clhs section)]` *renders as*
+          [ISSUE:AREF-1D][63ef]
 
     - *issue summaries*: These render
        as ([SUMMARY:CHARACTER-PROPOSAL:2-6-5][935f]):
@@ -2745,12 +2759,17 @@ This renders as `DOCUMENT`. Alternatively, the
 
 - \[variable\] **\*DOCUMENT-HYPERSPEC-ROOT\*** *"http://www.lispworks.com/documentation/HyperSpec/"*
 
-    A URL to the Common Lisp HyperSpec.
-    The URL may not have a scheme, in which case `file` is assumed.
+    The URL to the Common Lisp HyperSpec or the Metaspec. The URL may
+    not have a scheme, in which case `file` is assumed.
+
+    In its full form, this is either `(:HYPERSPEC <URL>)` or `(:METASPEC
+    <URL>)`. If a string, then `:HYPERSPEC` is assumed.
+
+    To use the Metaspec, set this to e.g. `(:METASPEC "https://metaspec.dev/")`.
 
     The default value is the canonical location. When [invoked from
     Emacs][a595], the Elisp variable
-    `common-lisp-hyperspec-root` is in effect.
+    `mgl-pax-hyperspec-root` is in effect.
 
 <a id="x-28MGL-PAX-3A-40LINKING-TO-SECTIONS-20MGL-PAX-3ASECTION-29"></a>
 
@@ -5686,6 +5705,8 @@ they are presented.
 [8106]: #x-28MGL-PAX-3A-40M--2E-MINIBUFFER-SYNTAX-20MGL-PAX-3ASECTION-29 "`M-.` Minibuffer Syntax"
 
 [81b3]: http://www.lispworks.com/documentation/HyperSpec/Body/02_dhr.htm "\"2.4.8.18\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
+
+[81f7]: http://www.lispworks.com/documentation/HyperSpec/Body/s_fn.htm "FUNCTION (MGL-PAX:CLHS MGL-PAX:MACRO)"
 
 [8251]: #x-28MGL-PAX-3AGLOSSARY-TERM-20CLASS-29 "MGL-PAX:GLOSSARY-TERM CLASS"
 
