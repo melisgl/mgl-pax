@@ -3397,11 +3397,11 @@
   provided, see @PAGES), and the symbol becomes a self-link for your
   permalinking pleasure.
 
-  For example, a reference is rendered in Markdown roughly as:
+  For example, a reference is rendered in Markdown roughly as
 
       - [function] foo x y
 
-  With this option on, the above becomes:
+  With this option on, the above becomes
 
       - [function] **foo** *x y*
 
@@ -3414,7 +3414,7 @@
        ;; '`*package*`, so disable this Markdown.
        (member *format* '(:html :pdf))))
 
-;;; PRINT DREF to STREAM as:
+;;; PRINT DREF to STREAM as
 ;;;
 ;;;     - [locative-type] name
 ;;;

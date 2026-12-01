@@ -165,7 +165,7 @@ PAX is built on top of the DRef library. See <https://github.com/melisgl/dref>.
     small. To install only the bare minimum, with no intention of
     using Navigating Sources in Emacs, Generating Documentation,
     Browsing Live Documentation or using Transcripts, under
-    Quicklisp for example, PAX could be installed as:
+    Quicklisp for example, PAX could be installed with
 
         (ql:quickload "mgl-pax")
 
@@ -2932,11 +2932,11 @@ Also, see concept subkey on how to order concepts in the output.
     provided, see PAGES), and the symbol becomes a self-link for your
     permalinking pleasure.
 
-    For example, a reference is rendered in Markdown roughly as:
+    For example, a reference is rendered in Markdown roughly as
 
         - [function] foo x y
 
-    With this option on, the above becomes:
+    With this option on, the above becomes
 
         - [function] **foo** *x y*
 

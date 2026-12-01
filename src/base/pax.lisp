@@ -228,7 +228,7 @@
       small. To install only the bare minimum, with no intention of
       using @NAVIGATING-IN-EMACS, @GENERATING-DOCUMENTATION,
       @BROWSING-LIVE-DOCUMENTATION or using @TRANSCRIPTS, under
-      Quicklisp for example, PAX could be installed as:
+      Quicklisp for example, PAX could be installed with
 
           (ql:quickload \"mgl-pax\")
 

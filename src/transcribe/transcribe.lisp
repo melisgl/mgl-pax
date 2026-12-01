@@ -596,7 +596,7 @@
       ```
 
   Else, LANG is written (as if by PRINC with *PRINT-CASE* :DOWNCASE)
-  to the output. For example, if LANG is the symbol SOME-PKG::ELISP,
+  to the output. For example, if LANG is the symbol `SOME-PKG::ELISP`,
   the output is
 
       ```elisp""")
