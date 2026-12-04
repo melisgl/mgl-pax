@@ -170,7 +170,7 @@ E.g.
 *print-level*
 => NIL ; turned off
 * elisp
-** MAYBE support SLY?
+** DONE support SLY?
 https://github.com/melisgl/mgl-pax/issues/37
 ** MAYBE support elisp function and variable locatives?
 Would it be nice to if M-. on "`mgl-pax-document` (elisp) would visit
@@ -180,6 +180,7 @@ The error message is large and useless.
 ** MAYBE make tests more reliable
 ** MAYBE consider font-locking codifiable and linkable stuff in docstrings
 This should be doable with a lot of caching.
+** M-. is broken after unload-feature
 * literate programming
 ** CANCELLED reorder source definitions
 May be a bit against the general source-first philosopy of PAX.

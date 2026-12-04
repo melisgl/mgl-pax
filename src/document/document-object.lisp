@@ -66,7 +66,13 @@
   @LOCAL-DEFINITIONs established with WITH-DISLOCATED-NAMES are in
   effect for all variables locally bound in a definition with ARGLIST,
   and *PACKAGE* is bound to the second return value of DOCSTRING."
-  (multiple-value-bind (arglist arglist-type) (arglist dref)
+  (%std-document-object* dref stream))
+
+(defun %std-document-object* (dref stream &key arglist arglist-type)
+  (multiple-value-bind (arglist arglist-type)
+      (if arglist-type
+          (values arglist arglist-type)
+          (arglist dref))
     (multiple-value-bind (docstring package) (docstring dref)
       (documenting-definition (stream :arglist arglist :package package)
         (with-dislocated-names
@@ -148,23 +154,18 @@
   "For definitions with an [ACCESSOR][locative], [READER][locative] or
   WRITER locative, the class on which they are specialized is printed
   as their arglist."
-  (generate-documentation-for-slot-definition
-   (accessor-slot-definition dref) (first (dref-locative-args dref)) stream))
+  (generate-documentation-for-accessor dref stream))
 
 (defmethod document-object* ((dref writer-dref) stream)
-  (generate-documentation-for-slot-definition
-   (accessor-slot-definition dref) (first (dref-locative-args dref)) stream))
+  (generate-documentation-for-accessor dref stream))
 
-(defun generate-documentation-for-slot-definition (slot-def class stream)
-  (let ((arglist (format nil "~A~@[ ~A~]" (md-link (dref class 'class))
-                         (slot-def-to-string slot-def))))
-    (documenting-definition (stream :arglist arglist)
-      ;; There is no documentation for condition accessors, and some
-      ;; implementations signal warnings.
-      (unless (subtypep (find-class class) 'condition)
-        (document-docstring (ignore-errors
-                             (swank-mop:slot-definition-documentation slot-def))
-                            stream)))))
+(defun generate-documentation-for-accessor (dref stream)
+  (let* ((slot-def (accessor-slot-definition dref))
+         (class (first (dref-locative-args dref)))
+         (arglist (format nil "~A~@[ ~A~]" (md-link (dref class 'class))
+                          (slot-def-to-string slot-def))))
+    (%std-document-object* dref stream :arglist arglist
+                           :arglist-type :kludge)))
 
 (defun slot-def-to-string (slot-def)
   (when (and slot-def
