@@ -110,7 +110,8 @@ or a new frame."
   (mgl-pax-unhijack-sly-doc-keys)
   (advice-remove 'sly-edit-definition #'sly-edit-definition@mgl-pax)
   (advice-remove 'sly--setup-completion #'sly--setup-completion@mgl-pax)
-  (mgl-pax-remove-backend :sly))
+  (mgl-pax-remove-backend :sly)
+  nil)
 
 
 ;;;; MGL-PAX::@EMACS-KEYS

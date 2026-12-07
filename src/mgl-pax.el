@@ -240,7 +240,7 @@ other mgl-pax commands in interactive use."
     (read (current-buffer))))
 
 ;;; See MGL-PAX::CHECK-PAX-ELISP-VERSION.
-(defvar mgl-pax-version)
+(defvar mgl-pax-version nil)
 ;;; The next line is `(setq mgl-pax-version (mgl-pax-read-version))`
 ;;; in the sources, which gets replaced by the version in
 ;;; `version.lisp-expr` by MGL-PAX:INSTALL-PAX-ELISP.
@@ -290,9 +290,7 @@ other mgl-pax commands in interactive use."
                        (format "mgl-pax-autoload is %s" mgl-pax-autoload))))
 
 (defun mgl-pax-autoloading-failed-error (asdf-system)
-  (dolist (feature '(mgl-pax-slime mgl-pax-sly mgl-pax))
-    (when (featurep feature)
-      (unload-feature feature :force)))
+  (unload-feature 'mgl-pax :force)
   (error "Loading the ASDF system %s failed. Unloaded mgl-pax from Emacs."
          asdf-system))
 
@@ -342,7 +340,7 @@ other mgl-pax commands in interactive use."
   (mgl-pax-eval `(asdf:component-loaded-p (cl:ignore-errors
                                            (asdf:find-system ',asdf-system)))))
 
-(defvar mgl-pax-file-name)
+(defvar mgl-pax-file-name nil)
 (setq mgl-pax-file-name load-file-name)
 
 (defun mgl-pax-reload ()
@@ -392,7 +390,7 @@ See `mgl-pax-autoload'. If nil, then a free port will be used."
   (eq (or mgl-pax-browser-function browse-url-browser-function)
       'w3m-browse-url))
 
-(defvar mgl-pax-web-server-base-url)
+(defvar mgl-pax-web-server-base-url nil)
 
 (defun mgl-pax-call-with-web-server/async (fn)
   (mgl-pax-eval-async
@@ -929,8 +927,7 @@ buffer."
 ;;;;
 ;;;; Like `C-h f` (describe-function) but for Common Lisp via PAX.
 
-(make-variable-buffer-local
- (defvar mgl-pax-doc-dir nil))
+(defvar-local mgl-pax-doc-dir nil)
 
 (defvar mgl-pax-doc-buffers ())
 
@@ -1839,6 +1836,26 @@ start of the line following it, and the start of the line of the closing
   (mgl-pax-load-backend 'mgl-pax-slime :slime))
 (with-eval-after-load 'sly
   (mgl-pax-load-backend 'mgl-pax-sly :sly))
+
+
+;;;; Cleanup
+
+;;; This is called automatically by (unload-feature 'mgl-pax).
+(defun mgl-pax-unload-function ()
+  (dolist (feature '(mgl-pax-slime mgl-pax-sly))
+    (when (featurep feature)
+      (unload-feature feature :force)))
+  ;; Delete generic functions
+  (mapatoms
+   (lambda (sym)
+     (when (and (string-prefix-p "mgl-pax-" (symbol-name sym))
+                (cl-generic-p sym))
+       (cl-remprop sym 'cl--generic)
+       (cl-remprop sym 'function-documentation)
+       (cl-remprop sym 'function-history)
+       (fmakunbound sym))))
+  ;; Let the normal unload-feature handler run
+  nil)
 
 
 (provide 'mgl-pax)

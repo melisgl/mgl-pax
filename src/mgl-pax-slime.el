@@ -75,7 +75,8 @@
   "Hook into (unload-feature 'mgl-pax-slime)."
   (mgl-pax-unhijack-slime-doc-keys)
   (advice-remove 'slime-edit-definition #'slime-edit-definition@mgl-pax)
-  (mgl-pax-remove-backend :slime))
+  (mgl-pax-remove-backend :slime)
+  nil)
 
 
 ;;;; MGL-PAX::@EMACS-KEYS

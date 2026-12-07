@@ -180,7 +180,6 @@ The error message is large and useless.
 ** MAYBE make tests more reliable
 ** MAYBE consider font-locking codifiable and linkable stuff in docstrings
 This should be doable with a lot of caching.
-** M-. is broken after unload-feature
 * literate programming
 ** CANCELLED reorder source definitions
 May be a bit against the general source-first philosopy of PAX.
