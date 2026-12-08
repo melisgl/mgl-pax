@@ -31,6 +31,9 @@ jobs:
       #     sudo apt-get -y --no-install-recommends install \
       #         pandoc texlive-latex-extra texlive-fonts-extra
 
+      - name: Update apt
+        run: sudo apt-get update
+
       - name: Install Roswell
         env:
           LISP: ${{ matrix.lisp }}
