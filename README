@@ -562,19 +562,43 @@ Now let's examine the most important pieces.
     One may want to set *DISCARD-DOCUMENTATION-P* to true before
     building a binary application.
 
-- [macro] DEFINE-PACKAGE PACKAGE &BODY OPTIONS
+- [macro] DEFINE-PACKAGE PACKAGE-NAME &BODY OPTIONS
 
-    This is like CL:DEFPACKAGE but silences warnings and errors
-    signalled when the redefined package is at variance with the current
-    state of the package. Typically this situation occurs when symbols
-    are exported by calling EXPORT (as is the case with DEFSECTION) as
-    opposed to adding :EXPORT forms to the DEFPACKAGE form and the
-    package definition is subsequently reevaluated. See the section on
-    [package variance](http://www.sbcl.org/manual/#Package-Variance) in
-    the SBCL manual.
+    This is like CL:DEFPACKAGE but portably additive. Use this if you use
+    DEFSECTION to export stuff.
 
-    The bottom line is that if you rely on DEFSECTION to do the
-    exporting, then you'd better use DEFINE-PACKAGE.
+    Additive means that OPTIONS (e.g. (:USE "MYPKG")) are translated
+    to (USE-PACKAGE "MYPKG") and executed in the order given by
+    DEFPACKAGE:
+
+    1. :SHADOW and :SHADOWING-IMPORT-FROM
+
+    2. :USE
+
+    3. :IMPORT-FROM and :INTERN
+
+    4. :EXPORT
+
+    The non-standard options :LOCAL-NICKNAMES, SBCL's :IMPLEMENT and
+    :LOCK are also supported.
+
+    Notable consequences of the above:
+
+    - No warnings and errors are signalled when the redefined package is
+      at variance with the current state of the package. For example,
+      package variance occurs when symbols are exported by calling
+      EXPORT (as is the case with DEFSECTION) as opposed to adding
+      :EXPORT forms to the DEFPACKAGE form and the package definition is
+      subsequently reevaluated. See the section on [package
+      variance](http://www.sbcl.org/manual/#Package-Variance) in the
+      SBCL manual.
+
+    - DEFPACKAGE has an implementation-defined default for :USE.
+      DEFINE-PACKAGE defaults to an empty :USE.
+
+    See UIOP:DEFINE-PACKAGE for an alternative that's not additive, but
+    establishes the given definition removing e.g. nicknames, uses, and
+    unexporting if necessary.
 
 - [macro] DEFINE-GLOSSARY-TERM NAME (&KEY TITLE URL (DISCARD-DOCUMENTATION-P *DISCARD-DOCUMENTATION-P*) CONCEPTS) &BODY DOCSTRING
 

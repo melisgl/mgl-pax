@@ -395,35 +395,141 @@
      (make-instance 'concept :name ',name :title ,title :keys ',keys)))
 
 
-(defmacro define-package (package &body options)
-  "This is like CL:DEFPACKAGE but silences warnings and errors
-  signalled when the redefined package is at variance with the current
-  state of the package. Typically this situation occurs when symbols
-  are exported by calling EXPORT (as is the case with DEFSECTION) as
-  opposed to adding :EXPORT forms to the DEFPACKAGE form and the
-  package definition is subsequently reevaluated. See the section on
-  [package variance](http://www.sbcl.org/manual/#Package-Variance) in
-  the SBCL manual.
+(defmacro define-package (package-name &body options)
+  "This is like CL:DEFPACKAGE but portably additive. Use this if you use
+  DEFSECTION to export stuff.
 
-  The bottom line is that if you rely on DEFSECTION to do the
-  exporting, then you'd better use DEFINE-PACKAGE."
-  `(eval-when (:compile-toplevel :load-toplevel, :execute)
-     (locally
-         (declare #+sbcl
-                  (sb-ext:muffle-conditions sb-int:package-at-variance))
-       (handler-bind
-           (#+sbcl (sb-int:package-at-variance #'muffle-warning))
-         (cl:defpackage ,package ,@options)
-         ;; https://abcl.org/trac/ticket/16
-         #+abcl
-         ,@(loop for option in options
-                 when (eq (first option) :use)
-                   collect `(use-package ',(rest option) ',package)
-                 when (eq (first option) :export)
-                   collect `(export (mapcar (lambda (sym)
-                                              (intern sym ',package))
-                                            ',(rest option))
-                                    ',package))))))
+  Additive means that OPTIONS (e.g. `(:USE \"MYPKG\")`) are translated
+  to `(USE-PACKAGE \"MYPKG\")` and executed in the order given by
+  [DEFPACKAGE][clhs]:
+
+  1. :SHADOW and :SHADOWING-IMPORT-FROM
+  2. :USE
+  3. :IMPORT-FROM and :INTERN
+  4. :EXPORT
+
+  The non-standard options :LOCAL-NICKNAMES, SBCL's :IMPLEMENT and
+  :LOCK are also supported.
+
+  Notable consequences of the above:
+
+  - No warnings and errors are signalled when the redefined package is
+    at variance with the current state of the package. For example,
+    package variance occurs when symbols are exported by calling
+    EXPORT (as is the case with DEFSECTION) as opposed to adding
+    :EXPORT forms to the DEFPACKAGE form and the package definition is
+    subsequently reevaluated. See the section on [package
+    variance](http://www.sbcl.org/manual/#Package-Variance) in the
+    SBCL manual.
+
+  - DEFPACKAGE has an implementation-defined default for :USE.
+    DEFINE-PACKAGE defaults to an empty :USE.
+
+  See UIOP:DEFINE-PACKAGE for an alternative that's not additive, but
+  establishes the given definition removing e.g. nicknames, uses, and
+  unexporting if necessary."
+  `(eval-when (:compile-toplevel :load-toplevel :execute)
+     (ensure-package ',package-name ',options #+sbcl (sb-c:source-location))))
+
+(defun find-symbol-or-fail (name package)
+  (multiple-value-bind (symbol status) (find-symbol (string name) package)
+    (unless status
+      (error "No symbol named ~S in ~S." name (package-name package)))
+    symbol))
+
+(defun ensure-package (package-name options &optional source-location)
+  #-sbcl
+  (declare (ignore source-location))
+  (let ((package (or (find-package package-name)
+                     (make-package package-name :use ()))))
+    (labels
+        ((find-from-package (from)
+           (or (find-package from)
+               (error "The name ~S does not designate a package." from)))
+         (handle-option (option)
+           (destructuring-bind (option-name &rest args) option
+             (ecase option-name
+               ((:local-nicknames)
+                (loop for (local-nickname nicknamed-package-name) in args do
+                  (let ((sym #+sbcl
+                             'sb-ext:add-package-local-nickname
+                             #-sbcl
+                             (find-symbol
+                              (string '#:add-package-local-nickname)
+                              '#:uiop)))
+                    (unless sym
+                      (error "ADD-PACKAGE-LOCAL-NICKNAME not found."))
+                    (funcall sym local-nickname nicknamed-package-name
+                             package))))
+               #+sbcl
+               ((:lock)
+                (destructuring-bind (lockp) args
+                  (if lockp
+                      (sb-ext:lock-package package)
+                      (sb-ext:unlock-package package))))
+               #+sbcl
+               ((:implement)
+                (sb-ext:add-implementation-package args package))
+               ((:nicknames)
+                (rename-package package (package-name package)
+                                (union (package-nicknames package)
+                                       (mapcar #'string args)
+                                       :test #'string=)))
+               ((:documentation)
+                (unless (= (length args) 1)
+                  (error "~S expects a single argument but got ~S."
+                         :documentation args))
+                (setf (documentation package t) (first args)))
+               ((:shadow)
+                (shadow args package))
+               ((:shadowing-import-from)
+                (destructuring-bind (from &rest names) args
+                  (let ((from (find-from-package from)))
+                    (shadowing-import
+                     (loop for name in names
+                           collect (find-symbol-or-fail name from))
+                     package))))
+               ((:use)
+                (use-package args package))
+               ((:import-from)
+                (destructuring-bind (from &rest names) args
+                  (let ((from (find-from-package from)))
+                    (import (loop for name in names
+                                  collect (find-symbol-or-fail name from))
+                            package))))
+               ((:intern)
+                (dolist (name args)
+                  (intern (string name) package)))
+               ((:export)
+                (export (loop for name in args
+                              collect (intern (string name) package))
+                        package))
+               ((:size)
+                ;; ignored
+                nil)))))
+      (dolist (phase '((:nicknames :local-nicknames :documentation :size)
+                       (:shadow :shadowing-import-from)
+                       (:use)
+                       (:import-from :intern)
+                       (:export)
+                       #+sbcl (:implement)
+                       #+sbcl (:lock)))
+        (dolist (option options)
+          (when (member (first option) phase)
+            (handle-option option)))
+        (setq options (remove-if (lambda (option)
+                                   (member (first option) phase))
+                                 options)))
+      (when options
+        (error "~@<Unrecognized options ~S.~:@>" options))
+      ;; The rest of the implementations don't seem to record source
+      ;; locations of packages. See e.g. DREF-TEST::WORKING-LOCATIVE-P.
+      #+sbcl
+      (when source-location
+        (setf (sb-impl::package-source-location package) source-location))
+      #+ccl
+      (ccl:record-source-file (package-name package) 'package)
+      package)))
 
 
 ;;; Arrange for the home package of these LOCATIVEs (exported by DRef)

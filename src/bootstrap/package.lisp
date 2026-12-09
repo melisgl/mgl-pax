@@ -1,5 +1,4 @@
-;;;; These DEFPACKAGE forms are wrapped in what will eventually be
-;;;; defined as MGL-PAX:DEFINE-PACKAGE.
+;;;; We do not yet have MGL-PAX:DEFINE-PACKAGE.
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (locally
@@ -19,7 +18,8 @@
         (:use #:common-lisp)
         (:export #:locative-type #:locative-args))
       (defpackage :dref
-        (:use #:common-lisp)))))
+        (:use #:common-lisp)
+        (:export #:source-location)))))
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (locally
