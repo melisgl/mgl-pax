@@ -561,10 +561,12 @@
   run-time behaviour or introducing any run-time overhead. [Top level
   forms][clhs] remain top level when wrapped in NOTE. The names of
   notes live in the same global namespace regardless of nesting or
-  whether they are [top level form][clhs]s. _These properties come at
-  the price of NOTE being weird: it defines named notes at
-  macro-expansion time (or load time). But the definitions are
-  idempotent, so it's fine to macroexpand NOTE any number of times._
+  whether they are [top level form][clhs]s.
+
+  > _Note_: These properties come at the price of NOTE being weird: it
+  > defines named notes at macro-expansion time (or load time). But
+  > the definitions are idempotent, so it's fine to macroexpand NOTE
+  > any number of times.
 
   Notes are similar to Lisp comments, but they can be included in the
   documentation. In fact, notes are auto-included: a @SPECIFIC-LINK to
@@ -656,7 +658,7 @@
       ;;
       ;; KLUDGE: This relies on the evaluation order of the
       ;; LOAD-TIME-VALUEs corresponding to the nested notes, which is
-      ;; unsepcified according to the CLHS. In practice,
+      ;; unspecified according to the CLHS. In practice,
       ;; implementations seem to follow the order of macroexpansion,
       ;; so we may be good.
       (load-time-value* (handle-note ',parent-name ',args))
@@ -694,12 +696,17 @@
       object
       (list object)))
 
-;;; This function is called at macro-expansion time and load time. In
-;;; the base case, it adds the docstring of the note being
-;;; macroexpanded to the parent note's list of children.
+;;; This function is called at macro-expansion time and load time.
+;;; PARENT-NAME is NIL if there is no named parent note. BODY is the
+;;; BODY argument of the NOTE macro.
 ;;;
-;;; PARENT-NAME is NIL if there is not named parent note. BODY is BODY
-;;; argument of the NOTE macro.
+;;; This function sets or updates (DEFINITION-PROPERTY (XREF NAME
+;;; 'NOTE) 'NOTE) to the %NOTE object if the note is NAMEd. This makes
+;;; (DREF NAME 'NOTE) work.
+;;;
+;;; If PARENT-NAME, it adds the docstring (if unNAMEd) or the %NOTE
+;;; object (if NAMEd) of the note being macroexpanded to the parent's
+;;; %NOTE-CHILDREN.
 (defun handle-note (parent-name body)
   ;; Since this is called at macro-expansion time and also at load
   ;; time, and macros may be expanded multiple times (even by the user
@@ -741,10 +748,10 @@
             ;; push NOTE and let the DOCSTRING method look up its
             ;; docstrings.
             ;;
-            ;; Also, PUSHNEW is for the sake of NOTE. DOCSTRING cannot
-            ;; be duplicated because expanding a nameless NOTE without
-            ;; its lexical context makes it parentless and the docstring
-            ;; is discarded.
+            ;; Also, PUSHNEW (as opposed to plain PUSH) is for the
+            ;; sake of NOTE. DOCSTRING cannot be duplicated because
+            ;; expanding a nameless NOTE without its lexical context
+            ;; makes it parentless and the docstring is discarded.
             (pushnew (or note docstring) (%note-children parent-note))))))
     (values name body)))
 

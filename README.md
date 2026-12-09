@@ -876,10 +876,12 @@ Now let's examine the most important pieces.
     run-time behaviour or introducing any run-time overhead. [Top level
     forms][0f52] remain top level when wrapped in `NOTE`. The names of
     notes live in the same global namespace regardless of nesting or
-    whether they are [top level form][0f52]s. *These properties come at
-    the price of `NOTE` being weird: it defines named notes at
-    macro-expansion time (or load time). But the definitions are
-    idempotent, so it's fine to macroexpand `NOTE` any number of times.*
+    whether they are [top level form][0f52]s.
+
+    > *Note*: These properties come at the price of `NOTE` being weird: it
+    > defines named notes at macro-expansion time (or load time). But
+    > the definitions are idempotent, so it's fine to macroexpand `NOTE`
+    > any number of times.
 
     Notes are similar to Lisp comments, but they can be included in the
     documentation. In fact, notes are auto-included: a [Specific Link][0361] to

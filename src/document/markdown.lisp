@@ -355,7 +355,8 @@
 
 (defun fudge-markdown-strings (parent string)
   (declare (ignore parent))
-  ;; KLUDGE: 3BMD parse-print roundtrip loses backslash escapes:
+  ;; KLUDGE: 3BMD parse-print roundtrip loses backslash escapes
+  ;; (https://github.com/3b/3bmd/issues/68):
   ;;
   ;; (with-output-to-string (out)
   ;;   (3bmd::print-doc-to-stream-using-format
