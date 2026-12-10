@@ -872,10 +872,10 @@ Now let's examine the most important pieces.
     use nearby.
 
     ```common-lisp
-    (note @xxx "We change the package."
+    (note @@xxx "We change the package."
       (in-package :mgl-pax))
     ==> #<PACKAGE "MGL-PAX">
-    (values (docstring (dref '@xxx 'note)))
+    (values (docstring (dref '@@xxx 'note)))
     => "We change the package."
     ```
 
@@ -883,8 +883,8 @@ Now let's examine the most important pieces.
 
     - If the first element of `ARGS` is not a string, then it is a `NAME` (a
       non-`NIL` [`SYMBOL`][e5af]) or a name with options, currently destructured
-      as `(NAME &KEY JOIN)`. As in [`DEFSECTION`][72b4] and [`DEFINE-GLOSSARY-TERM`][8ece],
-      the convention is that `NAME` starts with a `@` character.
+      as `(NAME &KEY JOIN)`. By convention, `NAME` starts with `@@` to
+      distinguish them from e.g. [`SECTION-NAME`][60d0]s.
 
         `JOIN` is [`PRINC`][676d]ed before the docstring of a child note is output.
         Its default value is a string of two newline characters.
@@ -926,12 +926,12 @@ Now let's examine the most important pieces.
     Here is an example of how to overdo things:
 
     ```common-lisp
-    (note @1+*
+    (note @@1+*
       "This is a seriously overdone example."
       (defun 1+* (x)
-        "[@1+* note][docstring]"
+        "@@1+*"
         (if (stringp x)
-            (note (@1+*/1 :join #\Newline)
+            (note (@@1+*/1 :join #\Newline)
               "- If X is a STRING, then it is parsed as a REAL number."
               (let ((obj (read-from-string x)))
                 (note "It is an error if X does not contain a REAL."
@@ -945,7 +945,7 @@ Now let's examine the most important pieces.
     (1+* "7")
     => 8
     
-    (values (docstring (dref '@1+* 'note)))
+    (values (docstring (dref '@@1+* 'note)))
     => "This is a seriously overdone example.
     
     - If X is a STRING, then it is parsed as a REAL number.
@@ -5619,6 +5619,8 @@ they are presented.
 [5fd4]: http://www.lispworks.com/documentation/HyperSpec/Body/t_eql.htm "EQL (MGL-PAX:CLHS TYPE)"
 
 [6067]: http://www.lispworks.com/documentation/HyperSpec/Body/26_glo_d.htm#destructuring_lambda_list "\"destructuring lambda list\" (MGL-PAX:CLHS MGL-PAX:GLOSSARY-TERM)"
+
+[60d0]: #x-28MGL-PAX-3ASECTION-NAME-20-28MGL-PAX-3AREADER-20MGL-PAX-3ASECTION-29-29 "MGL-PAX:SECTION-NAME (MGL-PAX:READER MGL-PAX:SECTION)"
 
 [60e4]: http://www.lispworks.com/documentation/HyperSpec/Body/22_chc.htm "\"22.3.8.3\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
 

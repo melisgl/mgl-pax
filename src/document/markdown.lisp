@@ -400,7 +400,7 @@
                              '() nil #'translate parse-tree)))
 
 (defun prepare-parse-tree-for-printing-to-plain (parse-tree)
-  (note @plain-strip-markup
+  (note @@plain-strip-markup
     "
     - Markup for @MARKDOWN/EMPHASIS, @MARKDOWN/INLINE-CODE,
       @MARKDOWN/REFLINKs and @FENCED-CODE-BLOCKS is stripped from

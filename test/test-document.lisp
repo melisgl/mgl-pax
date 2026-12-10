@@ -241,7 +241,7 @@
     (test1 "heading3" "x~%~%    # x"        "x~%~%    \\# x")))
 
 (deftest test-pax-constructs-are-not-sanitized-agressively ()
-  (check-pred (dref '@1+* 'note) " ###")
+  (check-pred (dref '@@1+* 'note) " ###")
   (check-pred @some-term " ###"))
 
 
@@ -2451,30 +2451,30 @@ example section
       (eval '(note (xxx 1)))))
   (with-test ("out-of-order LOAD-TIME-VALUE evaluation")
     (let ((gen (gensym)))
-      (pax::add-note-to-tree gen '@note-inner 1 '("leaf"))
-      (pax::add-note-to-tree gen '@note-outer 2 '((@note-inner :join " ")
-                                                  "inner"))
-      (pax::add-note-to-tree gen '@note-outer 1 '("first"))
-      (pax::add-note-to-tree gen nil 0 '(@note-outer "outer"))
-      (is (equal (docstring (dref '@note-outer 'note))
+      (pax::add-note-to-tree gen '@@note-inner 1 '("leaf"))
+      (pax::add-note-to-tree gen '@@note-outer 2 '((@@note-inner :join " ")
+                                                   "inner"))
+      (pax::add-note-to-tree gen '@@note-outer 1 '("first"))
+      (pax::add-note-to-tree gen nil 0 '(@@note-outer "outer"))
+      (is (equal (docstring (dref '@@note-outer 'note))
                  (format nil "outer~%~%first~%~%inner leaf")))))
   (with-test ("nameless note wrapping named note")
-    (eval '(note @note-wrap "outer"
+    (eval '(note @@note-wrap "outer"
             (note "nameless"
-              (note @note-deep "deep"))))
-    (is (equal (docstring (dref '@note-wrap 'note))
+              (note @@note-deep "deep"))))
+    (is (equal (docstring (dref '@@note-wrap 'note))
                (format nil "outer~%~%nameless~%~%deep")))
-    (is (equal (docstring (dref '@note-deep 'note))
+    (is (equal (docstring (dref '@@note-deep 'note))
                "deep")))
   (with-test ("redefining note removes deleted children")
-    (eval '(note @note-redef "v1"
+    (eval '(note @@note-redef "v1"
             (note "child-1")
             (note "child-2")))
-    (is (equal (docstring (dref '@note-redef 'note))
+    (is (equal (docstring (dref '@@note-redef 'note))
                (format nil "v1~%~%child-1~%~%child-2")))
-    (eval '(note @note-redef "v2"
+    (eval '(note @@note-redef "v2"
             (note "child-2")))
-    (is (equal (docstring (dref '@note-redef 'note))
+    (is (equal (docstring (dref '@@note-redef 'note))
                (format nil "v2~%~%child-2"))))
   (check-head "x @@NOTE-WITHOUT-DOCSTRING y" "x  y")
   (check-head "x @@NOTE-WITH-EMPTY-DOCSTRING y" "x  y")

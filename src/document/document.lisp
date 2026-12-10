@@ -621,8 +621,8 @@
        ;; 3BMD's :PLAIN is very broken. Take matters into our hands, and
        ;; make :PLAIN equivalent to :MARKDOWN without all the bells and
        ;; whistles.
-       (note @plain-format
-         "@PLAIN-STRIP-MARKUP
+       (note @@plain-format
+         "@@PLAIN-STRIP-MARKUP
 
          - No link anchors are emitted.
 
@@ -1116,7 +1116,7 @@
                                    markdown-pt)
                                   reflinks-pt)
                           stream)
-        (note @markdown-reflink-definitions
+        (note @@markdown-reflink-definitions
           "- When @BROWSING-LIVE-DOCUMENTATION, the page displayed can be of,
   say, a single function within what would constitute the offline
   documentation of a library. Because Markdown reference link
@@ -1251,7 +1251,7 @@
 (defsection @markdown-in-docstrings (:title "Markdown in Docstrings")
   """[ strip-docstring-indent function][docstring]
 
-  @MARKDOWN-REFLINK-DEFINITIONS
+  @@MARKDOWN-REFLINK-DEFINITIONS
 
   [ sanitize-aggressively-p function][docstring]
 
@@ -1763,7 +1763,7 @@
     (if (starts-with-subseq "cl-transcript" block-lang)
         (let ((transcript (getf (rest code-block) :content))
               (args-string (subseq block-lang (length "cl-transcript"))))
-          (note @transcription-error-downgrade
+          (note @@transcription-error-downgrade
             "When @BROWSING-LIVE-DOCUMENTATION, any errors signalled during
             transcription are downgraded to warnings."
             (with-errors-downgraded-when-live
@@ -2085,7 +2085,7 @@
 
   1. [filter-string-based-drefs function][docstring]
 
-  2. @FILTER-CLHS-FOR-STUFF-BEING-DOCUMENTED
+  2. @@FILTER-CLHS-FOR-STUFF-BEING-DOCUMENTED
 
   3. [filter-locative-drefs function][docstring]
 
@@ -2839,7 +2839,7 @@
     (remove-if
      (lambda (dref)
        (and (typep dref 'clhs-dref)
-            (or (note @filter-clhs-for-stuff-being-documented
+            (or (note @@filter-clhs-for-stuff-being-documented
                   "Links to the CLHS are filtered out when the
                   corresponding non-CLHS definition is being
                   documented (and thus among the links)."

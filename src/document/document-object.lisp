@@ -17,7 +17,7 @@
   is very similar to :MARKDOWN, but most of the markup that would make
   reading in, say, the REPL unpleasant is removed.
 
-  @PLAIN-FORMAT
+  @@PLAIN-FORMAT
 
   :PLAIN is used by the following methods, which hook PAX constructs
   into standard CL:DOCUMENTATION."

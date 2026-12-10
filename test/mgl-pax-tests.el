@@ -294,10 +294,10 @@
       ("locative my-loc" "(define-locative-type my-loc ")
       ("section mgl-pax::@pax-manual" "(defsection @pax-manual ")
       ("glossary-term @some-term" "(define-glossary-term @some-term ")
-      ("note @1+*" "(note @1+*")
-      ("note @1+*/1" "(note (@1+*/1 :join")
-      ("note @in-1" "(note @in-1")
-      ("note @in-2" "(note @in-2"))
+      ("note @@1+*" "(note @@1+*")
+      ("note @@1+*/1" "(note (@@1+*/1 :join")
+      ("note @@in-1" "(note @@in-1")
+      ("note @@in-2" "(note @@in-2"))
   (load-mgl-pax-test-system)
   (mgl-pax-test-with-buffer-package "MGL-PAX-TEST"
     (let ((test-name (format "%S visits snippet %S or %S."

@@ -272,7 +272,7 @@
               (values nil nil pos))))
     ((or reader-error end-of-file) ())))
 
-(note (@unreadable-prints-to :join " ")
+(note (@@unreadable-prints-to :join " ")
   "An object with an unreadable representation is said to print to
   a string equivalent to `S`"
   ;; A utility for :ON-UNREADABLE of PARSE-SEXP.

@@ -557,10 +557,10 @@
   use nearby.
 
   ```cl-transcript (:dynenv pax-std-env)
-  (note @xxx "We change the package."
+  (note @@xxx "We change the package."
     (in-package :mgl-pax))
   ==> #<PACKAGE "MGL-PAX">
-  (values (docstring (dref '@xxx 'note)))
+  (values (docstring (dref '@@xxx 'note)))
   => "We change the package."
   ```
 
@@ -568,8 +568,8 @@
 
   - If the first element of ARGS is not a string, then it is a NAME (a
     non-NIL SYMBOL) or a name with options, currently destructured
-    as `(NAME &KEY JOIN)`. As in DEFSECTION and DEFINE-GLOSSARY-TERM,
-    the convention is that NAME starts with a `@` character.
+    as `(NAME &KEY JOIN)`. By convention, NAME starts with `@@` to
+    distinguish them from e.g. SECTION-NAMEs.
 
       JOIN is PRINCed before the docstring of a child note is output.
       Its default value is a string of two newline characters.
@@ -611,12 +611,12 @@
   Here is an example of how to overdo things:
 
   ```cl-transcript
-  (note @1+*
+  (note @@1+*
     "This is a seriously overdone example."
     (defun 1+* (x)
-      "[@1+* note][docstring]"
+      "@@1+*"
       (if (stringp x)
-          (note (@1+*/1 :join #\Newline)
+          (note (@@1+*/1 :join #\Newline)
             "- If X is a STRING, then it is parsed as a REAL number."
             (let ((obj (read-from-string x)))
               (note "It is an error if X does not contain a REAL."
@@ -630,7 +630,7 @@
   (1+* "7")
   => 8
 
-  (values (docstring (dref '@1+* 'note)))
+  (values (docstring (dref '@@1+* 'note)))
   => "This is a seriously overdone example.
 
   - If X is a STRING, then it is parsed as a REAL number.

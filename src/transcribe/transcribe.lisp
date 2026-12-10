@@ -235,7 +235,7 @@
   ..   "(foo 7)"
   ```
 
-  @TRANSCRIPTION-ERROR-DOWNGRADE
+  @@TRANSCRIPTION-ERROR-DOWNGRADE
 
   When such fancy transcripts are not required, @CL-TRANSCRIPT-EXPECT
   is also an option.

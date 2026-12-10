@@ -208,12 +208,12 @@
 (defun xxx ())
 (defun xxxs ())
 
-(note @1+*
+(note @@1+*
   "### This is a seriously overdone example."
   (defun 1+* (x)
-    "@1+*"
+    "@@1+*"
     (if (stringp x)
-        (note (@1+*/1 :join #\Newline)
+        (note (@@1+*/1 :join #\Newline)
           "- If X is a STRING, then it is parsed as a REAL number."
           (let ((obj (read-from-string x)))
             (note "It is an error if X does not contain a REAL."
@@ -226,9 +226,9 @@
 
 (defun fn-with-inside-note ()
   (let ((x 7))
-    (note @in-1 "dsf"
+    (note @@in-1 "dsf"
       (* x 7)
-      (note @in-2 "aas"))))
+      (note @@in-2 "aas"))))
 
 (defun $x_0$ ())
 
