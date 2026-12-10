@@ -241,7 +241,22 @@
     (test1 "heading3" "x~%~%    # x"        "x~%~%    \\# x")))
 
 (deftest test-pax-constructs-are-not-sanitized-agressively ()
-  (check-pred (dref '@@1+* 'note) " ###")
+  (is (equal (docstring (dref '@@1+* 'note))
+             "### This is a seriously overdone example.
+
+- If X is a STRING, then it is parsed as a REAL number.
+It is an error if X does not contain a REAL.
+
+- Else, X is assumed to be REAL number, and we simply
+add 1 to it."))
+  (is (equal (docstring (dref '@@@1+* 'note))
+             "### This is a seriously overdone example.
+
+- If X is a STRING, then it is parsed as a REAL number.
+It is an error if X does not contain a REAL.
+
+- Else, X is assumed to be REAL number, and we simply
+add 1 to it."))
   (check-pred @some-term " ###"))
 
 
@@ -2449,15 +2464,6 @@ example section
       (eval '(note)))
     (signals (error)
       (eval '(note (xxx 1)))))
-  (with-test ("out-of-order LOAD-TIME-VALUE evaluation")
-    (let ((gen (gensym)))
-      (pax::add-note-to-tree gen '@@note-inner 1 '("leaf"))
-      (pax::add-note-to-tree gen '@@note-outer 2 '((@@note-inner :join " ")
-                                                   "inner"))
-      (pax::add-note-to-tree gen '@@note-outer 1 '("first"))
-      (pax::add-note-to-tree gen nil 0 '(@@note-outer "outer"))
-      (is (equal (docstring (dref '@@note-outer 'note))
-                 (format nil "outer~%~%first~%~%inner leaf")))))
   (with-test ("nameless note wrapping named note")
     (eval '(note @@note-wrap "outer"
             (note "nameless"
@@ -2476,6 +2482,9 @@ example section
             (note "child-2")))
     (is (equal (docstring (dref '@@note-redef 'note))
                (format nil "v2~%~%child-2"))))
+  (with-test ("lexical environment support in macroexpand-all")
+    (with-failure-expected ((alexandria:featurep '(:or :clisp :cmucl :ecl)))
+      (is (equal (docstring (dref '@@1 'note)) "1 2"))))
   (check-head "x @@NOTE-WITHOUT-DOCSTRING y" "x  y")
   (check-head "x @@NOTE-WITH-EMPTY-DOCSTRING y" "x  y")
   (check-head "@@NOTE-X @@NOTE-X" "x x"))

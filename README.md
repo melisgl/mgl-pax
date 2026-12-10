@@ -380,7 +380,7 @@ PAX is built on top of the DRef library. See <https://github.com/melisgl/dref>.
 
     - *Source control:* [GIT](https://github.com/melisgl/mgl-pax.git)
 
-    - *Depends on:* autoload, dref, mgl-pax-bootstrap, named-readtables, pythonic-string-reader
+    - *Depends on:* autoload, dref, mgl-pax-bootstrap, named-readtables, pythonic-string-reader, sb-cltl2(?)
 
     - *Auto depends on:* [mgl-pax/document][4bb8], [mgl-pax/navigate][f155], [mgl-pax/transcribe][5825], [mgl-pax/web][a8c5]
 
@@ -861,9 +861,8 @@ Now let's examine the most important pieces.
 
 - \[macro\] **NOTE** *\&BODY ARGS*
 
-    Define a note, which is like a Lisp comment, but it may have a global
-    name and docstring and it may wrap arbitrary code. The definition
-    happens at load-time and evaluation time, not at compile-time.
+    Define a note, which is like a Lisp comment, but which may have a
+    global name and docstring and it may wrap arbitrary code.
 
     > *Note*: `NOTE` is experimental and, as such, subject to change.
 
@@ -879,7 +878,16 @@ Now let's examine the most important pieces.
     => "We change the package."
     ```
 
-    The parsing of `ARGS`:
+    The `DOCSTRING` of a note is its own docstring
+    concatenated with docstrings of other notes in the lexical scope of
+    `BODY` (see Parsing of args below).
+
+    Notes are auto-included by [`DOCUMENT`][432c]: a [Specific Link][0361] to a note is
+    equivalent to including it with the [`DOCSTRING`][ce75] locative. Thus, `NOTE`
+    can double as a tool to avoid boilerplate. An [Unspecific Link][8e71] to a
+    note has no effect.
+
+    **Parsing of `ARGS`**
 
     - If the first element of `ARGS` is not a string, then it is a `NAME` (a
       non-`NIL` [`SYMBOL`][e5af]) or a name with options, currently destructured
@@ -889,49 +897,52 @@ Now let's examine the most important pieces.
         `JOIN` is [`PRINC`][676d]ed before the docstring of a child note is output.
         Its default value is a string of two newline characters.
 
-    - The next element of `ARGS` is a Markdown docstring. See
-      [Markdown in Docstrings][7bf5].
+    - The next element of `ARGS` is a [Markdown docstring][7bf5].
 
-    - The rest of `ARGS` is the `BODY`. If `BODY` is empty, then `NIL` is
-      returned.
+    - The rest of `ARGS` is the `BODY`. If `BODY` is empty, it's taken to be
+      `NIL`.
 
-    - It is an error if no `NAME` or `DOCSTRING` is specified.
+    - It is an error if neither `NAME` nor `DOCSTRING` is specified.
 
-    The `DOCSTRING` of the note is its own docstring
-    concatenated with docstrings of other notes in the lexical scope of
-    `BODY`.
+    > *Note*: Named and nameless notes can contain other named or
+    > nameless notes without restriction, but nameless notes without a
+    > lexically enclosing named note are just an [implicit progn][c2fd]
+    > with `BODY`, and their docstring is discarded.
 
-    `NOTE` can occur in any evaluated position without changing its `BODY`'s
-    run-time behaviour or introducing any run-time overhead. [Top level
-    forms][0f52] remain top level when wrapped in `NOTE`. The names of
-    notes live in the same global namespace regardless of nesting or
-    whether they are [top level form][0f52]s.
+    **Evaluation semantics**
 
-    Notes are similar to Lisp comments, but they can be included in the
-    documentation. In fact, notes are auto-included: a [Specific Link][0361] to
-    a note is equivalent to including it with the [`DOCSTRING`][ce75] locative.
-    Thus, `NOTE` can double as a tool to avoid boilerplate. An
-    [Unspecific Link][8e71] to a note has no effect.
+    - The definition is made at load-time and evaluation time, not at
+      compile-time (this is all like e.g. [`DEFUN`][f472]) but regardless of
+      whether the `NOTE` is a [top level form][0f52], which is unlike
+      anything, really.
 
-    Note that named and nameless notes can contain other named or
-    nameless notes without restriction, but nameless notes without a
-    lexically enclosing named note are just an [implicit progn][c2fd]
-    with `BODY`, and their docstring is discarded.
+    - `NOTE` can occur in any evaluated position and it does not change
+      its `BODY`'s run-time behaviour or introduce any run-time
+      overhead.
 
-    If `NOTE` occurs as a [top level form][0f52], then its `SOURCE-LOCATION`
-    is reliably recorded. Else, the quality of the source location
-    varies, but it is at least within the right top level form on all
-    implementations. On SBCL, exact source location is supported.
+    - [Top level forms][0f52] remain top level when wrapped in `NOTE`.
 
-    Here is an example of how to overdo things:
+    - The names of `NOTE`s live in the same global namespace regardless of
+      nesting or whether they are [top level forms][0f52].
+
+    > *Note*: If `NOTE` occurs as a [top level form][0f52], then its
+    > `SOURCE-LOCATION` is reliably recorded. Else, the quality of the
+    > source location varies, but it is at least within the right top
+    > level form on all implementations. On SBCL, exact source location
+    > is supported.
+
+    **Overdone example**
 
     ```common-lisp
-    (note @@1+*
+    (note @@how-to-add-1
       "This is a seriously overdone example."
       (defun 1+* (x)
-        "@@1+*"
+        ;; This is a specific link to the @@HOW-TO-ADD-1 NOTE (the naming
+        ;; convention should prevent multiple definition). Thus, its
+        ;; docstring gets auto-included by DOCUMENT.
+        "Adds 1 to X. @@HOW-TO-ADD-1"
         (if (stringp x)
-            (note (@@1+*/1 :join #\Newline)
+            (note (@@subnote :join #\Newline)
               "- If X is a STRING, then it is parsed as a REAL number."
               (let ((obj (read-from-string x)))
                 (note "It is an error if X does not contain a REAL."
@@ -944,8 +955,12 @@ Now let's examine the most important pieces.
     
     (1+* "7")
     => 8
-    
-    (values (docstring (dref '@@1+* 'note)))
+    ```
+
+    The docstring is joined with the lexically contained notes:
+
+    ```common-lisp
+    (values (docstring (dref '@@how-to-add-1 'note)))
     => "This is a seriously overdone example.
     
     - If X is a STRING, then it is parsed as a REAL number.
@@ -953,6 +968,27 @@ Now let's examine the most important pieces.
     
     - Else, X is assumed to be a REAL number, and we simply
     add 1 to it."
+    
+    (values (docstring (dref '@@subnote 'note)))
+    => "- If X is a STRING, then it is parsed as a REAL number.
+    It is an error if X does not contain a REAL."
+    ```
+
+    And `DOCUMENT` auto-includes [Specific Link][0361]s to `NOTE`s:
+
+    ```common-lisp
+    (document #'1+*)
+    .. - [function] 1+* X
+    ..
+    ..     Adds 1 to X. This is a seriously overdone example.
+    ..
+    ..     - If X is a STRING, then it is parsed as a REAL number.
+    ..     It is an error if X does not contain a REAL.
+    ..
+    ..     - Else, X is assumed to be a REAL number, and we simply
+    ..     add 1 to it.
+    ..
+    => NIL
     ```
 
 <a id="x-28MGL-PAX-3A-40PAX-LOCATIVES-20MGL-PAX-3ASECTION-29"></a>
@@ -6087,6 +6123,8 @@ they are presented.
 [f2f5]: http://www.lispworks.com/documentation/HyperSpec/Body/e_smp_cn.htm "SIMPLE-CONDITION (MGL-PAX:CLHS CONDITION)"
 
 [f3f4]: #x-28MGL-PAX-3A-40EMACS-QUICKLISP-20MGL-PAX-3ASECTION-29 "Installing from Quicklisp"
+
+[f472]: http://www.lispworks.com/documentation/HyperSpec/Body/m_defun.htm "DEFUN (MGL-PAX:CLHS MGL-PAX:MACRO)"
 
 [f4bf]: http://www.lispworks.com/documentation/HyperSpec/Body/v_debug_.htm "*QUERY-IO* (MGL-PAX:CLHS VARIABLE)"
 

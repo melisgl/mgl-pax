@@ -10,6 +10,50 @@
   (use-package '#:pythonic-string-reader))
 
 
+;;;; Utilities
+
+(defun ensure-list (object)
+  (if (listp object)
+      object
+      (list object)))
+
+#+(or allegro clisp)
+(defvar *used*)
+
+(defmacro load-time-value* (form)
+  "Like LOAD-TIME-VALUE, but evaluate FORM exactly once."
+  ;; The standard is not clear on whether LOAD-TIME-VALUE may evaluate
+  ;; its argument zero times. Allegro and CLISP seem to need some
+  ;; prodding to avoid that.
+  ;;
+  ;; Second, we rule out the problematic "same list" case in the spec
+  ;; by including a GENSYM in the form.
+  #+(or allegro clisp) `(setq *used* (load-time-value (progn ',(gensym) ,form)))
+  #-(or allegro clisp) `(load-time-value (progn ',(gensym) ,form)))
+
+(defmacro mark-this-source-location (xref)
+  `(load-time-value*
+    (when (or *compile-file-truename* *load-truename*)
+      (setf (definition-property ,xref 'source-location)
+            (this-source-location)))))
+
+;;; Use trivial-macroexpand-all?
+(defun macroexpand-all (form &optional env)
+  (declare (ignorable env))
+  #+sbcl (sb-cltl2:macroexpand-all form env)
+  #+abcl (ext:macroexpand-all form env)
+  #+(and allegro (version>= 8 0)) (excl::walk-form form)
+  #+(and allegro (not (version>= 8 0))) (excl::walk form)
+  #+ccl (ccl:macroexpand-all form env)
+  #+clasp (ext:macroexpand-all form env)
+  #+clisp (ext:expand-form form)
+  #+cmucl (walker:macroexpand-all form)
+  ;; https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/864
+  #+ecl (walker:macroexpand-all form)
+  #+lispworks (walker:walk-form form)
+  #-(or sbcl abcl allegro ccl clisp clasp cmucl ecl lispworks)
+  (macroexpand form env))
+
 (defmacro without-redefinition-warnings (&body body)
   #+sbcl
   `(locally
@@ -18,6 +62,7 @@
        ,@body))
   #-sbcl
   `(progn ,@body))
+
 
 (without-redefinition-warnings
   (defgeneric concept-keys* (object)
@@ -545,10 +590,14 @@
   (note macro))
 
 
-(defmacro note (&body args)
-  """Define a note, which is like a Lisp comment, but it may have a global
-  name and docstring and it may wrap arbitrary code. The definition
-  happens at load-time and evaluation time, not at compile-time.
+;;; We could hide the global NOTE macro with a MACROLET for
+;;; MACROEXPAND-ALL, but on ECL it does not expand MACROLETs
+;;; (https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/722).
+(defvar *expanding-note-markers-p* nil)
+
+(defmacro note (&body args &environment env)
+  """Define a note, which is like a Lisp comment, but which may have a
+  global name and docstring and it may wrap arbitrary code.
 
   > _Note_: NOTE is experimental and, as such, subject to change.
 
@@ -564,7 +613,16 @@
   => "We change the package."
   ```
 
-  The parsing of ARGS:
+  The [DOCSTRING][function] of a note is its own docstring
+  concatenated with docstrings of other notes in the lexical scope of
+  BODY (see Parsing of args below).
+
+  Notes are auto-included by DOCUMENT: a @SPECIFIC-LINK to a note is
+  equivalent to including it with the DOCSTRING locative. Thus, NOTE
+  can double as a tool to avoid boilerplate. An @UNSPECIFIC-LINK to a
+  note has no effect.
+
+  __Parsing of ARGS__
 
   - If the first element of ARGS is not a string, then it is a NAME (a
     non-NIL SYMBOL) or a name with options, currently destructured
@@ -574,49 +632,53 @@
       JOIN is PRINCed before the docstring of a child note is output.
       Its default value is a string of two newline characters.
 
-  - The next element of ARGS is a Markdown docstring. See
-    @MARKDOWN-IN-DOCSTRINGS.
+  - The next element of ARGS is a [Markdown docstring][
+    @markdown-in-docstrings].
 
-  - The rest of ARGS is the BODY. If BODY is empty, then NIL is
-    returned.
+  - The rest of ARGS is the BODY. If BODY is empty, it's taken to be
+    NIL.
 
-  - It is an error if no NAME or DOCSTRING is specified.
+  - It is an error if neither NAME nor DOCSTRING is specified.
 
-  The [DOCSTRING][function] of the note is its own docstring
-  concatenated with docstrings of other notes in the lexical scope of
-  BODY.
+  > _Note_: Named and nameless notes can contain other named or
+  > nameless notes without restriction, but nameless notes without a
+  > lexically enclosing named note are just an [implicit progn][clhs]
+  > with BODY, and their docstring is discarded.
 
-  NOTE can occur in any evaluated position without changing its BODY's
-  run-time behaviour or introducing any run-time overhead. [Top level
-  forms][clhs] remain top level when wrapped in NOTE. The names of
-  notes live in the same global namespace regardless of nesting or
-  whether they are [top level form][clhs]s.
+  __Evaluation semantics__
 
-  Notes are similar to Lisp comments, but they can be included in the
-  documentation. In fact, notes are auto-included: a @SPECIFIC-LINK to
-  a note is equivalent to including it with the DOCSTRING locative.
-  Thus, NOTE can double as a tool to avoid boilerplate. An
-  @UNSPECIFIC-LINK to a note has no effect.
+  - The definition is made at load-time and evaluation time, not at
+    compile-time (this is all like e.g. DEFUN) but regardless of
+    whether the NOTE is a [top level form][clhs], which is unlike
+    anything, really.
 
-  Note that named and nameless notes can contain other named or
-  nameless notes without restriction, but nameless notes without a
-  lexically enclosing named note are just an [implicit progn][clhs]
-  with BODY, and their docstring is discarded.
+  - NOTE can occur in any evaluated position and it does not change
+    its BODY's run-time behaviour or introduce any run-time
+    overhead.
 
-  If NOTE occurs as a [top level form][clhs], then its SOURCE-LOCATION
-  is reliably recorded. Else, the quality of the source location
-  varies, but it is at least within the right top level form on all
-  implementations. On SBCL, exact source location is supported.
+  - [Top level forms][clhs] remain top level when wrapped in NOTE.
 
-  Here is an example of how to overdo things:
+  - The names of NOTEs live in the same global namespace regardless of
+    nesting or whether they are [top level forms][clhs].
+
+  > _Note_: If NOTE occurs as a [top level form][clhs], then its
+  > SOURCE-LOCATION is reliably recorded. Else, the quality of the
+  > source location varies, but it is at least within the right top
+  > level form on all implementations. On SBCL, exact source location
+  > is supported.
+
+  __Overdone example__
 
   ```cl-transcript
-  (note @@1+*
+  (note @@how-to-add-1
     "This is a seriously overdone example."
     (defun 1+* (x)
-      "@@1+*"
+      ;; This is a specific link to the @@HOW-TO-ADD-1 NOTE (the naming
+      ;; convention should prevent multiple definition). Thus, its
+      ;; docstring gets auto-included by DOCUMENT.
+      "Adds 1 to X. @@HOW-TO-ADD-1"
       (if (stringp x)
-          (note (@@1+*/1 :join #\Newline)
+          (note (@@subnote :join #\Newline)
             "- If X is a STRING, then it is parsed as a REAL number."
             (let ((obj (read-from-string x)))
               (note "It is an error if X does not contain a REAL."
@@ -629,8 +691,12 @@
 
   (1+* "7")
   => 8
+  ```
 
-  (values (docstring (dref '@@1+* 'note)))
+  The docstring is joined with the lexically contained notes:
+
+  ```cl-transcript
+  (values (docstring (dref '@@how-to-add-1 'note)))
   => "This is a seriously overdone example.
 
   - If X is a STRING, then it is parsed as a REAL number.
@@ -638,95 +704,103 @@
 
   - Else, X is assumed to be a REAL number, and we simply
   add 1 to it."
+
+  (values (docstring (dref '@@subnote 'note)))
+  => "- If X is a STRING, then it is parsed as a REAL number.
+  It is an error if X does not contain a REAL."
+  ```
+
+  And DOCUMENT auto-includes @SPECIFIC-LINKs to NOTEs:
+
+  ```cl-transcript
+  (document #'1+*)
+  .. - [function] 1+* X
+  ..
+  ..     Adds 1 to X. This is a seriously overdone example.
+  ..
+  ..     - If X is a STRING, then it is parsed as a REAL number.
+  ..     It is an error if X does not contain a REAL.
+  ..
+  ..     - Else, X is assumed to be a REAL number, and we simply
+  ..     add 1 to it.
+  ..
+  => NIL
   ```"""
-  (expand-nested-note (gensym "GENERATION") nil nil args))
-
-;;; A node in the forest of notes
-(defstruct %note
-  name
-  ;; An ORDER, CHILD alist. ORDER is the sort key. CHILD may be a
-  ;; named %NOTE or a docstring of an unnamed note. At ORDER 0, we
-  ;; have this %NOTE's docstring if any.
+  ;; Expand BODY fully, mark expanded NOTEs with %NOTE-MARKER during
+  ;; the expansion, and collect the markers. This scheme works even if
+  ;; some NOTEs are expanded multiple times.
   ;;
-  ;; The ordering is necessary because LOAD-TIME-VALUE evaluation
-  ;; order is unspecified in the spec (and LispWorks indeed differs
-  ;; from the others, https://github.com/melisgl/mgl-pax/issues/42).
-  children
-  ;; A gensym that identifies the call to the NOTE macro. This
-  ;; normally corresponds to the macroexpansion of an outermost NOTE.
-  ;; We use this to tell out of order node creation from changes in
-  ;; the tree structure.
-  generation
-  join
-  package)
+  ;; The downside is that MACROEXPAND-ALL is not supported everywhere,
+  ;; and even where it is, it may not support the ENV argument (See
+  ;; "lexical environment support in macroexpand-all" in
+  ;; MGL-PAX-TEST::TEST-NOTE).
+  (if *expanding-note-markers-p*
+      (expand-note-marker args)
+      (multiple-value-bind (name join docstring body) (parse-note-args args)
+        (if name
+            (let* ((expanded
+                     (let ((*expanding-note-markers-p* t))
+                       ;; Using MACROEXPAND-ALL guarantees that all
+                       ;; subnotes will be expanded, even on lazy
+                       ;; interpreters and even subnotes buried in
+                       ;; non-executed subforms such as a DEFUN.
+                       (macroexpand-all `(locally ,@body) env)))
+                   (tree (list* name join docstring
+                                (collect-note-markers expanded))))
+              ;; There is a single LOAD-TIME-VALUE for each tree of
+              ;; NOTEs. Thus the evaluation order of multiple
+              ;; LOAD-TIME-VALUEs does not affect us anymore
+              ;; (https://github.com/melisgl/mgl-pax/issues/42).
+              (really-expand-note
+               args `((load-time-value* (install-note-tree ',tree)))))
+            `(locally ,@body)))))
 
-(defun expand-nested-note (generation parent-name parent-child-order-cons args)
+(defun expand-note-marker (args)
+  (multiple-value-bind (name join docstring body) (parse-note-args args)
+    `(%note-marker '(,name ,join ,docstring) ,@body)))
+
+(defun collect-note-markers (form)
+  (let ((children ()))
+    (labels ((walk (x)
+               (when (consp x)
+                 (cond ((eq (car x) 'quote))
+                       ((eq (car x) '%note-marker)
+                        (destructuring-bind ((quote (name join docstring))
+                                             &rest body)
+                            (cdr x)
+                          (declare (ignore quote))
+                          (cond (name
+                                 (push (list* name join docstring
+                                              (collect-note-markers body))
+                                       children))
+                                (t
+                                 (when docstring
+                                   (push docstring children))
+                                 (walk body)))))
+                       (t
+                        (walk (car x))
+                        (walk (cdr x)))))))
+      (walk form))
+    (nreverse children)))
+
+(defun really-expand-note (args &optional extra-splice)
   (multiple-value-bind (name join docstring body) (parse-note-args args)
     (declare (ignore join docstring))
     `(,@(if name
             `(macrolet ((note (&body child-args)
-                          (expand-nested-note ',generation ',name ',(list 0)
-                                              child-args)))
+                          (really-expand-note child-args)))
                (mark-this-source-location (xref ',name 'note)))
             '(progn))
-      (load-time-value*
-       (add-note-to-tree ',generation ',parent-name
-                         ',(if parent-name
-                               (incf (car parent-child-order-cons))
-                               0)
-                         ',args))
+      ,@extra-splice
       (locally ,@body))))
-
-(defun ensure-%note (name generation)
-  (let ((xref (xref name 'note)))
-    (let ((note (definition-property xref 'note)))
-      (cond (note
-              (unless (eq (%note-generation note) generation)
-                (setf (%note-generation note) generation
-                      (%note-children note) nil))
-              note)
-            (t
-             ;; This makes (DREF NAME 'NOTE) work.
-             (setf (definition-property xref 'note)
-                   (make-%note :name name :generation generation)))))))
-
-(defun set-%note-child (note order child)
-  (let ((entry (assoc order (%note-children note))))
-    (if entry
-        (setf (cdr entry) child)
-        (push (cons order child) (%note-children note)))))
-
-(defun %note-ordered-children (note)
-  (mapcar #'cdr (sort (copy-list (%note-children note)) #'< :key #'car)))
-
-(defun add-note-to-tree (generation parent-name order args)
-  (multiple-value-bind (name join docstring) (parse-note-args args)
-    (let ((note (when name
-                  (let ((note (ensure-%note name generation)))
-                    (assert (eq (%note-name note) name))
-                    (setf (%note-join note) join
-                          (%note-package note) *package*)
-                    (when docstring
-                      (set-%note-child note 0 docstring))
-                    note))))
-      (when parent-name
-        (assert (not (eq parent-name name)))
-        (set-%note-child (ensure-%note parent-name generation)
-                         order (or note docstring))))))
-
-(defmacro mark-this-source-location (xref)
-  `(load-time-value*
-    (when (or *compile-file-truename* *load-truename*)
-      (setf (definition-property ,xref 'source-location)
-            (this-source-location)))))
 
 (defun parse-note-args (args)
   (let ((name0 nil)
         (join0 nil)
         (docstring0 nil)
-        (body args))
-    (when (and body (not (stringp (first body))))
-      (let ((name (pop body)))
+        (body0 args))
+    (when (and body0 (not (stringp (first body0))))
+      (let ((name (pop body0)))
         (if (listp name)
             (destructuring-bind (name &key join) name
               (setq name0 name)
@@ -734,29 +808,33 @@
             (setq name0 name))
         (unless (and name0 (symbolp name0))
           (error "~@<NAME in NOTE must be a non-NIL symbol.~:@>"))))
-    (when (and body (stringp (first body)))
-      (setq docstring0 (pop body)))
+    (when (and body0 (stringp (first body0)))
+      (setq docstring0 (pop body0)))
     (unless (or name0 docstring0)
       (error "~@<In NOTE, at least one of NAME or DOCSTRING is required.~:@>"))
-    (values name0 join0 docstring0 body)))
-
+    (values name0 join0 docstring0 body0)))
 
-#+(or allegro clisp)
-(defvar *used*)
+(defstruct %note
+  name
+  join
+  package
+  ;; Child %NOTEs and docstrings in lexical order. The first element
+  ;; is the note's own docstring if any.
+  children)
 
-(defmacro load-time-value* (form)
-  "Like LOAD-TIME-VALUE, but evaluate FORM exactly once."
-  ;; The standard is not clear on whether LOAD-TIME-VALUE may evaluate
-  ;; its argument zero times. Allegro and CLISP seem to need some
-  ;; prodding to avoid that.
-  ;;
-  ;; Second, we rule out the problematic "same list" case in the spec
-  ;; by including a GENSYM in the form.
-  #+(or allegro clisp) `(setq *used* (load-time-value (progn ',(gensym) ,form)))
-  #-(or allegro clisp) `(load-time-value (progn ',(gensym) ,form)))
-
-
-(defun ensure-list (object)
-  (if (listp object)
-      object
-      (list object)))
+(defun install-note-tree (node)
+  (destructuring-bind (name join docstring &rest children) node
+    (let* ((xref (xref name 'note))
+           (note (or (definition-property xref 'note)
+                     (setf (definition-property xref 'note)
+                           (make-%note :name name)))))
+      (assert (eq (%note-name note) name))
+      (setf (%note-join note) join
+            (%note-package note) *package*
+            (%note-children note)
+            (nconc (when docstring (list docstring))
+                   (loop for child in children
+                         collect (if (stringp child)
+                                     child
+                                     (install-note-tree child)))))
+      note)))
