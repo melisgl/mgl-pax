@@ -588,7 +588,7 @@
     (let ((join (or (%note-join note)
                     #.(format nil "~A~A" #\Newline #\Newline)))
           (firstp t))
-      (dolist (child (reverse (%note-children note)))
+      (dolist (child (%note-ordered-children note))
         (unless firstp
           (princ join s))
         (if (stringp child)
