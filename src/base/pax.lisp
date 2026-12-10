@@ -639,7 +639,16 @@
   - Else, X is assumed to be a REAL number, and we simply
   add 1 to it."
   ```"""
-  (expand-nested-note (gensym "GENERATION") nil nil args))
+  (expand-nested-note (new-note-generation)
+   nil nil args))
+
+#+clisp
+(defvar *note-generation* 0)
+
+(defun new-note-generation ()
+   ;; CLISP fails to maintain EQness across compile and load.
+   #-clisp (gensym "GENERATION")
+   #+clisp (incf *note-generation*))
 
 ;;; A node in the forest of notes
 (defstruct %note
@@ -685,7 +694,7 @@
   (let ((xref (xref name 'note)))
     (let ((note (definition-property xref 'note)))
       (cond (note
-              (unless (eq (%note-generation note) generation)
+              (unless (eql (%note-generation note) generation)
                 (setf (%note-generation note) generation
                       (%note-children note) nil))
               note)
