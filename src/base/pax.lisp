@@ -661,7 +661,7 @@
   package)
 
 (defun expand-nested-note (generation parent-name parent-child-order-cons args)
-  (multiple-value-bind (name join docstring body) (parse-note-body args)
+  (multiple-value-bind (name join docstring body) (parse-note-args args)
     (declare (ignore join docstring))
     `(,@(if name
             `(macrolet ((note (&body child-args)
@@ -700,7 +700,7 @@
   (mapcar #'cdr (sort (copy-list (%note-children note)) #'< :key #'car)))
 
 (defun add-note-to-tree (generation parent-name order args)
-  (multiple-value-bind (name join docstring) (parse-note-body args)
+  (multiple-value-bind (name join docstring) (parse-note-args args)
     (let ((note (when name
                   (let ((note (ensure-%note name generation)))
                     (assert (eq (%note-name note) name))
@@ -720,13 +720,13 @@
       (setf (definition-property ,xref 'source-location)
             (this-source-location)))))
 
-(defun parse-note-body (body)
+(defun parse-note-args (args)
   (let ((name0 nil)
         (join0 nil)
         (docstring0 nil)
-        (body0 body))
-    (when (and body0 (not (stringp (first body0))))
-      (let ((name (pop body0)))
+        (body args))
+    (when (and body (not (stringp (first body))))
+      (let ((name (pop body)))
         (if (listp name)
             (destructuring-bind (name &key join) name
               (setq name0 name)
@@ -734,11 +734,11 @@
             (setq name0 name))
         (unless (and name0 (symbolp name0))
           (error "~@<NAME in NOTE must be a non-NIL symbol.~:@>"))))
-    (when (and body0 (stringp (first body0)))
-      (setq docstring0 (pop body0)))
+    (when (and body (stringp (first body)))
+      (setq docstring0 (pop body)))
     (unless (or name0 docstring0)
       (error "~@<In NOTE, at least one of NAME or DOCSTRING is required.~:@>"))
-    (values name0 join0 docstring0 body0)))
+    (values name0 join0 docstring0 body)))
 
 
 #+(or allegro clisp)
