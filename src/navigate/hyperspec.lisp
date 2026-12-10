@@ -2673,8 +2673,10 @@
     (loop for title in *hyperspec-glossary-entries*
           do (setf (gethash title ht)
                    (list title
-                         (format nil "~A.htm#~A"
+                         (format nil "Body/26_glo_~A.htm#~A"
                                  (hyperspec-glossary-entry-filename-part title)
+                                 (hyperspec-glossary-entry-anchor title))
+                         (format nil "chap-26.html#gl_~A"
                                  (hyperspec-glossary-entry-anchor title)))))
     ht))
 
@@ -2696,6 +2698,7 @@
         (char-downcase char)
         #\9)))
 
+;;; (TITLE CLHS-PATH-AND-FRAGMENT METASPEC-PATH-AND-FRAGMENT)
 (defparameter *hyperspec-glossary-entry-map*
   (make-hyperspec-glossary-entry-map))
 
@@ -2704,12 +2707,10 @@
     (first (gethash string *hyperspec-glossary-entry-map*))))
 
 (defun find-hyperspec-glossary-entry-url (name &optional hyperspec-root)
-  (let ((filename (second (gethash (squeeze-whitespace name)
-                                   *hyperspec-glossary-entry-map*))))
-    (when filename
-      (hyperspec-link hyperspec-root
-                      (format nil "Body/26_glo_~A" filename)
-                      (format nil "chap-26.html#gl_~A" filename)))))
+  (let ((entry (gethash (squeeze-whitespace name)
+                        *hyperspec-glossary-entry-map*)))
+    (when entry
+      (hyperspec-link hyperspec-root (second entry) (third entry)))))
 
 
 ;;;; Low-level interface to HyperSpec issues and issue summaries
