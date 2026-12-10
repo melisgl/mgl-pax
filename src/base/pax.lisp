@@ -546,34 +546,11 @@
 
 
 (defmacro note (&body args)
-  """Define a note with an optional [NAME][argument] and an optional
-  [DOCSTRING][argument]. At least one of NAME and DOCSTRING is
-  required. The [DOCSTRING][function] of the note is its own docstring
-  concatenated with docstrings of other notes in the lexical scope of
-  BODY.
-
-  ARGS has the form \[`NAME`\] \[`DOCSTRING`\] BODY, where the square
-  brackets indicate optional arguments. See below for the details of
-  parsing ARGS.
+  """Define a note, which is like a Lisp comment, but it may have a global
+  name and docstring and it may wrap arbitrary code. The definition
+  happens at load-time and evaluation time, not at compile-time.
 
   > _Note_: NOTE is experimental and, as such, subject to change.
-
-  NOTE can occur in any evaluated position without changing its BODY's
-  run-time behaviour or introducing any run-time overhead. [Top level
-  forms][clhs] remain top level when wrapped in NOTE. The names of
-  notes live in the same global namespace regardless of nesting or
-  whether they are [top level form][clhs]s.
-
-  > _Note_: These properties come at the price of NOTE being weird: it
-  > defines named notes at macro-expansion time (or load time). But
-  > the definitions are idempotent, so it's fine to macroexpand NOTE
-  > any number of times.
-
-  Notes are similar to Lisp comments, but they can be included in the
-  documentation. In fact, notes are auto-included: a @SPECIFIC-LINK to
-  a note is equivalent to including it with the DOCSTRING locative.
-  Thus, NOTE can double as a tool to avoid boilerplate. An
-  @UNSPECIFIC-LINK to a note has no effect.
 
   Notes are intended to help reduce the distance between code and its
   documentation when there is no convenient definition docstring to
@@ -586,6 +563,50 @@
   (values (docstring (dref '@xxx 'note)))
   => "We change the package."
   ```
+
+  The parsing of ARGS:
+
+  - If the first element of ARGS is not a string, then it is a NAME (a
+    non-NIL SYMBOL) or a name with options, currently destructured
+    as `(NAME &KEY JOIN)`. As in DEFSECTION and DEFINE-GLOSSARY-TERM,
+    the convention is that NAME starts with a `@` character.
+
+      JOIN is PRINCed before the docstring of a child note is output.
+      Its default value is a string of two newline characters.
+
+  - The next element of ARGS is a Markdown docstring. See
+    @MARKDOWN-IN-DOCSTRINGS.
+
+  - The rest of ARGS is the BODY. If BODY is empty, then NIL is
+    returned.
+
+  - It is an error if no NAME or DOCSTRING is specified.
+
+  The [DOCSTRING][function] of the note is its own docstring
+  concatenated with docstrings of other notes in the lexical scope of
+  BODY.
+
+  NOTE can occur in any evaluated position without changing its BODY's
+  run-time behaviour or introducing any run-time overhead. [Top level
+  forms][clhs] remain top level when wrapped in NOTE. The names of
+  notes live in the same global namespace regardless of nesting or
+  whether they are [top level form][clhs]s.
+
+  Notes are similar to Lisp comments, but they can be included in the
+  documentation. In fact, notes are auto-included: a @SPECIFIC-LINK to
+  a note is equivalent to including it with the DOCSTRING locative.
+  Thus, NOTE can double as a tool to avoid boilerplate. An
+  @UNSPECIFIC-LINK to a note has no effect.
+
+  Note that named and nameless notes can contain other named or
+  nameless notes without restriction, but nameless notes without a
+  lexically enclosing named note are just an [implicit progn][clhs]
+  with BODY, and their docstring is discarded.
+
+  If NOTE occurs as a [top level form][clhs], then its SOURCE-LOCATION
+  is reliably recorded. Else, the quality of the source location
+  varies, but it is at least within the right top level form on all
+  implementations. On SBCL, exact source location is supported.
 
   Here is an example of how to overdo things:
 
@@ -617,45 +638,18 @@
 
   - Else, X is assumed to be a REAL number, and we simply
   add 1 to it."
-  ```
-
-  The parsing of ARGS:
-
-  - If the first element of ARGS is not a string, then it is a NAME (a
-    non-NIL SYMBOL) or a name with options, currently destructured
-    as `(NAME &KEY JOIN)`. As in DEFSECTION and DEFINE-GLOSSARY-TERM,
-    the convention is that NAME starts with a `@` character.
-
-      JOIN is PRINCed before the docstring of a child note is output.
-      Its default value is a string of two newline characters.
-
-  - The next element of ARGS is a Markdown docstring. See
-    @MARKDOWN-IN-DOCSTRINGS.
-
-  - The rest of ARGS is the BODY. If BODY is empty, then NIL is
-    returned.
-
-  Note that named and nameless notes can contain other named or
-  nameless notes without restriction, but nameless notes without a
-  lexically enclosing named note are just an [implicit progn][clhs]
-  with BODY, and their docstring is discarded.
-
-  If NOTE occurs as a [top level form][clhs], then its SOURCE-LOCATION
-  is reliably recorded. Else, the quality of the source location
-  varies, but it is at least within the right top level form on all
-  implementations. On SBCL, exact source location is supported."""
+  ```"""
   (expand-nested-note nil args))
 
 (defun expand-nested-note (parent-name args)
-  (multiple-value-bind (name body) (handle-note parent-name args)
+  (multiple-value-bind (name join docstring body) (parse-note-body args)
+    (declare (ignore join docstring))
     `(,@(if name
             `(macrolet ((note (&body child-args)
                           (expand-nested-note ',name child-args)))
                (mark-this-source-location (xref ',name 'note)))
             '(progn))
-      ;; When loading a compiled file, recreate the side-effects of
-      ;; macro-expansion: build the NOTE tree (through
-      ;; %NOTE-CHILDREN).
+      ;; At load and evaluation time, build the NOTE tree.
       ;;
       ;; KLUDGE: This relies on the evaluation order of the
       ;; LOAD-TIME-VALUEs corresponding to the nested notes, which is
@@ -687,7 +681,8 @@
 
 (defstruct %note
   name
-  ;; Child %NOTEs and docstrings in reverse order.
+  ;; Child %NOTEs (always named) and docstrings (for unnamed notes) in
+  ;; reverse order.
   children
   join
   package)
@@ -697,7 +692,7 @@
       object
       (list object)))
 
-;;; This function is called at macro-expansion time and load time.
+;;; This function is called at load time and evaluation time.
 ;;; PARENT-NAME is NIL if there is no named parent note. BODY is the
 ;;; BODY argument of the NOTE macro.
 ;;;
@@ -708,19 +703,9 @@
 ;;; If PARENT-NAME, it adds the docstring (if unNAMEd) or the %NOTE
 ;;; object (if NAMEd) of the note being macroexpanded to the parent's
 ;;; %NOTE-CHILDREN.
-(defun handle-note (parent-name body)
-  ;; Since this is called at macro-expansion time and also at load
-  ;; time, and macros may be expanded multiple times (even by the user
-  ;; calling MACROEXPAND), we must be careful about side effects.
-  ;; HANDLE-NOTE itself is not idempotent, but the process of
-  ;; expanding a tree of nested notes is.
-  (multiple-value-bind (name join docstring body) (parse-note-body body)
+(defun handle-note (parent-name args)
+  (multiple-value-bind (name join docstring) (parse-note-body args)
     (let ((note (when name
-                  ;; If there is already a %NOTE, then reuse it
-                  ;; because it might be a child of another note,
-                  ;; which may not be macroexpanded right now. This
-                  ;; happens for example, if the user MACROEXPANDs a
-                  ;; named NOTE form that has a parent.
                   (let ((note (definition-property (xref name 'note) 'note)))
                     (cond (note
                             (assert (eq (%note-name note) name))
@@ -729,12 +714,11 @@
                                   (%note-package note) *package*)
                             note)
                           (t
-                           (make-%note :name name
-                                       :children (ensure-list docstring)
-                                       :join join
-                                       :package *package*)))))))
-      (when name
-        (setf (definition-property (xref name 'note) 'note) note))
+                           (setf (definition-property (xref name 'note) 'note)
+                                 (make-%note :name name
+                                             :children (ensure-list docstring)
+                                             :join join
+                                             :package *package*))))))))
       (when parent-name
         (let* ((parent-xref (xref parent-name 'note))
                (parent-note (definition-property parent-xref 'note)))
@@ -745,16 +729,7 @@
                        #-lispworks t)
             (assert parent-note)
             (assert (not (eq parent-name name)))
-            ;; If NAMEd, it can acquire more docstrings itself, so
-            ;; push NOTE and let the DOCSTRING method look up its
-            ;; docstrings.
-            ;;
-            ;; Also, PUSHNEW (as opposed to plain PUSH) is for the
-            ;; sake of NOTE. DOCSTRING cannot be duplicated because
-            ;; expanding a nameless NOTE without its lexical context
-            ;; makes it parentless and the docstring is discarded.
-            (pushnew (or note docstring) (%note-children parent-note))))))
-    (values name body)))
+            (pushnew (or note docstring) (%note-children parent-note))))))))
 
 (defun parse-note-body (body)
   (let ((name0 nil)

@@ -861,34 +861,11 @@ Now let's examine the most important pieces.
 
 - \[macro\] **NOTE** *\&BODY ARGS*
 
-    Define a note with an optional `NAME` and an optional
-    `DOCSTRING`. At least one of `NAME` and `DOCSTRING` is
-    required. The `DOCSTRING` of the note is its own docstring
-    concatenated with docstrings of other notes in the lexical scope of
-    `BODY`.
-
-    `ARGS` has the form \[`NAME`\] \[`DOCSTRING`\] `BODY`, where the square
-    brackets indicate optional arguments. See below for the details of
-    parsing `ARGS`.
+    Define a note, which is like a Lisp comment, but it may have a global
+    name and docstring and it may wrap arbitrary code. The definition
+    happens at load-time and evaluation time, not at compile-time.
 
     > *Note*: `NOTE` is experimental and, as such, subject to change.
-
-    `NOTE` can occur in any evaluated position without changing its `BODY`'s
-    run-time behaviour or introducing any run-time overhead. [Top level
-    forms][0f52] remain top level when wrapped in `NOTE`. The names of
-    notes live in the same global namespace regardless of nesting or
-    whether they are [top level form][0f52]s.
-
-    > *Note*: These properties come at the price of `NOTE` being weird: it
-    > defines named notes at macro-expansion time (or load time). But
-    > the definitions are idempotent, so it's fine to macroexpand `NOTE`
-    > any number of times.
-
-    Notes are similar to Lisp comments, but they can be included in the
-    documentation. In fact, notes are auto-included: a [Specific Link][0361] to
-    a note is equivalent to including it with the [`DOCSTRING`][ce75] locative.
-    Thus, `NOTE` can double as a tool to avoid boilerplate. An
-    [Unspecific Link][8e71] to a note has no effect.
 
     Notes are intended to help reduce the distance between code and its
     documentation when there is no convenient definition docstring to
@@ -901,6 +878,50 @@ Now let's examine the most important pieces.
     (values (docstring (dref '@xxx 'note)))
     => "We change the package."
     ```
+
+    The parsing of `ARGS`:
+
+    - If the first element of `ARGS` is not a string, then it is a `NAME` (a
+      non-`NIL` [`SYMBOL`][e5af]) or a name with options, currently destructured
+      as `(NAME &KEY JOIN)`. As in [`DEFSECTION`][72b4] and [`DEFINE-GLOSSARY-TERM`][8ece],
+      the convention is that `NAME` starts with a `@` character.
+
+        `JOIN` is [`PRINC`][676d]ed before the docstring of a child note is output.
+        Its default value is a string of two newline characters.
+
+    - The next element of `ARGS` is a Markdown docstring. See
+      [Markdown in Docstrings][7bf5].
+
+    - The rest of `ARGS` is the `BODY`. If `BODY` is empty, then `NIL` is
+      returned.
+
+    - It is an error if no `NAME` or `DOCSTRING` is specified.
+
+    The `DOCSTRING` of the note is its own docstring
+    concatenated with docstrings of other notes in the lexical scope of
+    `BODY`.
+
+    `NOTE` can occur in any evaluated position without changing its `BODY`'s
+    run-time behaviour or introducing any run-time overhead. [Top level
+    forms][0f52] remain top level when wrapped in `NOTE`. The names of
+    notes live in the same global namespace regardless of nesting or
+    whether they are [top level form][0f52]s.
+
+    Notes are similar to Lisp comments, but they can be included in the
+    documentation. In fact, notes are auto-included: a [Specific Link][0361] to
+    a note is equivalent to including it with the [`DOCSTRING`][ce75] locative.
+    Thus, `NOTE` can double as a tool to avoid boilerplate. An
+    [Unspecific Link][8e71] to a note has no effect.
+
+    Note that named and nameless notes can contain other named or
+    nameless notes without restriction, but nameless notes without a
+    lexically enclosing named note are just an [implicit progn][c2fd]
+    with `BODY`, and their docstring is discarded.
+
+    If `NOTE` occurs as a [top level form][0f52], then its `SOURCE-LOCATION`
+    is reliably recorded. Else, the quality of the source location
+    varies, but it is at least within the right top level form on all
+    implementations. On SBCL, exact source location is supported.
 
     Here is an example of how to overdo things:
 
@@ -933,32 +954,6 @@ Now let's examine the most important pieces.
     - Else, X is assumed to be a REAL number, and we simply
     add 1 to it."
     ```
-
-    The parsing of `ARGS`:
-
-    - If the first element of `ARGS` is not a string, then it is a `NAME` (a
-      non-`NIL` [`SYMBOL`][e5af]) or a name with options, currently destructured
-      as `(NAME &KEY JOIN)`. As in [`DEFSECTION`][72b4] and [`DEFINE-GLOSSARY-TERM`][8ece],
-      the convention is that `NAME` starts with a `@` character.
-
-        `JOIN` is [`PRINC`][676d]ed before the docstring of a child note is output.
-        Its default value is a string of two newline characters.
-
-    - The next element of `ARGS` is a Markdown docstring. See
-      [Markdown in Docstrings][7bf5].
-
-    - The rest of `ARGS` is the `BODY`. If `BODY` is empty, then `NIL` is
-      returned.
-
-    Note that named and nameless notes can contain other named or
-    nameless notes without restriction, but nameless notes without a
-    lexically enclosing named note are just an [implicit progn][c2fd]
-    with `BODY`, and their docstring is discarded.
-
-    If `NOTE` occurs as a [top level form][0f52], then its `SOURCE-LOCATION`
-    is reliably recorded. Else, the quality of the source location
-    varies, but it is at least within the right top level form on all
-    implementations. On SBCL, exact source location is supported.
 
 <a id="x-28MGL-PAX-3A-40PAX-LOCATIVES-20MGL-PAX-3ASECTION-29"></a>
 
