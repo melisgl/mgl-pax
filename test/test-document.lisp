@@ -2444,6 +2444,11 @@ example section
 
 
 (deftest test-note ()
+  (with-test ("note without name and docstring")
+    (signals (error)
+      (eval '(note)))
+    (signals (error)
+      (eval '(note (xxx 1)))))
   (check-head "x @@NOTE-WITHOUT-DOCSTRING y" "x  y")
   (check-head "x @@NOTE-WITH-EMPTY-DOCSTRING y" "x  y")
   (check-head "@@NOTE-X @@NOTE-X" "x x"))

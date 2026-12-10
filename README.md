@@ -862,9 +862,10 @@ Now let's examine the most important pieces.
 - \[macro\] **NOTE** *\&BODY ARGS*
 
     Define a note with an optional `NAME` and an optional
-    `DOCSTRING`. The `DOCSTRING` of the note is its
-    own docstring concatenated with docstrings of other notes in the
-    lexical scope of `BODY`.
+    `DOCSTRING`. At least one of `NAME` and `DOCSTRING` is
+    required. The `DOCSTRING` of the note is its own docstring
+    concatenated with docstrings of other notes in the lexical scope of
+    `BODY`.
 
     `ARGS` has the form \[`NAME`\] \[`DOCSTRING`\] `BODY`, where the square
     brackets indicate optional arguments. See below for the details of
@@ -936,7 +937,7 @@ Now let's examine the most important pieces.
     The parsing of `ARGS`:
 
     - If the first element of `ARGS` is not a string, then it is a `NAME` (a
-      non-`NIL` [`SYMBOL`][e5af]) or name with options, currently destructured
+      non-`NIL` [`SYMBOL`][e5af]) or a name with options, currently destructured
       as `(NAME &KEY JOIN)`. As in [`DEFSECTION`][72b4] and [`DEFINE-GLOSSARY-TERM`][8ece],
       the convention is that `NAME` starts with a `@` character.
 

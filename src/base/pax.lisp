@@ -547,9 +547,10 @@
 
 (defmacro note (&body args)
   """Define a note with an optional [NAME][argument] and an optional
-  [DOCSTRING][argument]. The [DOCSTRING][function] of the note is its
-  own docstring concatenated with docstrings of other notes in the
-  lexical scope of BODY.
+  [DOCSTRING][argument]. At least one of NAME and DOCSTRING is
+  required. The [DOCSTRING][function] of the note is its own docstring
+  concatenated with docstrings of other notes in the lexical scope of
+  BODY.
 
   ARGS has the form \[`NAME`\] \[`DOCSTRING`\] BODY, where the square
   brackets indicate optional arguments. See below for the details of
@@ -621,7 +622,7 @@
   The parsing of ARGS:
 
   - If the first element of ARGS is not a string, then it is a NAME (a
-    non-NIL SYMBOL) or name with options, currently destructured
+    non-NIL SYMBOL) or a name with options, currently destructured
     as `(NAME &KEY JOIN)`. As in DEFSECTION and DEFINE-GLOSSARY-TERM,
     the convention is that NAME starts with a `@` character.
 
@@ -766,7 +767,11 @@
             (destructuring-bind (name &key join) name
               (setq name0 name)
               (setq join0 join))
-            (setq name0 name))))
+            (setq name0 name))
+        (unless (and name0 (symbolp name0))
+          (error "~@<NAME in NOTE must be a non-NIL symbol.~:@>"))))
     (when (and body0 (stringp (first body0)))
       (setq docstring0 (pop body0)))
+    (unless (or name0 docstring0)
+      (error "~@<In NOTE, at least one of NAME or DOCSTRING is required.~:@>"))
     (values name0 join0 docstring0 body0)))
