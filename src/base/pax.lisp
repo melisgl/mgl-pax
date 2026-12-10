@@ -663,19 +663,23 @@
 (defun expand-nested-note (generation parent-name parent-child-order-cons args)
   (multiple-value-bind (name join docstring body) (parse-note-args args)
     (declare (ignore join docstring))
-    `(,@(if name
-            `(macrolet ((note (&body child-args)
-                          (expand-nested-note ',generation ',name ',(list 0)
-                                              child-args)))
-               (mark-this-source-location (xref ',name 'note)))
-            '(progn))
-      (load-time-value*
-       (add-note-to-tree ',generation ',parent-name
-                         ',(if parent-name
-                               (incf (car parent-child-order-cons))
-                               0)
-                         ',args))
-      (locally ,@body))))
+    (let ((order (if parent-name
+                     (incf (car parent-child-order-cons))
+                     0)))
+      ;; We can't rely on LOAD-TIME-VALUE below exclusively because
+      ;; EVAL likely executes them lazily (unlike LOAD). Lacking a
+      ;; code walker, we rely macroexpansion-time side effects.
+      (unless *compile-file-pathname*
+        (add-note-to-tree generation parent-name order args))
+      `(,@(if name
+              `(macrolet ((note (&body child-args)
+                            (expand-nested-note ',generation ',name ',(list 0)
+                                                child-args)))
+                 (mark-this-source-location (xref ',name 'note)))
+              '(progn))
+        (load-time-value*
+         (add-note-to-tree ',generation ',parent-name ',order ',args))
+        (locally ,@body)))))
 
 (defun ensure-%note (name generation)
   (let ((xref (xref name 'note)))

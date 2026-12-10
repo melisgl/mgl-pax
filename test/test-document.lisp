@@ -241,7 +241,22 @@
     (test1 "heading3" "x~%~%    # x"        "x~%~%    \\# x")))
 
 (deftest test-pax-constructs-are-not-sanitized-agressively ()
-  (check-pred (dref '@@1+* 'note) " ###")
+  (is (equal (docstring (dref '@@1+* 'note))
+             "### This is a seriously overdone example.
+
+- If X is a STRING, then it is parsed as a REAL number.
+It is an error if X does not contain a REAL.
+
+- Else, X is assumed to be REAL number, and we simply
+add 1 to it."))
+  (is (equal (docstring (dref '@@@1+* 'note))
+             "### This is a seriously overdone example.
+
+- If X is a STRING, then it is parsed as a REAL number.
+It is an error if X does not contain a REAL.
+
+- Else, X is assumed to be REAL number, and we simply
+add 1 to it."))
   (check-pred @some-term " ###"))
 
 
