@@ -238,7 +238,7 @@
                       (assert nil)))
                   (1+ obj)))
               (note "- Else, X is assumed to be REAL number, and we simply
-                 add 1 to it."
+                       add 1 to it."
                 (1+ x))))))
 
 (defun fn-with-inside-note ()
