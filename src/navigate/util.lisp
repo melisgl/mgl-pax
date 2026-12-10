@@ -274,7 +274,7 @@
 
 (note (@unreadable-prints-to :join " ")
   "An object with an unreadable representation is said to print to
-  some string `S`"
+  a string equivalent to `S`"
   ;; A utility for :ON-UNREADABLE of PARSE-SEXP.
   (defun read-unreadable (stream unreadables)
     (loop for unreadable in unreadables

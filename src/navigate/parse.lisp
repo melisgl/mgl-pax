@@ -335,17 +335,10 @@
 (defun make-unreadable-reader (name)
   (let ((unreadables :uninitialized))
     (lambda (stream)
-      (note @unreadable-locative-parsing
-        "Unreadable objects in the locative strings are identified by
-        comparing their PRIN1 representation (under
-        WITH-STANDARD-IO-SYNTAX but in the current package and with
-        *PRINT-READABLY* NIL) to the relevant substring."
-        (when (eq unreadables :uninitialized)
-          (setq unreadables
-                (potentially-unreadable-objects-in-locatives name)))
-        (note
-          "[@WHITESPACE-MULTIPLICITY NOTE][docstring]"
-          (read-unreadable stream unreadables))))))
+      (when (eq unreadables :uninitialized)
+        (setq unreadables
+              (potentially-unreadable-objects-in-locatives name)))
+      (read-unreadable stream unreadables))))
 
 (defun potentially-unreadable-objects-in-locatives (name)
   (loop for dref in (definitions name)

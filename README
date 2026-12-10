@@ -4332,7 +4332,7 @@ Parsing deviates from READ in the following ways.
 - [glossary-term] prints to an equivalent string
 
     An object with an unreadable representation is said to print to
-    some string S if its PRIN1 representation (under WITH-STANDARD-IO-SYNTAX
+    a string equivalent to S if its PRIN1 representation (under WITH-STANDARD-IO-SYNTAX
     but in the current package and with *PRINT-READABLY* NIL) is the same as S, where consecutive whitepace characters are
     replaced with a single space in both strings, and the comparison is case-insensitive.
 
