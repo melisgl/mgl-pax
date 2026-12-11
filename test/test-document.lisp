@@ -2464,15 +2464,6 @@ example section
       (eval '(note)))
     (signals (error)
       (eval '(note (xxx 1)))))
-  (with-test ("out-of-order LOAD-TIME-VALUE evaluation")
-    (let ((gen (gensym)))
-      (pax::add-note-to-tree gen '@@note-inner 1 '("leaf"))
-      (pax::add-note-to-tree gen '@@note-outer 2 '((@@note-inner :join " ")
-                                                   "inner"))
-      (pax::add-note-to-tree gen '@@note-outer 1 '("first"))
-      (pax::add-note-to-tree gen nil 0 '(@@note-outer "outer"))
-      (is (equal (docstring (dref '@@note-outer 'note))
-                 (format nil "outer~%~%first~%~%inner leaf")))))
   (with-test ("nameless note wrapping named note")
     (eval '(note @@note-wrap "outer"
             (note "nameless"

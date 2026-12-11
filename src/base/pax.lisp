@@ -28,6 +28,45 @@
       ())))
 
 
+;;;; Utilities
+
+(defun ensure-list (object)
+  (if (listp object)
+      object
+      (list object)))
+
+#+(or allegro clisp)
+(defvar *used*)
+
+(defmacro load-time-value* (form)
+  "Like LOAD-TIME-VALUE, but evaluate FORM exactly once."
+  ;; The standard is not clear on whether LOAD-TIME-VALUE may evaluate
+  ;; its argument zero times. Allegro and CLISP seem to need some
+  ;; prodding to avoid that.
+  ;;
+  ;; Second, we rule out the problematic "same list" case in the spec
+  ;; by including a GENSYM in the form.
+  #+(or allegro clisp) `(setq *used* (load-time-value (progn ',(gensym) ,form)))
+  #-(or allegro clisp) `(load-time-value (progn ',(gensym) ,form)))
+
+(defmacro mark-this-source-location (xref)
+  `(load-time-value*
+    (when (or *compile-file-truename* *load-truename*)
+      (setf (definition-property ,xref 'source-location)
+            (this-source-location)))))
+
+;;; FIXME: add more from swank
+(defun macroexpand-all (form &optional env)
+  #+sbcl (sb-cltl2:macroexpand-all form env)
+  #+ccl (ccl:macroexpand-all form env)
+  #+(or cmucl ecl) (walker:macroexpand-all form env)
+  #+clisp (ext:expand-form form)
+  #+allegro (excl::walk-form form)
+  #+lispworks (walker:walk-form form)
+  #+abcl (ext:macroexpand-all form env)
+  #-(or sbcl ccl cmucl ecl clisp allegro lispworks abcl) form)
+
+
 (defun section-entries (section)
   "A list of Markdown docstrings and [XREF][class]s in the order they
   occurred in DEFSECTION. :SPLICEs are reevaluated."
@@ -545,7 +584,7 @@
   (note macro))
 
 
-(defmacro note (&body args)
+(defmacro note (&body args &environment env)
   """Define a note, which is like a Lisp comment, but it may have a global
   name and docstring and it may wrap arbitrary code. The definition
   happens at load-time and evaluation time, not at compile-time.
@@ -639,95 +678,50 @@
   - Else, X is assumed to be a REAL number, and we simply
   add 1 to it."
   ```"""
-  (expand-nested-note (new-note-generation)
-   nil nil args))
+  (expand-note args env))
 
-#+clisp
-(defvar *note-generation* 0)
+;;; A tree of (NAME JOIN DOCSTRING &REST CHILD-NODES) nodes
+(defvar *note-parent-node* nil)
 
-(defun new-note-generation ()
-   ;; CLISP fails to maintain EQness across compile and load.
-   #-clisp (gensym "GENERATION")
-   #+clisp (incf *note-generation*))
-
-;;; A node in the forest of notes
-(defstruct %note
-  name
-  ;; An ORDER, CHILD alist. ORDER is the sort key. CHILD may be a
-  ;; named %NOTE or a docstring of an unnamed note. At ORDER 0, we
-  ;; have this %NOTE's docstring if any.
-  ;;
-  ;; The ordering is necessary because LOAD-TIME-VALUE evaluation
-  ;; order is unspecified in the spec (and LispWorks indeed differs
-  ;; from the others, https://github.com/melisgl/mgl-pax/issues/42).
-  children
-  ;; A gensym that identifies the call to the NOTE macro. This
-  ;; normally corresponds to the macroexpansion of an outermost NOTE.
-  ;; We use this to tell out of order node creation from changes in
-  ;; the tree structure.
-  generation
-  join
-  package)
-
-(defun expand-nested-note (generation parent-name parent-child-order-cons args)
+(defun expand-note (args env)
   (multiple-value-bind (name join docstring body) (parse-note-args args)
+    (let* ((top-p (null *note-parent-node*))
+           (parent *note-parent-node*)
+           (node (when name (list name join docstring)))
+           (*note-parent-node* (or node parent)))
+      (when (and parent (not top-p)
+                 (or node docstring))
+        (push (or node docstring) (cdddr parent)))
+      (cond (top-p
+             ;; Expand BODY fully solely to collect nested NOTEs
+             ;; across all branches and DEFUNs even in lazy
+             ;; interpreters, while returning the untouched BODY.
+             (when node
+               (macroexpand-all*
+                `(macrolet ((note (&body child-args &environment child-env)
+                              (expand-note child-args child-env)))
+                   (locally ,@body))
+                env))
+             ;; Expand to code that shadows NOTE with a macrolet that
+             ;; produces the real expansion for children.
+             (really-expand-note
+              args (when node
+                     `((load-time-value* (install-note-tree ',node))))))
+            ;; A child note being expanded by the MACROEXPAND-ALL*
+            ;; above. Just let us find notes in BODY.
+            (t
+             `(locally ,@body))))))
+
+(defun really-expand-note (args &optional extra-splice)
+  (multiple-value-bind (name join docstring body) (parse-note-body args)
     (declare (ignore join docstring))
     `(,@(if name
             `(macrolet ((note (&body child-args)
-                          (expand-nested-note ',generation ',name ',(list 0)
-                                              child-args)))
+                          (really-expand-note child-args)))
                (mark-this-source-location (xref ',name 'note)))
             '(progn))
-      (load-time-value*
-       (add-note-to-tree ',generation ',parent-name
-                         ',(if parent-name
-                               (incf (car parent-child-order-cons))
-                               0)
-                         ',args))
+      ,@extra-splice
       (locally ,@body))))
-
-(defun ensure-%note (name generation)
-  (let ((xref (xref name 'note)))
-    (let ((note (definition-property xref 'note)))
-      (cond (note
-              (unless (eql (%note-generation note) generation)
-                (setf (%note-generation note) generation
-                      (%note-children note) nil))
-              note)
-            (t
-             ;; This makes (DREF NAME 'NOTE) work.
-             (setf (definition-property xref 'note)
-                   (make-%note :name name :generation generation)))))))
-
-(defun set-%note-child (note order child)
-  (let ((entry (assoc order (%note-children note))))
-    (if entry
-        (setf (cdr entry) child)
-        (push (cons order child) (%note-children note)))))
-
-(defun %note-ordered-children (note)
-  (mapcar #'cdr (sort (copy-list (%note-children note)) #'< :key #'car)))
-
-(defun add-note-to-tree (generation parent-name order args)
-  (multiple-value-bind (name join docstring) (parse-note-args args)
-    (let ((note (when name
-                  (let ((note (ensure-%note name generation)))
-                    (assert (eq (%note-name note) name))
-                    (setf (%note-join note) join
-                          (%note-package note) *package*)
-                    (when docstring
-                      (set-%note-child note 0 docstring))
-                    note))))
-      (when parent-name
-        (assert (not (eq parent-name name)))
-        (set-%note-child (ensure-%note parent-name generation)
-                         order (or note docstring))))))
-
-(defmacro mark-this-source-location (xref)
-  `(load-time-value*
-    (when (or *compile-file-truename* *load-truename*)
-      (setf (definition-property ,xref 'source-location)
-            (this-source-location)))))
 
 (defun parse-note-args (args)
   (let ((name0 nil)
@@ -748,24 +742,28 @@
     (unless (or name0 docstring0)
       (error "~@<In NOTE, at least one of NAME or DOCSTRING is required.~:@>"))
     (values name0 join0 docstring0 body)))
-
 
-#+(or allegro clisp)
-(defvar *used*)
+(defstruct %note
+  name
+  join
+  package
+  ;; Child %NOTEs and docstrings in lexical order. The first element
+  ;; is the note's own docstring if any.
+  children)
 
-(defmacro load-time-value* (form)
-  "Like LOAD-TIME-VALUE, but evaluate FORM exactly once."
-  ;; The standard is not clear on whether LOAD-TIME-VALUE may evaluate
-  ;; its argument zero times. Allegro and CLISP seem to need some
-  ;; prodding to avoid that.
-  ;;
-  ;; Second, we rule out the problematic "same list" case in the spec
-  ;; by including a GENSYM in the form.
-  #+(or allegro clisp) `(setq *used* (load-time-value (progn ',(gensym) ,form)))
-  #-(or allegro clisp) `(load-time-value (progn ',(gensym) ,form)))
-
-
-(defun ensure-list (object)
-  (if (listp object)
-      object
-      (list object)))
+(defun install-note-tree (node)
+  (destructuring-bind (name join docstring &rest children) node
+    (let* ((xref (xref name 'note))
+           (note (or (definition-property xref 'note)
+                     (setf (definition-property xref 'note)
+                           (make-%note :name name)))))
+      (assert (eq (%note-name note) name))
+      (setf (%note-join note) join
+            (%note-package note) *package*
+            (%note-children note)
+            (nconc (when docstring (list docstring))
+                   (loop for child in (reverse children)
+                         collect (if (stringp child)
+                                     child
+                                     (install-note-tree child)))))
+      note)))
