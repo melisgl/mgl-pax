@@ -590,6 +590,11 @@
   (note macro))
 
 
+;;; We could hide the global NOTE macro with a MACROLET for
+;;; MACROEXPAND-ALL, but on ECL it does not expand MACROLETs
+;;; (https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/722).
+(defvar *expanding-note-markers-p* nil)
+
 (defmacro note (&body args &environment env)
   """Define a note, which is like a Lisp comment, but it may have a global
   name and docstring and it may wrap arbitrary code. The definition
@@ -684,42 +689,61 @@
   - Else, X is assumed to be a REAL number, and we simply
   add 1 to it."
   ```"""
-  (expand-note args env))
+  ;; Expand BODY fully, mark expanded NOTEs with %NOTE-MARKER during
+  ;; the expansion, and collect the markers. This avoids some problems
+  ;; that previous implementations ran into:
+  ;;
+  ;; - the undefinedness of evaluation order of multiple
+  ;;   LOAD-TIME-VALUE (https://github.com/melisgl/mgl-pax/issues/42),
+  ;;
+  ;; - multiple macroexpansion of NOTE with or without
+  ;;   MACROEXPAND-ALL, and
+  ;;
+  ;; - lazy interpreters not expanding NOTEs being buried in
+  ;;   non-executed subforms such as a DEFUN.
+  ;;
+  ;; The downside is that MACROEXPAND-ALL is not supported everywhere,
+  ;; and even where it is, it may not support the ENV argument.
+  (if *expanding-note-markers-p*
+      (expand-note-marker args)
+      (multiple-value-bind (name join docstring body) (parse-note-args args)
+        (if name
+            (let* ((expanded
+                     (let ((*expanding-note-markers-p* t))
+                       (macroexpand-all `(locally ,@body) env)))
+                   (tree (list* name join docstring
+                                (collect-note-markers expanded))))
+              (really-expand-note
+               args `((load-time-value* (install-note-tree ',tree)))))
+            `(locally ,@body)))))
 
-;;; A tree of (NAME JOIN DOCSTRING &REST CHILDREN) nodes
-(defvar *note-parent-node* nil)
-
-(defun expand-note (args env)
+(defun expand-note-marker (args)
   (multiple-value-bind (name join docstring body) (parse-note-args args)
-    (let ((top-p (null *note-parent-node*))
-          (node (when name (list name join docstring))))
-      (unless top-p
-        (push (or node docstring) (cdddr *note-parent-node*)))
-      (cond (name
-             (let ((*note-parent-node* node))
-               ;; Expand BODY fully solely for the side effect of
-               ;; collecting nested NOTEs across all branches and e.g.
-               ;; DEFUNs even in lazy interpreters, while returning
-               ;; the untouched BODY.
-               (macroexpand-all `(locally ,@body) env)
-               ;; For an outermost named note, expand to code that
-               ;; shadows NOTE with a macrolet that produces the real
-               ;; expansion for children. For inner named notes, we
-               ;; return NIL as the expansion because the
-               ;; MACROEXPAND-ALL above did all that was needed.
-               (when top-p
-                 (really-expand-note
-                  args `((load-time-value* (install-note-tree
-                                            ',*note-parent-node*)))))))
-            ;; This is an unnamed note that's expanded by the
-            ;; MACROEXPAND-ALL above or directly (because it has no
-            ;; enclosing named note). In the former case, we already
-            ;; pushed its docstring to its parent, but we need to keep
-            ;; looking in its BODY for more notes. In the latter,
-            ;; there is nothing to do with the docstring and the note
-            ;; is equivalent to BODY.
-            (t
-             `(locally ,@body))))))
+    `(%note-marker '(,name ,join ,docstring) ,@body)))
+
+(defun collect-note-markers (form)
+  (let ((children ()))
+    (labels ((walk (x)
+               (when (consp x)
+                 (cond ((eq (car x) 'quote))
+                       ((eq (car x) '%note-marker)
+                        (destructuring-bind ((quote (name join docstring))
+                                             &rest body)
+                            (cdr x)
+                          (declare (ignore quote))
+                          (cond (name
+                                 (push (list* name join docstring
+                                              (collect-note-markers body))
+                                       children))
+                                (t
+                                 (when docstring
+                                   (push docstring children))
+                                 (walk body)))))
+                       (t
+                        (walk (car x))
+                        (walk (cdr x)))))))
+      (walk form))
+    (nreverse children)))
 
 (defun really-expand-note (args &optional extra-splice)
   (multiple-value-bind (name join docstring body) (parse-note-args args)
@@ -771,7 +795,7 @@
             (%note-package note) *package*
             (%note-children note)
             (nconc (when docstring (list docstring))
-                   (loop for child in (reverse children)
+                   (loop for child in children
                          collect (if (stringp child)
                                      child
                                      (install-note-tree child)))))

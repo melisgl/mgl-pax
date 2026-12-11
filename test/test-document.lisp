@@ -2483,7 +2483,7 @@ example section
     (is (equal (docstring (dref '@@note-redef 'note))
                (format nil "v2~%~%child-2"))))
   (with-test ("lexical environment support in macroexpand-all")
-    (with-failure-expected ((alexandria:featurep '(:or :clisp :ecl)))
+    (with-failure-expected ((alexandria:featurep '(:or :clisp :cmucl :ecl)))
       (is (equal (docstring (dref '@@1 'note)) "1 2"))))
   (check-head "x @@NOTE-WITHOUT-DOCSTRING y" "x  y")
   (check-head "x @@NOTE-WITH-EMPTY-DOCSTRING y" "x  y")
