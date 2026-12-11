@@ -380,7 +380,7 @@ PAX is built on top of the DRef library. See <https://github.com/melisgl/dref>.
 
     - *Source control:* [GIT](https://github.com/melisgl/mgl-pax.git)
 
-    - *Depends on:* autoload, dref, mgl-pax-bootstrap, named-readtables, pythonic-string-reader
+    - *Depends on:* autoload, dref, mgl-pax-bootstrap, named-readtables, pythonic-string-reader, sb-cltl2(?)
 
     - *Auto depends on:* [mgl-pax/document][4bb8], [mgl-pax/navigate][f155], [mgl-pax/transcribe][5825], [mgl-pax/web][a8c5]
 

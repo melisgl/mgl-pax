@@ -241,6 +241,11 @@
                        add 1 to it."
                 (1+ x))))))
 
+(macrolet ((foo ()
+             '(note @@2 "2")))
+  (note (@@1 :join " ") "1"
+    (foo)))
+
 (defun fn-with-inside-note ()
   (let ((x 7))
     (note @@in-1 "dsf"

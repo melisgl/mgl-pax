@@ -13,7 +13,8 @@
   MGL-PAX::@PAX-MANUAL."
   :long-description "The base system. See MGL-PAX::@LINKS-AND-SYSTEMS."
   :depends-on ("autoload" "mgl-pax-bootstrap" "dref" "named-readtables"
-               "pythonic-string-reader")
+               "pythonic-string-reader"
+                (:feature :sbcl (:require "sb-cltl2")))
   :defsystem-depends-on ("autoload")
   :class "autoload:autoload-system"
   :auto-depends-on ("mgl-pax/navigate" "mgl-pax/document"

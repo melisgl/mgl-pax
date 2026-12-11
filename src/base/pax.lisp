@@ -10,24 +10,6 @@
   (use-package '#:pythonic-string-reader))
 
 
-(defmacro without-redefinition-warnings (&body body)
-  #+sbcl
-  `(locally
-       (declare (sb-ext:muffle-conditions sb-kernel:redefinition-warning))
-     (handler-bind ((sb-kernel:redefinition-warning #'muffle-warning))
-       ,@body))
-  #-sbcl
-  `(progn ,@body))
-
-(without-redefinition-warnings
-  (defgeneric concept-keys* (object)
-    (:method (object)
-      ()))
-  (defgeneric multiplexing-concept-keys* (object)
-    (:method (object)
-      ())))
-
-
 ;;;; Utilities
 
 (defun ensure-list (object)
@@ -55,16 +37,40 @@
       (setf (definition-property ,xref 'source-location)
             (this-source-location)))))
 
-;;; FIXME: add more from swank
+;;; Use trivial-macroexpand-all?
 (defun macroexpand-all (form &optional env)
+  (declare (ignorable env))
   #+sbcl (sb-cltl2:macroexpand-all form env)
-  #+ccl (ccl:macroexpand-all form env)
-  #+(or cmucl ecl) (walker:macroexpand-all form env)
-  #+clisp (ext:expand-form form)
-  #+allegro (excl::walk-form form)
-  #+lispworks (walker:walk-form form)
   #+abcl (ext:macroexpand-all form env)
-  #-(or sbcl ccl cmucl ecl clisp allegro lispworks abcl) form)
+  #+(and allegro (version>= 8 0)) (excl::walk-form form)
+  #+(and allegro (not (version>= 8 0))) (excl::walk form)
+  #+ccl (ccl:macroexpand-all form env)
+  #+clasp (ext:macroexpand-all form env)
+  #+clisp (ext:expand-form form)
+  #+cmucl (walker:macroexpand-all form)
+  ;; https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/864
+  #+ecl (walker:macroexpand-all form)
+  #+lispworks (walker:walk-form form)
+  #-(or sbcl abcl allegro ccl clisp clasp cmucl ecl lispworks)
+  (macroexpand form env))
+
+(defmacro without-redefinition-warnings (&body body)
+  #+sbcl
+  `(locally
+       (declare (sb-ext:muffle-conditions sb-kernel:redefinition-warning))
+     (handler-bind ((sb-kernel:redefinition-warning #'muffle-warning))
+       ,@body))
+  #-sbcl
+  `(progn ,@body))
+
+
+(without-redefinition-warnings
+  (defgeneric concept-keys* (object)
+    (:method (object)
+      ()))
+  (defgeneric multiplexing-concept-keys* (object)
+    (:method (object)
+      ())))
 
 
 (defun section-entries (section)
@@ -680,40 +686,43 @@
   ```"""
   (expand-note args env))
 
-;;; A tree of (NAME JOIN DOCSTRING &REST CHILD-NODES) nodes
+;;; A tree of (NAME JOIN DOCSTRING &REST CHILDREN) nodes
 (defvar *note-parent-node* nil)
 
 (defun expand-note (args env)
   (multiple-value-bind (name join docstring body) (parse-note-args args)
-    (let* ((top-p (null *note-parent-node*))
-           (parent *note-parent-node*)
-           (node (when name (list name join docstring)))
-           (*note-parent-node* (or node parent)))
-      (when (and parent (not top-p)
-                 (or node docstring))
-        (push (or node docstring) (cdddr parent)))
-      (cond (top-p
-             ;; Expand BODY fully solely to collect nested NOTEs
-             ;; across all branches and DEFUNs even in lazy
-             ;; interpreters, while returning the untouched BODY.
-             (when node
-               (macroexpand-all*
-                `(macrolet ((note (&body child-args &environment child-env)
-                              (expand-note child-args child-env)))
-                   (locally ,@body))
-                env))
-             ;; Expand to code that shadows NOTE with a macrolet that
-             ;; produces the real expansion for children.
-             (really-expand-note
-              args (when node
-                     `((load-time-value* (install-note-tree ',node))))))
-            ;; A child note being expanded by the MACROEXPAND-ALL*
-            ;; above. Just let us find notes in BODY.
+    (let ((top-p (null *note-parent-node*))
+          (node (when name (list name join docstring))))
+      (unless top-p
+        (push (or node docstring) (cdddr *note-parent-node*)))
+      (cond (name
+             (let ((*note-parent-node* node))
+               ;; Expand BODY fully solely for the side effect of
+               ;; collecting nested NOTEs across all branches and e.g.
+               ;; DEFUNs even in lazy interpreters, while returning
+               ;; the untouched BODY.
+               (macroexpand-all `(locally ,@body) env)
+               ;; For an outermost named note, expand to code that
+               ;; shadows NOTE with a macrolet that produces the real
+               ;; expansion for children. For inner named notes, we
+               ;; return NIL as the expansion because the
+               ;; MACROEXPAND-ALL above did all that was needed.
+               (when top-p
+                 (really-expand-note
+                  args `((load-time-value* (install-note-tree
+                                            ',*note-parent-node*)))))))
+            ;; This is an unnamed note that's expanded by the
+            ;; MACROEXPAND-ALL above or directly (because it has no
+            ;; enclosing named note). In the former case, we already
+            ;; pushed its docstring to its parent, but we need to keep
+            ;; looking in its BODY for more notes. In the latter,
+            ;; there is nothing to do with the docstring and the note
+            ;; is equivalent to BODY.
             (t
              `(locally ,@body))))))
 
 (defun really-expand-note (args &optional extra-splice)
-  (multiple-value-bind (name join docstring body) (parse-note-body args)
+  (multiple-value-bind (name join docstring body) (parse-note-args args)
     (declare (ignore join docstring))
     `(,@(if name
             `(macrolet ((note (&body child-args)
@@ -727,9 +736,9 @@
   (let ((name0 nil)
         (join0 nil)
         (docstring0 nil)
-        (body args))
-    (when (and body (not (stringp (first body))))
-      (let ((name (pop body)))
+        (body0 args))
+    (when (and body0 (not (stringp (first body0))))
+      (let ((name (pop body0)))
         (if (listp name)
             (destructuring-bind (name &key join) name
               (setq name0 name)
@@ -737,11 +746,11 @@
             (setq name0 name))
         (unless (and name0 (symbolp name0))
           (error "~@<NAME in NOTE must be a non-NIL symbol.~:@>"))))
-    (when (and body (stringp (first body)))
-      (setq docstring0 (pop body)))
+    (when (and body0 (stringp (first body0)))
+      (setq docstring0 (pop body0)))
     (unless (or name0 docstring0)
       (error "~@<In NOTE, at least one of NAME or DOCSTRING is required.~:@>"))
-    (values name0 join0 docstring0 body)))
+    (values name0 join0 docstring0 body0)))
 
 (defstruct %note
   name
