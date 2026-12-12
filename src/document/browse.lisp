@@ -355,8 +355,12 @@
          (wall (read-from-string path))
          (definitions (definitions-of-wall wall :definitions #'definitions*)))
     (case (length definitions)
-      ((0) (error "No definitions for ~{~S~^ or ~} (in ~S)."
-                  (mapcar #'first wall) (package-name *package*)))
+      ((0) (error "~@<No definitions for ~{~S~^ or ~} (in ~S).~:@>"
+                  (mapcar (lambda (wall)
+                            (shorten-string (first wall) :n-lines
+                                            2 :n-chars 70 :ellipsis " ..."))
+                          wall)
+                  (package-name *package*)))
       ((1) (document-for-emacs/reference (first definitions) dirname))
       (t (document-for-emacs/ambiguous
           definitions pax-url

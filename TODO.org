@@ -174,8 +174,8 @@ https://github.com/melisgl/mgl-pax/issues/37
 ** MAYBE support elisp function and variable locatives?
 Would it be nice to if M-. on "`mgl-pax-document` (elisp) would visit
 the elisp def and C-. would call `describe-function` (elisp)?
-** MAYBE M-. and C-. on large sexps (e.g. whole defun)
-The error message is large and useless.
+** MAYBE M-. on large sexps (e.g. whole defun)
+The error message is large and useless. It's in SLIME though.
 ** MAYBE make tests more reliable
 ** MAYBE consider font-locking codifiable and linkable stuff in docstrings
 This should be doable with a lot of caching.
@@ -196,7 +196,7 @@ Looks like NOTE does this already.
 * MAYBE do not test the locative type of a DREF with EQ
 At most places, using (TYPEP DREF 'SECTION-DREF) instead of (EQ (DREF-
 LOCATIVE-TYPE DREF) 'SECTION) may make more sense.
-* MAYBE better deal with Swank/Slynk dependencies
+* CANCELLED better deal with Swank/Slynk dependencies
 Probably it's too much to ask to have a portable introspection library
 factored out of them. Conium seems abandoned. There is no clear scope
 to support a stable API.
