@@ -150,12 +150,11 @@
   :description "The [`mgl-pax`][asdf:system] system with all features
   preloaded."
   :depends-on ("mgl-pax/navigate" "mgl-pax/document"
-               ;; KLUDGE: On ABCL, some systems get the error "Class
-               ;; not found: com.sun.jna.Pointer" although Maven is
-               ;; installed. HUNCHENTOOT depends on BORDEAUX-THREADS,
-               ;; which does not support CLISP. On CMUCL, CL+SSL
-               ;; doesn't find libcrypto.
-               #-(or abcl clisp cmucl) "mgl-pax/web"
+               ;; KLUDGE: HUNCHENTOOT depends on BORDEAUX-THREADS,
+               ;; which does not support CLISP. On CMUCL, CL+SSL does
+               ;; not compile currently
+               ;; (https://github.com/cl-plus-ssl/cl-plus-ssl/issues/195).
+               #-(or clisp cmucl) "mgl-pax/web"
                "mgl-pax/transcribe")
   :defsystem-depends-on ("autoload")
   :class "autoload:autoload-system"
