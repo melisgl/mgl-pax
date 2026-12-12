@@ -219,11 +219,13 @@
 (defun document-for-emacs (pax*-url output &optional *document-hyperspec-root*)
   (with-swank-compatibility ()
     (swank/backend:converting-errors-to-error-location
-     (swank::with-buffer-syntax (swank::*buffer-package*)
-       (with-sections-cache ()
-         ;; This is called only for `w3m' and `precheck'. See below.
-         (let ((*subformat* (if (uiop:directory-exists-p output) :w3m nil)))
-           `(:url ,(document-pax*-url pax*-url output))))))))
+      (swank::with-buffer-syntax (swank::*buffer-package*)
+        (with-sections-cache ()
+          ;; This is called only for `w3m' and `precheck'. See below.
+          (let ((value (document-pax*-url pax*-url output)))
+            (etypecase value
+              (cons value)
+              ((or string null) `(:url ,value)))))))))
 
 ;;; Write documentation of PAX*-URL into OUTPUT. Return the (:URL
 ;;; <URL>) to visit or (:ERROR <STRING>). PAX*-URL may be a `pax:',
@@ -245,18 +247,21 @@
 ;;;    `w3m' case.
 (defun document-pax*-url (url output)
   (declare (type (or pathname string null) output))
-  (multiple-value-bind (scheme authority path query fragment) (split-url url)
-    ;; The only QUERY is PKG handled by the web server.
-    (declare (ignore query))
-    (let ((place (cond ((string= scheme "pax")
-                        (document-pax-url path output))
-                       ((string= scheme "pax-eval")
-                        (document-pax-eval-url path output))
-                       ((string= scheme "pax-wall")
-                        (document-pax-wall-url url path output))
-                       (t
-                        (assert nil)))))
-      (return-url place scheme authority path fragment))))
+  (let ((*subformat* (if (uiop:directory-exists-p output) :w3m nil)))
+    (multiple-value-bind (scheme authority path query fragment) (split-url url)
+      ;; The only QUERY is PKG handled by the web server.
+      (declare (ignore query))
+      (let ((place (cond ((string= scheme "pax")
+                          (document-pax-url path output))
+                         ((string= scheme "pax-eval")
+                          (document-pax-eval-url path output))
+                         ((string= scheme "pax-wall")
+                          (document-pax-wall-url url path output))
+                         (t
+                          (assert nil)))))
+        (if (consp place)
+            place
+            (return-url place scheme authority path fragment))))))
 
 (defun return-url (place scheme authority path fragment)
   (declare (type (or string pathname null) place))
@@ -355,12 +360,15 @@
          (wall (read-from-string path))
          (definitions (definitions-of-wall wall :definitions #'definitions*)))
     (case (length definitions)
-      ((0) (error "~@<No definitions for ~{~S~^ or ~} (in ~S).~:@>"
-                  (mapcar (lambda (wall)
-                            (shorten-string (first wall) :n-lines
-                                            2 :n-chars 70 :ellipsis " ..."))
-                          wall)
-                  (package-name *package*)))
+      ((0) `(:error
+             ,(format nil "No definition for ~{~S~^ or ~} in package ~S"
+                      (mapcar (lambda (wall)
+                                (shorten-string (squeeze-whitespace
+                                                 (substitute #\Space #\Newline
+                                                             (first wall)))
+                                                :n-chars 76 :ellipsis " ..."))
+                              wall)
+                      (package-name *package*))))
       ((1) (document-for-emacs/reference (first definitions) dirname))
       (t (document-for-emacs/ambiguous
           definitions pax-url

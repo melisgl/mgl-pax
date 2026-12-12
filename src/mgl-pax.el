@@ -754,7 +754,7 @@ a URL string (implicitly `:hyperspec'), or a list of the form
           ;; Default to buffer context.
           (when-let (name (mgl-pax-sexp-at-point))
             (let ((mgl-pax-edit-definition-wall (mgl-pax-wall-at-point)))
-              (funcall oldfun name where)
+              (mgl-pax-call-old-edit-definition oldfun name where)
               t)))
         ;; Prompt. This involves `mgl-pax-completions-at-point',
         ;; which needs :MGL-PAX/NAVIGATE for completion.
@@ -762,7 +762,23 @@ a URL string (implicitly `:hyperspec'), or a list of the form
                         (mgl-pax-read-from-minibuffer "Edit Definition of: "
                                                       'navigate)
                       name)))
-          (funcall oldfun name where)))))
+          (mgl-pax-call-old-edit-definition oldfun name where)))))
+
+(defun mgl-pax-shorten-definition-name (name)
+  (let ((one-line (replace-regexp-in-string "[ \t\n\r]+" " " name)))
+    (truncate-string-to-width one-line 80 nil nil " ...")))
+
+(defun mgl-pax-call-old-edit-definition (oldfun name where)
+  (condition-case err
+      (funcall oldfun name where)
+    (error
+     (if (and (stringp name)
+              (string-prefix-p "No known definition for: "
+                               (error-message-string err)))
+         (error "No definition for %S in package %s"
+                (mgl-pax-shorten-definition-name name)
+                (mgl-pax-current-package))
+       (signal (car err) (cdr err))))))
 
 (defun mgl-pax-edit-definition (name &optional where)
   (ignore where)
@@ -1048,7 +1064,7 @@ macro on that page."
                       '(mgl-pax::pax-live-home-page))
                    pax-url)))
     ;; Call `mgl-pax-call-document-for-emacs' with DIR nil to check
-    ;; for errors (e.g. "no definition for xxx") before launching a
+    ;; for errors (e.g. "No definition for xxx") before launching a
     ;; browser.
     (mgl-pax-call-document-for-emacs
      pax-url nil
