@@ -536,9 +536,6 @@
         section)]` refers to the same definition as `[lambda
         lists][clhs]` ([Lambda Lists][clhs]).
 
-      - *by filename*: `[03_d][clhs]` or `[03_d][(clhs
-        section)]` ([03_d][clhs])
-
       - *by alias*
 
           - [Format directives][(clhs glossary-term)] are aliases of
@@ -653,7 +650,7 @@
   (flet ((foo (name locative)
            (funcall fn (dref name locative))))
     (loop for entry in *hyperspec-sections*
-          do (dolist (x entry)
+          do (dolist (x (rest entry))
                (cond ((stringp x)
                       (foo x '(clhs section)))
                      ((listp x)
@@ -662,11 +659,9 @@
     (dolist (term *hyperspec-glossary-entries*)
       (foo term '(clhs glossary-term)))
     (loop for entry in *hyperspec-issue-summaries*
-          do (foo (first entry) '(clhs section))
-             (foo (second entry) '(clhs section)))
+          do (foo (first entry) '(clhs section)))
     (loop for entry in *hyperspec-issues*
-          do (foo (first entry) '(clhs section))
-             (foo (second entry) '(clhs section)))
+          do (foo (first entry) '(clhs section)))
     :try-interned-symbols))
 
 ;;; For example, SINGLE-FLOAT is documented as a TYPE in the CLHS, but

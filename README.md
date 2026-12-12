@@ -1313,9 +1313,6 @@ in the context of [Generating Documentation][2c93]).
           section)]` refers to the same definition as `[lambda
           lists][clhs]` ([Lambda Lists][e442]).
 
-        - *by filename*: `[03_d][clhs]` or `[03_d][(clhs
-          section)]` ([03\_d][e442])
-
         - *by alias*
 
             - [Format directives][d273] are aliases of

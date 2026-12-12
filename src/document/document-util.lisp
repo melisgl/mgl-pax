@@ -591,7 +591,8 @@ sources on a git forge if possible.~%~%"
   (format stream "![](web/pax-logo.jpg)~%~%"))
 
 (defun update-pax-readmes (&key (output-dir ""))
-  (let ((*document-url-versions* '(1)))
+  (let ((*document-url-versions* '(1))
+        (*document-downcase-uppercase-code* nil))
     (document (pax-sections)
               :pages (pax-pages* :plain :output-dir output-dir)
               :format :plain)

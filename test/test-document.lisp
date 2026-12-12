@@ -1877,7 +1877,6 @@ docstring</li>
   (check-head "[`3.4`][]" "`3.4`" :warnings 1)
   (check-head "[3.4][CLHS]" "[3.4][e442]")
   (check-head "[Lambda Lists][clhs]" "[Lambda Lists][e442]")
-  (check-head "[03_d][clhs]" "[03\\_d][e442]")
   (check-head "[ Lambda  Lists ][clhs]" "[ Lambda  Lists ][e442]")
   (check-ref (dref "#:" '(clhs section) nil)
              "2.4.8.5" '(clhs section))
@@ -1906,10 +1905,6 @@ docstring</li>
              '"ISSUE:AREF-1D" '(clhs section))
   (check-ref (dref "issue:aref-1d" 'clhs nil)
              '"ISSUE:AREF-1D" '(clhs section))
-  (check-ref (dref "iss009" 'clhs nil)
-             '"SUMMARY:AREF-1D" '(clhs section))
-  (check-ref (dref "ISS009" 'clhs nil)
-             '"SUMMARY:AREF-1D" '(clhs section))
   (check-head "ISSUE:AREF-1D" "ISSUE:AREF-1D")
   (check-head "`ISSUE:AREF-1D`" "`ISSUE:AREF-1D`")
   (check-head "CLHS ISSUE:AREF-1D" "`CLHS` ISSUE:AREF-1D")
@@ -1919,9 +1914,7 @@ docstring</li>
   (check-head "[ISSUE:AREF-1D][]" "ISSUE:AREF-1D" :warnings 1)
   (check-head "[`ISSUE:AREF-1D`][]" "`ISSUE:AREF-1D`" :warnings 1)
   (check-head "[ISSUE:AREF-1D][CLHS]" "[ISSUE:AREF-1D][63ef]")
-  (check-head "[issue:aref-1d][CLHS]" "[issue:aref-1d][63ef]")
-  (check-head "[iss009][clhs]" "[iss009][e357]")
-  (check-head "[ISS009][clhs]" "[ISS009][e357]"))
+  (check-head "[issue:aref-1d][CLHS]" "[issue:aref-1d][63ef]"))
 
 
 (deftest test-argument ()

@@ -306,8 +306,9 @@
     (check-type macro "Body/m_check_.htm" "m_check-type.html")
     (cis function "Body/f_cis.htm" "f_cis.html")
     (class class "Body/t_class.htm" "t_class.html")
-    ;; FIXME: Because this doesn't have a disambiguation page,
-    ;; [DOCUMENTATION][clhs] only looks specific, but it's ambiguous.
+    ;; FIXME: Because CLASS-NAME doesn't have a disambiguation page,
+    ;; if we let this definition in, [DOCUMENTATION][clhs] would only
+    ;; look specific, but it would be ambiguous.
     #+nil
     (class-name setf-generic-function "Body/f_opsetf.htm"
      "f_setf_class-name.html")
@@ -2408,9 +2409,7 @@
                                      append (ensure-list alias*)))
                       (value (list* id clhs-filename title aliases)))
                  (dolist (key (cons id aliases))
-                   (setf (gethash key ht) value))
-                 (assert (not (gethash clhs-filename ht)))
-                 (setf (gethash clhs-filename ht) value))))
+                   (setf (gethash key ht) value)))))
     ;; KLUDGE: LAMBDA has a symbol page "s_lambda", which we GO to.
     ;; Unlike the other GO redirects in *HYPERSPEC-SECTIONS*, this one
     ;; has no corresponding section, so we fake it.
@@ -3420,13 +3419,9 @@
 (defun make-hyperspec-issue-map ()
   (let ((ht (make-hash-table :test #'equalp)))
     (loop for entry in *hyperspec-issues*
-          do (destructuring-bind (id filename) entry
-               (setf (gethash id ht) entry)
-               (setf (gethash filename ht) entry)))
+          do (setf (gethash (first entry) ht) entry))
     (loop for entry in *hyperspec-issue-summaries*
-          do (destructuring-bind (id filename) entry
-               (setf (gethash id ht) entry)
-               (setf (gethash filename ht) entry)))
+          do (setf (gethash (first entry) ht) entry))
     ht))
 
 (defparameter *hyperspec-issue-map* (make-hyperspec-issue-map))

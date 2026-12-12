@@ -1037,9 +1037,6 @@ in the context of Generating Documentation).
           section)] refers to the same definition as [lambda
           lists][clhs] (Lambda Lists).
 
-        - by filename: [03_d][clhs] or [03_d][(clhs
-          section)] (03_d)
-
         - by alias
 
             - Format directives are aliases of
