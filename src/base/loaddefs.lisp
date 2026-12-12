@@ -6,9 +6,13 @@
 
 (in-package :cl)
 
-(autoload::ensure-package-names "mgl-pax" '("pax"))
+(autoload::ensure-package-names
+ "mgl-pax"
+ '("pax"))
 
-(autoload::set-package-documentation "mgl-pax" "See MGL-PAX::@PAX-MANUAL.")
+(autoload::set-package-documentation
+ "mgl-pax"
+ "See MGL-PAX::@PAX-MANUAL.")
 
 (autoload::use-package*
  '("autoload" "common-lisp" "dref" "dref-ext" "editor-hints.named-readtables"
@@ -72,8 +76,9 @@
    "update-pax-world" "with-dislocated-names" "with-heading" "writer")
  "mgl-pax")
 
-(autoload::foreshadow-defvar mgl-pax:*browse-context* :docstring
-                             "When set to a @DOCUMENTABLE, live browsing will link only to
+(autoload::foreshadow-defvar
+ mgl-pax:*browse-context*
+ :docstring "When set to a @DOCUMENTABLE, live browsing will link only to
       definitions reachable from it as opposed to linking to all
       definitions in the running Lisp when it is unbound. This makes
       it easier to see how offline generated documentation will turn
@@ -83,17 +88,21 @@
       equivalent to listing all [registered][
       register-doc-in-pax-world] sections.")
 
-(autoload::foreshadow-defvar mgl-pax:*browse-html-style* :init :charter
-                             :docstring
-                             "The HTML style to use for browsing live documentation. Affects only
+(autoload::foreshadow-defvar
+ mgl-pax:*browse-html-style*
+ :init :charter
+ :docstring
+ "The HTML style to use for browsing live documentation. Affects only
   non-w3m browsers. See *DOCUMENT-HTML-DEFAULT-STYLE* for the possible
   values.
 
   If you change this variable, you may need to do a hard refresh in
   the browser (often `C-<f5>`).")
 
-(autoload::foreshadow-defvar mgl-pax:*document-base-url* :init nil :docstring
-                             "When *DOCUMENT-BASE-URL* is non-NIL, this is prepended to all
+(autoload::foreshadow-defvar
+ mgl-pax:*document-base-url*
+ :init nil
+ :docstring "When *DOCUMENT-BASE-URL* is non-NIL, this is prepended to all
   Markdown relative URLs. It must be a valid URL without query or
   fragment parts. For example,
 
@@ -108,9 +117,11 @@
   explicit HTML links (e.g. `<a href=\"...\">`) in Markdown are not
   affected.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-downcase-uppercase-code* :init
-                             nil :docstring
-                             "If true, then all @MARKDOWN/INLINE-CODE (e.g. `` `code` ``, _which
+(autoload::foreshadow-defvar
+ mgl-pax:*document-downcase-uppercase-code*
+ :init nil
+ :docstring
+ "If true, then all @MARKDOWN/INLINE-CODE (e.g. `` `code` ``, _which
   renders as_ `\\code`) – including @CODIFICATION – which has no
   lowercase characters is downcased in the output. Characters of
   literal strings in the code may be of any case. If this variable is
@@ -136,9 +147,10 @@
 
       Press `\\\\M-.` in Emacs.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-fancy-html-navigation* :init t
-                             :docstring
-                             "If true and the output format is HTML, then headings get a
+(autoload::foreshadow-defvar
+ mgl-pax:*document-fancy-html-navigation*
+ :init t
+ :docstring "If true and the output format is HTML, then headings get a
   navigation component that consists of links to the previous, parent,
   next section, a self-link, and a link to the definition in the
   source code if available (see :SOURCE-URI-FN in DOCUMENT). This
@@ -146,19 +158,24 @@
   over the heading. Has no effect if *DOCUMENT-LINK-SECTIONS* is
   false.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-html-bottom-blocks-of-links*
-                             :init nil :docstring
-                             "Like *DOCUMENT-HTML-TOP-BLOCKS-OF-LINKS*, only it is displayed
+(autoload::foreshadow-defvar
+ mgl-pax:*document-html-bottom-blocks-of-links*
+ :init nil
+ :docstring "Like *DOCUMENT-HTML-TOP-BLOCKS-OF-LINKS*, only it is displayed
   below the table of contents.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-html-charset* :init "UTF-8"
-                             :docstring
-                             "The value for `charset` attribute of the `<meta http-equiv='Content-Type'
+(autoload::foreshadow-defvar
+ mgl-pax:*document-html-charset*
+ :init "UTF-8"
+ :docstring
+ "The value for `charset` attribute of the `<meta http-equiv='Content-Type'
   content='text/html'>` element in the generated HTML.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-html-default-style* :init
-                             :default :docstring
-                             "The HTML style to use. It's either :DEFAULT or :CHARTER. The :DEFAULT
+(autoload::foreshadow-defvar
+ mgl-pax:*document-html-default-style*
+ :init :default
+ :docstring
+ "The HTML style to use. It's either :DEFAULT or :CHARTER. The :DEFAULT
   CSS stylesheet relies on the default fonts (sans-serif, serif,
   monospace), while :CHARTER bundles some fonts for a more controlled
   look.
@@ -166,9 +183,10 @@
   The value of this variable affects the default style of
   UPDATE-ASDF-SYSTEM-HTML-DOCS.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-html-head* :init nil
-                             :docstring
-                             "Stuff to be included in the `<head>` of the generated HTML.
+(autoload::foreshadow-defvar
+ mgl-pax:*document-html-head*
+ :init nil
+ :docstring "Stuff to be included in the `<head>` of the generated HTML.
 
   - If NIL, nothing is included.
 
@@ -178,20 +196,23 @@
   - If a function designator, then it is called with a single
     argument, the HTML stream, where it must write the output.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-html-lang* :init "en"
-                             :docstring
-                             "The value for the `html` element's `xml:lang` and `lang`
+(autoload::foreshadow-defvar
+ mgl-pax:*document-html-lang*
+ :init "en"
+ :docstring "The value for the `html` element's `xml:lang` and `lang`
   attributes in the generated HTML.")
 
 (autoload::foreshadow-defvar
- mgl-pax:*document-html-max-navigation-table-of-contents-level* :init nil
+ mgl-pax:*document-html-max-navigation-table-of-contents-level*
+ :init nil
  :docstring "NIL or a non-negative integer. If non-NIL, it overrides
   *DOCUMENT-MAX-NUMBERING-LEVEL* in the dynamic HTML table of contents
   on the left of the page.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-html-sidebar* :init nil
-                             :docstring
-                             "Stuff to be included in the HTML sidebar.
+(autoload::foreshadow-defvar
+ mgl-pax:*document-html-sidebar*
+ :init nil
+ :docstring "Stuff to be included in the HTML sidebar.
 
   - If NIL, a default sidebar is generated, with
     *DOCUMENT-HTML-TOP-BLOCKS-OF-LINKS*, followed by the dynamic table
@@ -203,19 +224,22 @@
   - If a function designator, then it is called with a single
     argument, the HTML stream, where it must write the output.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-html-top-blocks-of-links*
-                             :init nil :docstring
-                             "A list of blocks of links to be displayed on the sidebar on the left,
+(autoload::foreshadow-defvar
+ mgl-pax:*document-html-top-blocks-of-links*
+ :init nil
+ :docstring
+ "A list of blocks of links to be displayed on the sidebar on the left,
   above the table of contents. A block is of the form `(&KEY TITLE ID
   LINKS)`, where TITLE will be displayed at the top of the block in a
   HTML `DIV` with `ID` followed by the links. LINKS is a list of `(URI
   LABEL)` elements, where `URI` may be a string or an object being
   DOCUMENTed or a REFERENCE thereof.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-hyperspec-root* :init
-                             "http://www.lispworks.com/documentation/HyperSpec/"
-                             :docstring
-                             "The \\URL to the Common Lisp HyperSpec or the Metaspec. The \\URL may
+(autoload::foreshadow-defvar
+ mgl-pax:*document-hyperspec-root*
+ :init "http://www.lispworks.com/documentation/HyperSpec/"
+ :docstring
+ "The \\URL to the Common Lisp HyperSpec or the Metaspec. The \\URL may
   not have a scheme, in which case `file` is assumed.
 
   In its full form, this is either `(:HYPERSPEC <URL>)` or `(:METASPEC
@@ -227,13 +251,15 @@
   Emacs][ @browsing-live-documentation], the Elisp variable
   `mgl-pax-hyperspec-root` is in effect.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-index-formats* :init
-                             '(:html :pdf) :docstring
-                             "The list of @OUTPUT-FORMATS for which index generation is allowed.")
+(autoload::foreshadow-defvar
+ mgl-pax:*document-index-formats*
+ :init '(:html :pdf)
+ :docstring
+ "The list of @OUTPUT-FORMATS for which index generation is allowed.")
 
 (autoload::foreshadow-defvar
- mgl-pax:*document-index-referent-locative-type-abbrevs* :docstring
- "A list of `(LOCATIVE-TYPE ABBREV)` elements, where `ABBREV` (a
+ mgl-pax:*document-index-referent-locative-type-abbrevs*
+ :docstring "A list of `(LOCATIVE-TYPE ABBREV)` elements, where `ABBREV` (a
   Markdown string) is printed instead of the @REFERENT's locative when
   its DREF-LOCATIVE-TYPE is LOCATIVE-TYPE.
 
@@ -242,9 +268,10 @@
   locative with *PRINT-CASE* :DOWNCASE, omitting the package of the
   locative type.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-index-referrer-groups*
-                             :docstring
-                             "A list of `(DTYPE ABBREV &KEY DOCUMENTATION)` elements that defines
+(autoload::foreshadow-defvar
+ mgl-pax:*document-index-referrer-groups*
+ :docstring
+ "A list of `(DTYPE ABBREV &KEY DOCUMENTATION)` elements that defines
   the grouping of @REFERRERs of similar types in referrer lists. For
   example, the default value of this variable has this element:
 
@@ -267,9 +294,11 @@
   - `\\DOCUMENTATION` is a Markdown string for
     :DOCUMENT-REFERRER-GROUPS in *DOCUMENT-INDICES*.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-index-sections* :init
-                             :homeless-documentable :docstring
-                             "Controls what sections can get an index (if *DOCUMENT-INDEX-FORMATS*
+(autoload::foreshadow-defvar
+ mgl-pax:*document-index-sections*
+ :init :homeless-documentable
+ :docstring
+ "Controls what sections can get an index (if *DOCUMENT-INDEX-FORMATS*
   also allows it and they are non-empty).
 
   - NIL: No indices are generated.
@@ -280,8 +309,9 @@
   - :HOMELESS-DOCUMENTABLE: Sections that appear in @DOCUMENTABLE and
     have no HOME-SECTION can get indices.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-indices* :docstring
-                             "A nested list of index specifications. Each spec is of the form
+(autoload::foreshadow-defvar
+ mgl-pax:*document-indices*
+ :docstring "A nested list of index specifications. Each spec is of the form
 
       (&key title documentation document-referrer-groups
             dtype concepts children)
@@ -325,21 +355,25 @@
   They are all grouped under an \"Indices\" section, that has
   :DOCUMENT-REFERRER-GROUPS.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-link-code* :init t :docstring
-                             "Whether definitions of things other than SECTIONs
+(autoload::foreshadow-defvar
+ mgl-pax:*document-link-code*
+ :init t
+ :docstring "Whether definitions of things other than SECTIONs
   are allowed to be @LINKABLE.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-link-sections* :init t
-                             :docstring
-                             "When true, HTML anchors and PDF destinations are generated before
+(autoload::foreshadow-defvar
+ mgl-pax:*document-link-sections*
+ :init t
+ :docstring "When true, HTML anchors and PDF destinations are generated before
   the headings (e.g. of sections), which allows the table of contents
   to contain links and also code-like references to sections (like
   `@FOO-MANUAL`) to be translated to links with the
   [TITLE][DEFSECTION] being the link text.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-link-to-hyperspec* :init t
-                             :docstring
-                             "If true, consider definitions found in the Common Lisp HyperSpec
+(autoload::foreshadow-defvar
+ mgl-pax:*document-link-to-hyperspec*
+ :init t
+ :docstring "If true, consider definitions found in the Common Lisp HyperSpec
   for linking. For example,
 
   - `\\PRINT` _renders as_ PRINT.
@@ -368,9 +402,10 @@
 
   See also the filtering of @UNSPECIFIC-LINKs.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-mark-up-signatures* :init t
-                             :docstring
-                             "When true, some things such as function names and arglists are
+(autoload::foreshadow-defvar
+ mgl-pax:*document-mark-up-signatures*
+ :init t
+ :docstring "When true, some things such as function names and arglists are
   rendered as bold and italic. In @HTML-OUTPUT and @PDF-OUTPUT,
   locative types become links to sources (if :SOURCE-URI-FN is
   provided, see @PAGES), and the symbol becomes a self-link for your
@@ -387,15 +422,18 @@
   Also, in HTML `**foo**` will be a link to that very entry and
   `[function]` may turn into a link to sources.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-max-numbering-level* :init 3
-                             :docstring
-                             "A non-negative integer. In their hierarchy, sections on levels less
+(autoload::foreshadow-defvar
+ mgl-pax:*document-max-numbering-level*
+ :init 3
+ :docstring
+ "A non-negative integer. In their hierarchy, sections on levels less
   than this value get numbered in the format of `3.1.2`. Setting it to
   0 turns numbering off.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-max-table-of-contents-level*
-                             :init 3 :docstring
-                             "An integer that determines the depth of the table of contents.
+(autoload::foreshadow-defvar
+ mgl-pax:*document-max-table-of-contents-level*
+ :init 3
+ :docstring "An integer that determines the depth of the table of contents.
 
   - If negative, then no table of contents is generated.
 
@@ -409,9 +447,10 @@
   If *DOCUMENT-LINK-SECTIONS* is true, then the tables will link to
   the sections.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-min-link-hash-length* :init 4
-                             :docstring
-                             "Recall that @MARKDOWN/REFLINKs (like `[label][id]`) are used for
+(autoload::foreshadow-defvar
+ mgl-pax:*document-min-link-hash-length*
+ :init 4
+ :docstring "Recall that @MARKDOWN/REFLINKs (like `[label][id]`) are used for
   @LINKING. It is desirable to have ids that are short to maintain
   legibility of the generated Markdown, but also stable to reduce the
   spurious diffs in the generated documentation, which can be a pain
@@ -426,39 +465,38 @@
   This variable has no effect on the HTML generated from Markdown, but
   it can make Markdown output more readable.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-normalize-packages* :init t
-                             :docstring
-                             "Whether to print `[in package <package-name>]` in the documentation
+(autoload::foreshadow-defvar
+ mgl-pax:*document-normalize-packages*
+ :init t
+ :docstring
+ "Whether to print `[in package <package-name>]` in the documentation
   when the package changes.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-pandoc-pdf-header-includes*
-                             :docstring
-                             "LaTeX code (a string) to include in the preamble via
+(autoload::foreshadow-defvar
+ mgl-pax:*document-pandoc-pdf-header-includes*
+ :docstring "LaTeX code (a string) to include in the preamble via
   [`header-includes`](https://pandoc.org/MANUAL.html#layout).
 
   The default includes have no configuration knobs. Look at the value
   to see how to customize it.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-pandoc-pdf-metadata-block*
-                             :init "" :docstring
-                             "A @PANDOC-YAML-METADATA-BLOCK as a string.
+(autoload::foreshadow-defvar
+ mgl-pax:*document-pandoc-pdf-metadata-block*
+ :init ""
+ :docstring "A @PANDOC-YAML-METADATA-BLOCK as a string.
 
   Concatenate to this string to customize it.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-pandoc-pdf-options* :init
-                             '(("-V" "papersize=a4")
-                               ("-V" "margin-left=1.03in")
-                               ("-V" "margin-right=1.03in")
-                               ("-V" "margin-top=1.435in")
-                               ("-V" "margin-bottom=1.435in")
-                               ("-V" "fontfamily=XCharter")
-                               ("-V" "fontsize=11pt")
-                               ("-V" "colorlinks=true")
-                               ("-V" "linkcolor=blue")
-                               ("-V" "urlcolor=Maroon")
-                               ("-V" "toccolor=blue") "--verbose")
-                             :docstring
-                             "The command-line options to invoke *DOCUMENT-PANDOC-PROGRAM* with.
+(autoload::foreshadow-defvar
+ mgl-pax:*document-pandoc-pdf-options*
+ :init
+ '(("-V" "papersize=a4") ("-V" "margin-left=1.03in")
+   ("-V" "margin-right=1.03in") ("-V" "margin-top=1.435in")
+   ("-V" "margin-bottom=1.435in") ("-V" "fontfamily=XCharter")
+   ("-V" "fontsize=11pt") ("-V" "colorlinks=true") ("-V" "linkcolor=blue")
+   ("-V" "urlcolor=Maroon") ("-V" "toccolor=blue") "--verbose")
+ :docstring
+ "The command-line options to invoke *DOCUMENT-PANDOC-PROGRAM* with.
   For ease of manipulation, related options are grouped into sublists,
   but the entire nested list is flattened to get the list of options
   to pass to Pandoc. If `--verbose` is specified, then in addition to
@@ -467,26 +505,32 @@
   *DOCUMENT-PANDOC-PDF-HEADER-INCLUDES* and
   *DOCUMENT-PANDOC-PDF-METADATA-BLOCK*.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-pandoc-program* :init "pandoc"
-                             :docstring
-                             "The name of the Pandoc binary. It need not be an absolute pathname
+(autoload::foreshadow-defvar
+ mgl-pax:*document-pandoc-program*
+ :init "pandoc"
+ :docstring
+ "The name of the Pandoc binary. It need not be an absolute pathname
   as `\\\\PATH` is searched.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-text-navigation* :init nil
-                             :docstring
-                             "If true, then before each heading a line is printed with links to
+(autoload::foreshadow-defvar
+ mgl-pax:*document-text-navigation*
+ :init nil
+ :docstring "If true, then before each heading a line is printed with links to
   the previous, parent and next section. Needs
   *DOCUMENT-LINK-SECTIONS* to be on to work.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-tight* :init nil :docstring
-                             "Normally, DOCUMENT calls ENSURE-MD-PARAGRAPH before and after
+(autoload::foreshadow-defvar
+ mgl-pax:*document-tight*
+ :init nil
+ :docstring "Normally, DOCUMENT calls ENSURE-MD-PARAGRAPH before and after
   documenting each [atomic][clhs] @DOCUMENTABLE. If *DOCUMENT-TIGHT*
   is true, then this doesn't happen for top-level string
   documentables.")
 
-(autoload::foreshadow-defvar mgl-pax:*document-uppercase-is-code* :init t
-                             :docstring
-                             "When true, @INTERESTING @NAMEs extracted from @CODIFIABLE @WORDs
+(autoload::foreshadow-defvar
+ mgl-pax:*document-uppercase-is-code*
+ :init t
+ :docstring "When true, @INTERESTING @NAMEs extracted from @CODIFIABLE @WORDs
   are marked up as code with backticks. For example, this docstring
 
       \"T PRINT CLASSes SECTION *PACKAGE* MGL-PAX ASDF
@@ -505,9 +549,10 @@
 
   [handle-codification-escapes function][docstring]")
 
-(autoload::foreshadow-defvar mgl-pax:*document-url-versions* :init '(2 1)
-                             :docstring
-                             "A list of versions of PAX \\URL formats to support in the
+(autoload::foreshadow-defvar
+ mgl-pax:*document-url-versions*
+ :init '(2 1)
+ :docstring "A list of versions of PAX \\URL formats to support in the
   generated documentation. The first in the list is used to generate
   links.
 
@@ -555,29 +600,23 @@
   \")
   ```")
 
-(autoload::foreshadow-defvar mgl-pax:*transcribe-check-consistency* :init nil
-                             :docstring
-                             "The default value of TRANSCRIBE's CHECK-CONSISTENCY argument.")
+(autoload::foreshadow-defvar
+ mgl-pax:*transcribe-check-consistency*
+ :init nil
+ :docstring "The default value of TRANSCRIBE's CHECK-CONSISTENCY argument.")
 
-(autoload::foreshadow-defvar mgl-pax:*transcribe-syntaxes* :init
-                             '((:default (:output "..")
-                                (:no-value "=> ; No value") (:readable "=>")
-                                (:unreadable "==>")
-                                (:unreadable-continuation "-->"))
-                               (:commented-1 (:output ";..")
-                                (:no-value ";=> ; No value")
-                                (:readable ";=>")
-                                (:readable-continuation ";->")
-                                (:unreadable ";==>")
-                                (:unreadable-continuation ";-->"))
-                               (:commented-2 (:output ";;..")
-                                (:no-value ";;=> ; No value")
-                                (:readable ";;=>")
-                                (:readable-continuation ";;->")
-                                (:unreadable ";;==>")
-                                (:unreadable-continuation ";;-->")))
-                             :docstring
-                             "The default syntaxes used by TRANSCRIBE for reading and writing
+(autoload::foreshadow-defvar
+ mgl-pax:*transcribe-syntaxes*
+ :init
+ '((:default (:output "..") (:no-value "=> ; No value") (:readable "=>")
+    (:unreadable "==>") (:unreadable-continuation "-->"))
+   (:commented-1 (:output ";..") (:no-value ";=> ; No value")
+    (:readable ";=>") (:readable-continuation ";->") (:unreadable ";==>")
+    (:unreadable-continuation ";-->"))
+   (:commented-2 (:output ";;..") (:no-value ";;=> ; No value")
+    (:readable ";;=>") (:readable-continuation ";;->") (:unreadable ";;==>")
+    (:unreadable-continuation ";;-->")))
+ :docstring "The default syntaxes used by TRANSCRIBE for reading and writing
   lines containing output and values of an evaluated form.
 
   A syntax is a list of of the form `(SYNTAX-ID &REST PREFIXES)` where
@@ -605,27 +644,41 @@
 
   See TRANSCRIBE for how the actual syntax to be used is selected.")
 
-(autoload:autoload mgl-pax::call-with-heading "mgl-pax/document" :arglist
-                   "(stream dref:dref mgl-pax::link-title-to mgl-pax::numbered mgl-pax::fn)")
+(autoload:autoload
+ mgl-pax::call-with-heading
+ "mgl-pax/document"
+ :arglist
+ "(stream dref:dref mgl-pax::link-title-to mgl-pax::numbered mgl-pax::fn)")
 
-(autoload:autoload mgl-pax::downcasingp "mgl-pax/document" :arglist "nil")
+(autoload:autoload
+ mgl-pax::downcasingp
+ "mgl-pax/document"
+ :arglist "nil")
 
-(autoload:autoload mgl-pax::ensure-transcribe-loaded "mgl-pax/transcribe"
-                   :arglist "nil")
+(autoload:autoload
+ mgl-pax::ensure-transcribe-loaded
+ "mgl-pax/transcribe"
+ :arglist "nil")
 
-(autoload:autoload mgl-pax::escape-tex "mgl-pax/document" :arglist "(string)"
-                   :docstring
-                   "Construct a new string from STRING by adding a backslash before
+(autoload:autoload
+ mgl-pax::escape-tex
+ "mgl-pax/document"
+ :arglist "(string)"
+ :docstring "Construct a new string from STRING by adding a backslash before
   special TeX characters
 
       &%$#_{}~^\\")
 
-(autoload:autoload mgl-pax::print-dref-bullet "mgl-pax/document" :arglist
-                   "(dref:dref stream)")
+(autoload:autoload
+ mgl-pax::print-dref-bullet
+ "mgl-pax/document"
+ :arglist "(dref:dref stream)")
 
-(autoload:autoload mgl-pax:delete-comments "mgl-pax/transcribe" :arglist
-                   "(string &key (mgl-pax::pattern \";\"))" :docstring
-                   "For each line in STRING delete the rest of the line after and
+(autoload:autoload
+ mgl-pax:delete-comments
+ "mgl-pax/transcribe"
+ :arglist "(string &key (mgl-pax::pattern \";\"))"
+ :docstring "For each line in STRING delete the rest of the line after and
   including the first occurrence of PATTERN. On changed lines, delete
   trailing whitespace too. This function does not parse STRING as Lisp
   forms, hence all occurrences of PATTERN (even those seemingly in
@@ -655,21 +708,28 @@
   .. world     ; This is the second line.
   ```")
 
-(autoload:autoload mgl-pax:delete-trailing-whitespace "mgl-pax/transcribe"
-                   :arglist "(string)" :docstring
-                   "Delete whitespace characters after the last non-whitespace
+(autoload:autoload
+ mgl-pax:delete-trailing-whitespace
+ "mgl-pax/transcribe"
+ :arglist "(string)"
+ :docstring "Delete whitespace characters after the last non-whitespace
   character in each line in STRING.")
 
-(autoload:autoload mgl-pax:doctitle "mgl-pax/document" :arglist
-                   "(mgl-pax::object)" :docstring
-                   "Return the @TITLE of OBJECT if it has one or NIL. For
+(autoload:autoload
+ mgl-pax:doctitle
+ "mgl-pax/document"
+ :arglist "(mgl-pax::object)"
+ :docstring "Return the @TITLE of OBJECT if it has one or NIL. For
   @CODIFICATION, the title is interpreted in the package returned by
   DOCSTRING. DOCTITLE can be extended via DOCTITLE*.")
 
-(autoload:autoload mgl-pax:document "mgl-pax/document" :arglist
-                   "(mgl-pax::documentable &key (stream t) mgl-pax::pages (format :plain))"
-                   :docstring
-                   "Write DOCUMENTABLE in FORMAT to STREAM diverting some output to PAGES.
+(autoload:autoload
+ mgl-pax:document
+ "mgl-pax/document"
+ :arglist
+ "(mgl-pax::documentable &key (stream t) mgl-pax::pages (format :plain))"
+ :docstring
+ "Write DOCUMENTABLE in FORMAT to STREAM diverting some output to PAGES.
   FORMAT is one of [:PLAIN][@plain-output],
   [:MARKDOWN][@markdown-output], [:HTML][@html-output],
   [:PDF][@pdf-output] or [NIL][@dummy-output]. STREAM may be a
@@ -706,25 +766,31 @@
   For the details, see the following sections, starting with
   @DOCUMENTABLE. Also see @EXTENSION-API and DOCUMENT-OBJECT*.")
 
-(autoload:autoload mgl-pax:document-docstring "mgl-pax/document" :arglist
-                   "(mgl-pax:docstring stream &key (mgl-pax::indentation \"    \") mgl-pax::exclude-first-line-p (mgl-pax::paragraphp t))"
-                   :docstring
-                   "Write DOCSTRING to STREAM, [sanitizing the Markdown]
+(autoload:autoload
+ mgl-pax:document-docstring
+ "mgl-pax/document"
+ :arglist
+ "(mgl-pax:docstring stream &key (mgl-pax::indentation \"    \") mgl-pax::exclude-first-line-p (mgl-pax::paragraphp t))"
+ :docstring "Write DOCSTRING to STREAM, [sanitizing the Markdown]
   [@markdown-in-docstrings] in it, performing @CODIFICATION and
   @LINKING, finally prefixing each line with INDENTATION. The prefix
   is not added to the first line if EXCLUDE-FIRST-LINE-P. If
   PARAGRAPHP, then add a newline before and after the output.")
 
-(autoload:autoload mgl-pax:ensure-md-paragraph "mgl-pax/document" :arglist
-                   "(stream)" :docstring
-                   "Ensure that output previously written to STREAM is in a separate
+(autoload:autoload
+ mgl-pax:ensure-md-paragraph
+ "mgl-pax/document"
+ :arglist "(stream)"
+ :docstring "Ensure that output previously written to STREAM is in a separate
   Markdown paragraph than the output that follows. Calling this
   function multiple times without writing anything else to STREAM in
   between is equivalent to calling it once.")
 
-(autoload:autoload mgl-pax:ensure-web-server "mgl-pax/web" :arglist
-                   "(&key mgl-pax::port mgl-pax::hyperspec-root)" :docstring
-                   "Start or update a web server on PORT of localhost for
+(autoload:autoload
+ mgl-pax:ensure-web-server
+ "mgl-pax/web"
+ :arglist "(&key mgl-pax::port mgl-pax::hyperspec-root)"
+ :docstring "Start or update a web server on PORT of localhost for
   @BROWSING-LIVE-DOCUMENTATION. Returns the base URL of the
   server (e.g. `http://localhost:32790`), which goes to the
   @PAX-LIVE-HOME-PAGE. If the web server is running
@@ -752,9 +818,12 @@
           (ensure-web-server :hyperspec-root \"/usr/share/doc/hyperspec/\")
   ")
 
-(autoload:autoload mgl-pax:escape-markdown "mgl-pax/document" :arglist
-                   "(string &key (mgl-pax::escape-inline t) (mgl-pax::escape-mathjax t) (mgl-pax::escape-html t) (mgl-pax::escape-block t))"
-                   :docstring "Backslash escape Markdown constructs in STRING.
+(autoload:autoload
+ mgl-pax:escape-markdown
+ "mgl-pax/document"
+ :arglist
+ "(string &key (mgl-pax::escape-inline t) (mgl-pax::escape-mathjax t) (mgl-pax::escape-html t) (mgl-pax::escape-block t))"
+ :docstring "Backslash escape Markdown constructs in STRING.
 
   - If ESCAPE-INLINE, then escape the following characters:
 
@@ -768,9 +837,11 @@
   - If ESCAPE-BLOCK, then escape whatever is necessary to avoid
     starting a new Markdown block (e.g. a paragraph, heading, etc).")
 
-(autoload:autoload mgl-pax:home-section "mgl-pax/document" :arglist
-                   "(mgl-pax::object)" :docstring
-                   "The home section of an object is a SECTION that contains the
+(autoload:autoload
+ mgl-pax:home-section
+ "mgl-pax/document"
+ :arglist "(mgl-pax::object)"
+ :docstring "The home section of an object is a SECTION that contains the
   object's definition in its SECTION-ENTRIES or NIL. In the
   overwhelming majority of cases there should be at most one
   containing section.
@@ -804,23 +875,29 @@
   sections with high probability. However, for names which are not
   symbols, there is no package system to take advantage of.")
 
-(autoload:autoload mgl-pax:prin1-to-markdown "mgl-pax/document" :arglist
-                   "(mgl-pax::object &key (mgl-pax::escape-inline t) (mgl-pax::escape-mathjax t) (mgl-pax::escape-html t) (mgl-pax::escape-block t))"
-                   :docstring
-                   "Like PRIN1-TO-STRING, but bind *PRINT-CASE* depending on
+(autoload:autoload
+ mgl-pax:prin1-to-markdown
+ "mgl-pax/document"
+ :arglist
+ "(mgl-pax::object &key (mgl-pax::escape-inline t) (mgl-pax::escape-mathjax t) (mgl-pax::escape-html t) (mgl-pax::escape-block t))"
+ :docstring "Like PRIN1-TO-STRING, but bind *PRINT-CASE* depending on
   *DOCUMENT-DOWNCASE-UPPERCASE-CODE* and *FORMAT*, and
   ESCAPE-MARKDOWN.")
 
-(autoload:autoload mgl-pax:squeeze-whitespace "mgl-pax/transcribe" :arglist
-                   "(string)" :docstring
-                   "Replace consecutive whitespace characters with a single space in
+(autoload:autoload
+ mgl-pax:squeeze-whitespace
+ "mgl-pax/transcribe"
+ :arglist "(string)"
+ :docstring "Replace consecutive whitespace characters with a single space in
   STRING and trim whitespace from the right. This is useful to undo
   the effects of pretty printing when building comparison functions
   for TRANSCRIBE.")
 
-(autoload:autoload mgl-pax:standard-transcribe-dynenv "mgl-pax/transcribe"
-                   :arglist "(mgl-pax::fn)" :docstring
-                   "Bind printer and reader variables to standard values and call FN.
+(autoload:autoload
+ mgl-pax:standard-transcribe-dynenv
+ "mgl-pax/transcribe"
+ :arglist "(mgl-pax::fn)"
+ :docstring "Bind printer and reader variables to standard values and call FN.
 
   The bindings are the same as with WITH-STANDARD-IO-SYNTAX, but
 
@@ -835,10 +912,12 @@
   call STANDARD-TRANSCRIBE-DYNENV with a lambda that establishes more
   bindings.")
 
-(autoload:autoload mgl-pax:transcribe "mgl-pax/transcribe" :arglist
-                   "(mgl-pax::input mgl-pax::output &key mgl-pax::update-only (mgl-pax::include-no-output mgl-pax::update-only) (mgl-pax::include-no-value mgl-pax::update-only) (mgl-pax::echo t) (mgl-pax::check-consistency mgl-pax:*transcribe-check-consistency*) mgl-pax::default-syntax (mgl-pax::input-syntaxes mgl-pax:*transcribe-syntaxes*) (mgl-pax::output-syntaxes mgl-pax:*transcribe-syntaxes*))"
-                   :docstring
-                   "Read forms from INPUT and write them (iff ECHO) to OUTPUT
+(autoload:autoload
+ mgl-pax:transcribe
+ "mgl-pax/transcribe"
+ :arglist
+ "(mgl-pax::input mgl-pax::output &key mgl-pax::update-only (mgl-pax::include-no-output mgl-pax::update-only) (mgl-pax::include-no-value mgl-pax::update-only) (mgl-pax::echo t) (mgl-pax::check-consistency mgl-pax:*transcribe-check-consistency*) mgl-pax::default-syntax (mgl-pax::input-syntaxes mgl-pax:*transcribe-syntaxes*) (mgl-pax::output-syntaxes mgl-pax:*transcribe-syntaxes*))"
+ :docstring "Read forms from INPUT and write them (iff ECHO) to OUTPUT
   followed by any output and return values produced by calling EVAL on
   the form.
 
@@ -1041,11 +1120,12 @@
   :DEFAULT. If DEFAULT-SYNTAX is NIL (the default), the same syntax
   will be used in the output as in the input as much as possible.")
 
-(autoload:autoload mgl-pax:update-asdf-system-html-docs "mgl-pax/document"
-                   :arglist
-                   "(mgl-pax::sections mgl-pax::asdf-system &key mgl-pax::pages (mgl-pax::target-dir (asdf/system:system-relative-pathname mgl-pax::asdf-system \"doc/\")) (mgl-pax::update-css-p t) (mgl-pax::style mgl-pax:*document-html-default-style*))"
-                   :docstring
-                   "Generate pretty HTML documentation for a single ASDF system,
+(autoload:autoload
+ mgl-pax:update-asdf-system-html-docs
+ "mgl-pax/document"
+ :arglist
+ "(mgl-pax::sections mgl-pax::asdf-system &key mgl-pax::pages (mgl-pax::target-dir (asdf/system:system-relative-pathname mgl-pax::asdf-system \"doc/\")) (mgl-pax::update-css-p t) (mgl-pax::style mgl-pax:*document-html-default-style*))"
+ :docstring "Generate pretty HTML documentation for a single ASDF system,
   possibly linking to GitHub. If UPDATE-CSS-P, copy the STYLE files to
   TARGET-DIR (see *DOCUMENT-HTML-DEFAULT-STYLE*).
 
@@ -1067,11 +1147,12 @@
                         \"https://github.com/melisgl/mgl-pax\"))))
   ```")
 
-(autoload:autoload mgl-pax:update-asdf-system-readmes "mgl-pax/document"
-                   :arglist
-                   "(mgl-pax::object mgl-pax::asdf-system &key (mgl-pax::url-versions (quote (1))) (mgl-pax::formats (quote (:markdown))))"
-                   :docstring
-                   "Convenience function to generate up to two readme files in the
+(autoload:autoload
+ mgl-pax:update-asdf-system-readmes
+ "mgl-pax/document"
+ :arglist
+ "(mgl-pax::object mgl-pax::asdf-system &key (mgl-pax::url-versions (quote (1))) (mgl-pax::formats (quote (:markdown))))"
+ :docstring "Convenience function to generate up to two readme files in the
   directory holding the ASDF-SYSTEM definition. OBJECT is passed on to
   DOCUMENT.
 
@@ -1094,10 +1175,12 @@
   defaults to using the uglier, version 1 style of URL for the sake of
   GitHub.")
 
-(autoload:autoload mgl-pax:update-pax-world "mgl-pax/document" :arglist
-                   "(&key (mgl-pax::docs mgl-pax::*registered-pax-world-docs*) (mgl-pax::formats (quote (:html))) mgl-pax::dir mgl-pax::update-css-p (mgl-pax::style mgl-pax:*document-html-default-style*))"
-                   :docstring
-                   "Generate HTML documentation for all DOCS. Files are created in
+(autoload:autoload
+ mgl-pax:update-pax-world
+ "mgl-pax/document"
+ :arglist
+ "(&key (mgl-pax::docs mgl-pax::*registered-pax-world-docs*) (mgl-pax::formats (quote (:html))) mgl-pax::dir mgl-pax::update-css-p (mgl-pax::style mgl-pax:*document-html-default-style*))"
+ :docstring "Generate HTML documentation for all DOCS. Files are created in
   DIR (`(asdf:system-relative-pathname :mgl-pax \"world/\")` by
   default if DIR is NIL). DOCS is a list of entries of the form (NAME
   SECTIONS PAGE-SPECS). The default for DOCS is all the sections and
