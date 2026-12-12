@@ -133,6 +133,7 @@
   (test-clhs-section)
   (test-clhs-glossary-entries)
   (test-clhs-issue)
+  (test-clhs-lambda-symbol-kludge)
   (test-argument)
   (test-define-locative-alias)
   ;; Misc
@@ -1915,6 +1916,22 @@ docstring</li>
   (check-head "[`ISSUE:AREF-1D`][]" "`ISSUE:AREF-1D`" :warnings 1)
   (check-head "[ISSUE:AREF-1D][CLHS]" "[ISSUE:AREF-1D][63ef]")
   (check-head "[issue:aref-1d][CLHS]" "[issue:aref-1d][63ef]"))
+
+(deftest test-clhs-lambda-symbol-kludge ()
+  (let ((*document-hyperspec-root* "CLHS/"))
+    (is (equal (document "[lambda symbol][pax:clhs]"
+                         :stream nil :format :markdown)
+               "[lambda symbol][4880]
+
+[4880]: CLHS/Body/s_lambda.htm \"\\\"Lambda Symbol\\\" (MGL-PAX:CLHS MGL-PAX:SECTION)\"
+")))
+  (let ((*document-hyperspec-root* '(:metaspec "META/")))
+    (is (equal (document "[lambda symbol][pax:clhs]"
+                         :stream nil :format :markdown)
+               "[lambda symbol][4880]
+
+[4880]: META/a_lambda.html \"\\\"Lambda Symbol\\\" (MGL-PAX:CLHS MGL-PAX:SECTION)\"
+"))))
 
 
 (deftest test-argument ()

@@ -2703,7 +2703,7 @@
              ;; *HYPERSPEC-DEFINITIONS* where a GO locative (already
              ;; resolved) screws up equivalence by name.
              (let ((name (dref-name dref)))
-               (if (and (equal name "s_lambda")
+               (if (and (equal name "Lambda Symbol")
                         (equal (dref-locative dref) '(clhs section)))
                    'lambda
                    name)))

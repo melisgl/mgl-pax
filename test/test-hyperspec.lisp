@@ -2,7 +2,8 @@
 
 (deftest test-hyperspec ()
   (test-hyperspec-files)
-  (test-metaspec-issues))
+  (test-metaspec-issues)
+  (test-hyperspec-lambda-symbol-kludge))
 
 (defparameter *clhs-body-files*
   '("00_" "01_aa" "01_ab" "01_a" "01_b" "01_c"
@@ -304,3 +305,21 @@
     (pax::metaspec-issue-file-name (first entry)))
   (dolist (entry pax::*hyperspec-issues*)
     (pax::metaspec-issue-file-name (first entry))))
+
+(deftest test-hyperspec-lambda-symbol-kludge ()
+  (with-test ("disambiguation page hyperspec")
+    (is (equal (pax::find-hyperspec-definition-url 'lambda nil "CLHS/")
+               "CLHS/Body/a_lambda.htm")))
+  (with-test ("disambiguation page metaspec")
+    (is (equal (pax::find-hyperspec-definition-url 'lambda nil
+                                                   '(:metaspec "META/"))
+               "META/x_lambda.html")))
+  (with-test ("go fake section hyperspec")
+    (is (equal (pax::find-hyperspec-definition-url
+                'lambda '(go ("Lambda Symbol" (clhs section))) "CLHS/")
+               "CLHS/Body/s_lambda.htm")))
+  (with-test ("go fake section metaspec")
+    (is (equal (pax::find-hyperspec-definition-url
+                'lambda '(go ("Lambda Symbol" (clhs section)))
+                '(:metaspec "META/"))
+               "META/a_lambda.html"))))

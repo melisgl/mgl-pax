@@ -1,4 +1,4 @@
-;;;; Low-level interface to HyperSpec Lisp definitions
+;;;; Low-level interface to link the HyperSpec and the Metaspec
 
 (in-package :mgl-pax)
 
@@ -646,8 +646,12 @@
       "Body/s_flet_.htm"
       "s_flet.html")
     (lambda macro "Body/m_lambda.htm" "m_lambda.html")
-    ;; See KLUDGE in MAKE-HYPERSPEC-SECTION-MAP.
-    (lambda (go ("s_lambda" (clhs section)))
+    ;; KLUDGE: The spec lists LAMBDA as a symbol. As with the
+    ;; DOCUMENTATION "symbols", this is misguided, as it does not
+    ;; identify the context. We also add a fake section later. This
+    ;; entry makes (DEFINITIONS LAMBDA :DTYPE 'TOP) know about this
+    ;; hack (and consequently completion for C-.).
+    (lambda (go ("Lambda Symbol" (clhs section)))
       "Body/s_lambda.htm" "a_lambda.html")
     (lambda-list-keywords constant "Body/v_lambda.htm"
      "v_lambda-list-keywords.html")
@@ -1452,7 +1456,8 @@
     (setq locative 'class))
   (let* ((entries (gethash name *hyperspec-name-to-locatives*))
          (entry (if locative
-                    (find (unlist1 locative) entries :key #'first)
+                    (find (unlist1 locative) entries :key #'first
+                          :test #'equal)
                     ;; The disambiguation page is first, else there
                     ;; is only one.
                     (first entries))))
@@ -1485,7 +1490,7 @@
 ;;; :READER-MACRO-CHARs, as well. The alias may be a single string or
 ;;; a list of them (see :LOOP-KEYWORD below).
 ;;;
-;;; The Metaspec filename is given by METASPEC-SECTION-FILENAME.
+;;; The Metaspec filename is given by SECTION-ID-TO-METASPEC-FILENAME.
 (defparameter *hyperspec-sections*
   `(("00_" "0" "Credits")
     ("01_" "1" "Introduction")
@@ -2368,14 +2373,17 @@
     ("27_ad" "A.1.4" "Removed Argument Conventions")
     ("27_ae" "A.1.5" "Removed Variables")
     ("27_af" "A.1.6" "Removed Reader Syntax")
-    ("27_ag" "A.1.7" "Packages No Longer Required")))
+    ("27_ag" "A.1.7" "Packages No Longer Required")
+    ;; KLUDGE: List the LAMBDA "symbol" page as a section.
+    ("s_lambda" "Lambda Symbol" "Lambda Symbol")))
 
 (defun parse-hyperspec-section-number (section-number)
   (declare (type (or string null) section-number))
   (let ((list (uiop/utility:split-string section-number :separator '(#\.))))
     (mapcar (lambda (x)
               (cond ((null x) 0)
-                    ((equal x "A") 999999)
+                    ((equal x "A") 1000000)
+                    ((equal x "Lambda Symbol") 1000001)
                     (t (parse-integer x))))
             list)))
 
@@ -2410,10 +2418,6 @@
                       (value (list* id clhs-filename title aliases)))
                  (dolist (key (cons id aliases))
                    (setf (gethash key ht) value)))))
-    ;; KLUDGE: LAMBDA has a symbol page "s_lambda", which we GO to.
-    ;; Unlike the other GO redirects in *HYPERSPEC-SECTIONS*, this one
-    ;; has no corresponding section, so we fake it.
-    (setf (gethash "s_lambda" ht) '("s_lambda" "s_lambda"))
     ht))
 
 ;;; The values are (SECTION-ID CLHS-FILENAME TITLE &REST ALIASES) and
@@ -2477,13 +2481,15 @@
                              (second sorted-entry))))))))
 
 (defun section-id-to-metaspec-filename (id)
-  (let ((pos (position #\. id)))
-    (if pos
-        ;; 1.2.3 -> chap-1.html#sec_1_2_3
-        (format nil "chap-~A.html#sec_~A" (subseq id 0 pos)
-                (substitute #\_ #\. id))
-        ;; 1 -> chap-1.html
-        (format nil "chap-~A.html" id))))
+  (if (string= id "Lambda Symbol")
+      "a_lambda.html"
+      (let ((pos (position #\. id)))
+        (if pos
+            ;; 1.2.3 -> chap-1.html#sec_1_2_3
+            (format nil "chap-~A.html#sec_~A" (subseq id 0 pos)
+                    (substitute #\_ #\. id))
+            ;; 1 -> chap-1.html
+            (format nil "chap-~A.html" id)))))
 
 
 ;;;; Low-level interface to HyperSpec glossary entries
