@@ -227,7 +227,7 @@
 ;;; Same thing but EVALed.
 (eval '(note @@@1+*
         "### This is a seriously overdone example."
-        (defun 1+* (x)
+        (defun 1+*/eval (x)
           "@@@1+*"
           (if (stringp x)
               (note (@@@1+*/1 :join #\Newline)
