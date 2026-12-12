@@ -49,10 +49,23 @@ jobs:
           fi
           curl -L https://raw.githubusercontent.com/roswell/roswell/master/scripts/install-for-ci.sh | sh
 
-      - name: Install Maven for ABCL
+      - name: Install Maven and JNA for ABCL
         env:
           LISP: ${{ matrix.lisp }}
-        run: if [ $LISP = abcl-bin ]; then sudo apt-get -y install maven; fi
+        run: |
+          if [ "$LISP" = "abcl-bin" ]; then
+              sudo apt-get -y install maven
+              mvn dependency:get -Dartifact=net.java.dev.jna:jna:5.14.0
+              cat << 'EOF' >> ~/.roswell/init.lisp
+          #+abcl
+          (progn
+            (require :abcl-contrib)
+            (let ((jna (merge-pathnames ".m2/repository/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar"
+                                        (user-homedir-pathname))))
+              (when (probe-file jna)
+                (java:add-to-classpath jna))))
+          EOF
+          fi
 
       - name: Install latest stuff from GitHub
         run: |

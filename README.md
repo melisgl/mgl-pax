@@ -415,6 +415,16 @@ PAX is built on top of the DRef library. See <https://github.com/melisgl/dref>.
     - *Description:* Web server for [Browsing Live Documentation][a595]
     in [MGL-PAX][2415].
 
+        On ABCL, you need to install JNA in some way, else you get a `Class
+        not found: com.sun.jna.Pointer` compilation error. See
+        `.github/workflows/test.yml` for an example of how that's done.
+
+        On CLISP, this is not supported due to HUNCHENTOOT's
+        BORDEAUX-THREADS dependency lacking CLISP support.
+
+        On CMUCL, HUNCHENTOOT's CL+SSL dependency doesn't compile
+        (<https://github.com/cl-plus-ssl/cl-plus-ssl/issues/195>).
+
     - *Depends on:* hunchentoot, [mgl-pax/document][4bb8]
 
     - *Defsystem depends on:* autoload

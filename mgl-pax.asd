@@ -108,7 +108,17 @@
   :bug-tracker ""
   :source-control ""
   :description "Web server for MGL-PAX::@BROWSING-LIVE-DOCUMENTATION
-  in [MGL-PAX][mgl-pax::@pax-manual]."
+  in [MGL-PAX][mgl-pax::@pax-manual].
+
+  On ABCL, you need to install JNA in some way, else you get a `Class
+  not found: com.sun.jna.Pointer ` compilation error. See
+  `.github/workflows/test.yml` for an example of how that's done.
+
+  On CLISP, this is not supported due to HUNCHENTOOT's
+  BORDEAUX-THREADS dependency lacking CLISP support.
+
+  On CMUCL, HUNCHENTOOT's CL+SSL dependency doesn't compile
+  (<https://github.com/cl-plus-ssl/cl-plus-ssl/issues/195>)."
   :depends-on ("hunchentoot" "mgl-pax/document")
   :defsystem-depends-on ("autoload")
   :class "autoload:autoload-system"
@@ -150,12 +160,7 @@
   :description "The [`mgl-pax`][asdf:system] system with all features
   preloaded."
   :depends-on ("mgl-pax/navigate" "mgl-pax/document"
-               ;; KLUDGE: On ABCL, some systems get the error "Class
-               ;; not found: com.sun.jna.Pointer" although Maven is
-               ;; installed. HUNCHENTOOT depends on BORDEAUX-THREADS,
-               ;; which does not support CLISP. On CMUCL, CL+SSL
-               ;; doesn't find libcrypto.
-               #-(or abcl clisp cmucl) "mgl-pax/web"
+               #-(or clisp cmucl) "mgl-pax/web"
                "mgl-pax/transcribe")
   :defsystem-depends-on ("autoload")
   :class "autoload:autoload-system"
