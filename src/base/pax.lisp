@@ -761,14 +761,14 @@
 
 (defun collect-note-markers (form)
   (let ((children ()))
-    (labels ((walk (x)
+    (labels ((recurse (x)
                (when (consp x)
                  (cond ((eq (car x) 'quote))
                        ((eq (car x) '%note-marker)
                         (destructuring-bind ((quote (name join docstring))
                                              &rest body)
                             (cdr x)
-                          (declare (ignore quote))
+                          (assert (eq quote 'quote))
                           (cond (name
                                  (push (list* name join docstring
                                               (collect-note-markers body))
@@ -776,11 +776,11 @@
                                 (t
                                  (when docstring
                                    (push docstring children))
-                                 (walk body)))))
+                                 (recurse body)))))
                        (t
-                        (walk (car x))
-                        (walk (cdr x)))))))
-      (walk form))
+                        (recurse (car x))
+                        (recurse (cdr x)))))))
+      (recurse form))
     (nreverse children)))
 
 (defun really-expand-note (args &optional extra-splice)
@@ -830,8 +830,8 @@
                            (make-%note :name name)))))
       (assert (eq (%note-name note) name))
       (setf (%note-join note) join
-            (%note-package note) *package*
-            (%note-children note)
+            (%note-package note) *package*)
+      (setf (%note-children note)
             (nconc (when docstring (list docstring))
                    (loop for child in children
                          collect (if (stringp child)
