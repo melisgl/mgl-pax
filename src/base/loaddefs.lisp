@@ -16,7 +16,7 @@
 
 (autoload::use-package*
  '("autoload" "common-lisp" "dref" "dref-ext" "editor-hints.named-readtables"
-   "pythonic-string-reader")
+   "mgl-pax-pln" "pythonic-string-reader")
  "mgl-pax")
 
 (autoload::import*

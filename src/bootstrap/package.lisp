@@ -21,6 +21,30 @@
         (:use #:common-lisp)
         (:export #:source-location)))))
 
+(defpackage :mgl-pax-pln
+  (:nicknames #:pax-pln)
+  (:documentation "A portable interface to package-local nicknames.")
+  #+package-local-nicknames
+  (:import-from #+sbcl #:sb-ext
+                #+abcl #:ext
+                #+allegro #:excl
+                #+ccl  #:ccl
+                #+clisp #:ext
+                #+clasp #:ext
+                #+ecl #:ext
+                #+lispworks #:hcl
+                #-(or sbcl abcl allegro ccl clisp clasp ecl lispworks)
+                #:package-local-nicknames
+   #:package-local-nicknames
+   #:package-locally-nicknamed-by-list
+   #:add-package-local-nickname
+   #:remove-package-local-nickname)
+  (:export
+   #:package-local-nicknames
+   #:package-locally-nicknamed-by-list
+   #:add-package-local-nickname
+   #:remove-package-local-nickname))
+
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (locally
       (declare #+sbcl
@@ -30,7 +54,7 @@
       (defpackage :mgl-pax
         (:nicknames #:pax)
         (:documentation "See MGL-PAX::@PAX-MANUAL.")
-        (:use #:common-lisp #:dref #:dref-ext)
+        (:use #:common-lisp #:dref #:dref-ext #:mgl-pax-pln)
         (:export
          ;; Defined in MGL-PAX-BOOTSTRAP.
          #:define-package

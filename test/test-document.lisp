@@ -1605,6 +1605,7 @@ docstring</li>
                      "- [mgl-pax/web][asdf:system]"
                      "### [Related][PAX::@RELATED] Packages"
                      "- [\\MGL-PAX][cl:package]"
+                     "- [\\MGL-PAX-PLN][cl:package]"
                      "- [\\MGL-PAX-TEST][cl:package]")))))))
 
 

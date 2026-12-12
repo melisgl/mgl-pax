@@ -16,5 +16,6 @@
   :components ((:module "src/bootstrap/"
                 :serial t
                 :components ((:file "package")
+                             (:file "package-local-nicknames")
                              (:file "basics")
                              (:file "pax-world")))))

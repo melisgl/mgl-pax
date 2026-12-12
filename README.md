@@ -804,8 +804,8 @@ Now let's examine the most important pieces.
 
 - \[macro\] **DEFINE-PACKAGE** *PACKAGE-NAME \&BODY OPTIONS*
 
-    This is like [`CL:DEFPACKAGE`][9b43] but portably additive. Use this if you use
-    [`DEFSECTION`][72b4] to export stuff.
+    This is like [`CL:DEFPACKAGE`][9b43] but portably additive.
+    Use this if you use [`DEFSECTION`][72b4] to export stuff.
 
     Additive means that `OPTIONS` (e.g. `(:USE "MYPKG")`) are translated
     to `(USE-PACKAGE "MYPKG")` and executed in the order given by
@@ -819,8 +819,8 @@ Now let's examine the most important pieces.
 
     4. `:EXPORT`
 
-    The non-standard options `:LOCAL-NICKNAMES`, SBCL's `:IMPLEMENT` and
-    `:LOCK` are also supported.
+    The non-standard option `:LOCAL-NICKNAMES` is handled after these.
+    Then come SBCL's `:IMPLEMENT` and `:LOCK` options.
 
     Notable consequences of the above:
 
@@ -835,6 +835,11 @@ Now let's examine the most important pieces.
 
     - `DEFPACKAGE` has an implementation-defined default for `:USE`.
       `DEFINE-PACKAGE` defaults to an empty `:USE`.
+
+    - `:NICKNAMES` and `:LOCAL-NICKNAMES` are also additive.
+
+    - If `:DOCUMENTATION` is not specified, it is not changed. To remove
+      the documentation, use `(:DOCUMENTATION NIL)`.
 
     See `UIOP:DEFINE-PACKAGE` for an alternative that's not additive, but
     establishes the given definition removing e.g. nicknames, uses, and
