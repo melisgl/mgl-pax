@@ -1,7 +1,5 @@
 (in-package :mgl-pax)
 
-(in-readtable pythonic-string-syntax)
-
 ;;;; USE-PACKAGEs that were not available in MGL-PAX-BOOTSTRAP.
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
@@ -9,6 +7,8 @@
   (use-package '#:named-readtables)
   (use-package '#:pythonic-string-reader))
 
+
+(in-readtable pythonic-string-syntax)
 
 ;;;; Utilities
 
