@@ -534,7 +534,7 @@
 ;;; Ensure that package NAME (a string) exists with NICKNAMES (a list
 ;;; of strings).
 (defun ensure-package-names (name nicknames)
-  ;; This mimicks the behaviour of DEFPACKAGE.
+  ;; This mimics the behaviour of DEFPACKAGE.
   (let ((actual-package (cdr (assoc name (package-local-nicknames *package*)
                                     :test #'string=))))
     (when actual-package

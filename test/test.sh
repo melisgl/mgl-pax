@@ -34,6 +34,11 @@ function lisp_tests {
 (asdf:load-system :mgl-pax-test)
 (when (try:passedp (mgl-pax-test:test :debug ${debug} :print ${print}
                                       :describe ${describe}))
+  ;; mgl-pax/web doesn't load on some Lisps.
+  #-(or clisp cmucl)
+  (progn
+    (format t "~&Checking loaddefs ...~%")
+    (autoload:check-loaddefs "mgl-pax"))
   (uiop:quit 22))
 EOF
 }
