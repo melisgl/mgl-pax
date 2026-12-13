@@ -889,7 +889,10 @@ xxx
                      "[X Y][4ef3]")
          (check-head (list "[\"X Y\"][package]" (find-package "X Y"))
                      "[\"X Y\"][4ef3]"))
-    (delete-package "X Y")))
+    (delete-package "X Y"))
+  (with-test ("empty label with valid locative")
+    (signals-not (error)
+      (document "[][function]"))))
 
 
 (defsection @section-with-title (:title "My `Title`" :export nil))

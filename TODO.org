@@ -131,7 +131,6 @@ GLOSSARY-TERMs, pure/non-pure CONCEPTs.
 
 Do we have a way to define an alias that indexes? (an alias is a thing
 that redirects when linked to)
-** BUG (pax:document "[][function]")
 * live
 ** MAYBE live browsing: allow filtering out local definitions when there is a clhs definition?
 ** MAYBE have apropos name be editable?

@@ -2245,7 +2245,7 @@
         (if foundp
             (values targets label)
             (values nil nil
-                    ;; [print][], [xxx][clhs] and
+                    ;; [][xxx], [print][], [xxx][clhs] and
                     ;; [Try][try::@try-manual section] are almost
                     ;; definitely PAX links.
                     (if (or empty-definition-p
@@ -2427,10 +2427,10 @@
   (restart-case
       (let ((string (reflink-to-string reflink)))
         (warn 'unresolvable-reflink :reflink string :locative locative)
-        (pt-get reflink :label))
+        (or (pt-get reflink :label) '("")))
     (output-label ()
       :report "Output only the label."
-      (pt-get reflink :label))
+      (or (pt-get reflink :label) '("")))
     (output-reflink ()
       :report "Output the whole reflink."
       reflink)))
