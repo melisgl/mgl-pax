@@ -392,12 +392,14 @@
       (let ((locative-type (dref-name dref)))
         (document-docstring
          (with-output-to-string (stream)
-           (when-let ((direct-supers (locative-type-direct-supers
-                                      locative-type)))
+           (when (member locative-type (pseudo-locative-types))
+             (format stream "- This is a PSEUDO locative type.~%"))
+           (when-let (direct-supers (locative-type-direct-supers
+                                     locative-type))
              (format stream "- Direct locative supertypes: ~{~A~^, ~}~%"
                      (loop for super in direct-supers
                            collect (md-link (dref super 'locative)))))
-           (when-let ((direct-subs (locative-type-direct-subs locative-type)))
+           (when-let (direct-subs (locative-type-direct-subs locative-type))
              (format stream "- Direct locative subtypes: ~{~A~^, ~}~%"
                      (loop for sub in direct-subs
                            collect (md-link (dref sub 'locative))))))

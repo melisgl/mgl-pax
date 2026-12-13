@@ -1074,6 +1074,8 @@ in the context of [Generating Documentation][2c93]).
 
 - \[locative\] **DISLOCATED**
 
+    - This is a `PSEUDO` locative type.
+
     Refers to a symbol in a non-specific context. Useful for
     suppressing [Unspecific Autolink][e2a4]ing. For example, if there is a
     function called `FOO` then
@@ -1092,6 +1094,8 @@ in the context of [Generating Documentation][2c93]).
 <a id="x-28MGL-PAX-3AARGUMENT-20MGL-PAX-3ALOCATIVE-29"></a>
 
 - \[locative\] **ARGUMENT**
+
+    - This is a `PSEUDO` locative type.
 
     An alias for [`DISLOCATED`][e391], allowing one to refer to an
     argument of a macro without accidentally linking to a class that has
@@ -1114,6 +1118,8 @@ in the context of [Generating Documentation][2c93]).
 <a id="x-28MGL-PAX-3AINCLUDE-20MGL-PAX-3ALOCATIVE-29"></a>
 
 - \[locative\] **INCLUDE** *SOURCE \&KEY LINE-PREFIX HEADER FOOTER HEADER-NL FOOTER-NL*
+
+    - This is a `PSEUDO` locative type.
 
     This `PSEUDO` locative refers to a region of a file. `SOURCE` can be a
     [`STRING`][b93c] or a [`PATHNAME`][0317], in which case the whole file
@@ -1177,6 +1183,8 @@ in the context of [Generating Documentation][2c93]).
 
 - \[locative\] **DOCSTRING**
 
+    - This is a `PSEUDO` locative type.
+
     `DOCSTRING` is a `PSEUDO` locative for including the parse tree of
     the Markdown `DOCSTRING` of a definition in the parse tree
     of a docstring when generating documentation. It has no source
@@ -1205,6 +1213,8 @@ in the context of [Generating Documentation][2c93]).
 <a id="x-28GO-20MGL-PAX-3ALOCATIVE-29"></a>
 
 - \[locative\] **GO** *(NAME LOCATIVE)*
+
+    - This is a `PSEUDO` locative type.
 
     Redirect to a definition in the context of the reference
     designated by `NAME` and `LOCATIVE`. This `PSEUDO` locative is intended for
@@ -1244,6 +1254,8 @@ in the context of [Generating Documentation][2c93]).
 <a id="x-28MGL-PAX-3ACLHS-20MGL-PAX-3ALOCATIVE-29"></a>
 
 - \[locative\] **CLHS** *\&OPTIONAL NESTED-LOCATIVE*
+
+    - This is a `PSEUDO` locative type.
 
     Refers to definitions, glossary entries, sections, issues and
     issue summaries in the Common Lisp HyperSpec. These have no source

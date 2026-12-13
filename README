@@ -820,6 +820,8 @@ in the context of Generating Documentation).
 
 - [locative] DISLOCATED
 
+    - This is a PSEUDO locative type.
+
     Refers to a symbol in a non-specific context. Useful for
     suppressing Unspecific Autolinking. For example, if there is a
     function called FOO then
@@ -837,6 +839,8 @@ in the context of Generating Documentation).
 
 - [locative] ARGUMENT
 
+    - This is a PSEUDO locative type.
+
     An alias for DISLOCATED, allowing one to refer to an
     argument of a macro without accidentally linking to a class that has
     the same name as that argument. In the following example,
@@ -852,6 +856,8 @@ in the context of Generating Documentation).
     ARGUMENT references do not RESOLVE.
 
 - [locative] INCLUDE SOURCE &KEY LINE-PREFIX HEADER FOOTER HEADER-NL FOOTER-NL
+
+    - This is a PSEUDO locative type.
 
     This PSEUDO locative refers to a region of a file. SOURCE can be a
     STRING or a PATHNAME, in which case the whole file
@@ -911,6 +917,8 @@ in the context of Generating Documentation).
 
 - [locative] DOCSTRING
 
+    - This is a PSEUDO locative type.
+
     DOCSTRING is a PSEUDO locative for including the parse tree of
     the Markdown DOCSTRING of a definition in the parse tree
     of a docstring when generating documentation. It has no source
@@ -935,6 +943,8 @@ in the context of Generating Documentation).
     There is no way to LOCATE DOCSTRINGs, so nothing to RESOLVE either.
 
 - [locative] GO (NAME LOCATIVE)
+
+    - This is a PSEUDO locative type.
 
     Redirect to a definition in the context of the reference
     designated by NAME and LOCATIVE. This PSEUDO locative is intended for
@@ -968,6 +978,8 @@ in the context of Generating Documentation).
             => T
 
 - [locative] CLHS &OPTIONAL NESTED-LOCATIVE
+
+    - This is a PSEUDO locative type.
 
     Refers to definitions, glossary entries, sections, issues and
     issue summaries in the Common Lisp HyperSpec. These have no source
