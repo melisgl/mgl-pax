@@ -40,20 +40,21 @@
     LISP-LOCATIVE-TYPES because it doesn't need SOURCE-LOCATION.
 
       This also means that completion works for [CLHS][locative]
-      definitions:
+      definitions. The following examples show completion prefixes and
+      the matches found:
 
-      - `\"lambda list<TAB>` lists `"lambda list"` and `"lambda list
-        keywords"`, both HyperSpec glossary entries. This is similar
-        to `common-lisp-hyperspec-glossary-term` in Elisp but also
-        works for HyperSpec section titles.
+      - `"lambda list<TAB>` /LISTS `"lambda list"` and `"lambda
+        list keywords"`, both HyperSpec glossary entries. This is
+         similar to `common-lisp-hyperspec-glossary-term` in Elisp but
+        also works for HyperSpec section titles.
 
-      - `\"#<TAB>` lists all sharpsign reader macros (similar to
+      - `\\"#<TAB>` /LISTS all sharpsign reader macros (similar to
         `common-lisp-hyperspec-lookup-reader-macro` in Elisp).
 
-      - `\"~<TAB>` lists all CL:FORMAT directives (similar to
+      - `\\"~<TAB>` /LISTS all CL:FORMAT directives (similar to
         `common-lisp-hyperspec-format` in Elisp).
 
-      - `\"loop:~<TAB>` lists all [loop keywords][clhs].
+      - `"loop:~<TAB>` /LISTS all [loop keywords][clhs].
 
   - It works in non-`lisp-mode` buffers by reinterpreting a few lines
     of text surrounding point as lisp code (hence the suggested

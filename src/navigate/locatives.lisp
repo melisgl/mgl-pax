@@ -186,7 +186,7 @@
 ;;;;; GO locative
 
 (define-pseudo-locative-type (go (name locative)) ()
-  """Redirect to a definition in the context of the DREF::@REFERENCE
+  """Redirects to a definition in the context of the DREF::@REFERENCE
   designated by NAME and LOCATIVE. This PSEUDO locative is intended for
   things that have no explicit global definition.
 
@@ -372,7 +372,7 @@
   With the LAMBDA locative, one can specify positions in arbitrary
   files.
 
-  - SOURCE is either an absolute pathname designator or a list
+  - __SOURCE__ is either an absolute pathname designator or a list
     matching the [destructuring lambda list][clhs] `(&KEY START END)`,
     where START and END must be NIL or `(<NAME> <LOCATIVE>)`
     lists (not evaluated) like a DEFSECTION entry. Their
@@ -381,15 +381,15 @@
     and END must be the same. If SOURCE is a pathname designator, then
     it must be absolute so that the locative is context independent.
 
-  - If specified, LINE-PREFIX is a string that's prepended to each
-    line included in the documentation. For example, a string of four
-    spaces makes Markdown think it's a code block.
+  - __LINE-PREFIX__, if specified, is a string that's prepended to
+    each line included in the documentation. For example, a string of
+    four spaces makes Markdown think it's a code block.
 
-  - HEADER and FOOTER, if non-NIL, are printed before the included
-    string.
+  - __HEADER__ and __FOOTER__, if non-NIL, are printed before and
+    after the included string.
 
-  - HEADER-NL and FOOTER-NL, if non-NIL, are printed between two
-    FRESH-LINE calls.
+  - __HEADER-NL__ and __FOOTER-NL__ are like the previous but are
+    printed between two FRESH-LINE calls.
 
   INCLUDE is not EXPORTABLE-LOCATIVE-TYPE-P, and INCLUDE references do
   not RESOLVE.""")

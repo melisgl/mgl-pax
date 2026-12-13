@@ -330,13 +330,13 @@
   "Controls what sections can get an index (if *DOCUMENT-INDEX-FORMATS*
   also allows it and they are non-empty).
 
-  - NIL: No indices are generated.
+  - __NIL__: No indices are generated.
 
-  - :DOCUMENTABLE: Sections that appear in @DOCUMENTABLE (at any
+  - __:DOCUMENTABLE__: Sections that appear in @DOCUMENTABLE (at any
     level) can get indices. Their subsections cannot.
 
-  - :HOMELESS-DOCUMENTABLE: Sections that appear in @DOCUMENTABLE and
-    have no HOME-SECTION can get indices.")
+  - __:HOMELESS-DOCUMENTABLE__: Sections that appear in @DOCUMENTABLE
+    and have no HOME-SECTION can get indices.")
 
 (defvar/auto *document-index-formats* '(:html :pdf)
   "The list of @OUTPUT-FORMATS for which index generation is allowed.")

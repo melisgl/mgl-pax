@@ -902,15 +902,15 @@ in the context of Generating Documentation).
       and END must be the same. If SOURCE is a pathname designator, then
       it must be absolute so that the locative is context independent.
 
-    - If specified, LINE-PREFIX is a string that's prepended to each
-      line included in the documentation. For example, a string of four
-      spaces makes Markdown think it's a code block.
+    - LINE-PREFIX, if specified, is a string that's prepended to
+      each line included in the documentation. For example, a string of
+      four spaces makes Markdown think it's a code block.
 
-    - HEADER and FOOTER, if non-NIL, are printed before the included
-      string.
+    - HEADER and FOOTER, if non-NIL, are printed before and
+      after the included string.
 
-    - HEADER-NL and FOOTER-NL, if non-NIL, are printed between two
-      FRESH-LINE calls.
+    - HEADER-NL and FOOTER-NL are like the previous but are
+      printed between two FRESH-LINE calls.
 
     INCLUDE is not EXPORTABLE-LOCATIVE-TYPE-P, and INCLUDE references do
     not RESOLVE.
@@ -919,12 +919,12 @@ in the context of Generating Documentation).
 
     - This is a PSEUDO locative type.
 
-    DOCSTRING is a PSEUDO locative for including the parse tree of
-    the Markdown DOCSTRING of a definition in the parse tree
-    of a docstring when generating documentation. It has no source
-    location information and only works as an explicit link. This
-    construct is intended to allow docstrings to live closer to their
-    implementation, which typically involves a non-exported definition.
+    Includes the parse tree of the Markdown DOCSTRING of a
+    definition in the parse tree of a docstring when generating
+    documentation. It has no source location information and only works
+    as an explicit link. This construct is intended to allow docstrings
+    to live closer to their implementation, which typically involves a
+    non-exported definition.
 
         (defun div2 (x)
           "X must be [even* type][docstring]."
@@ -946,7 +946,7 @@ in the context of Generating Documentation).
 
     - This is a PSEUDO locative type.
 
-    Redirect to a definition in the context of the reference
+    Redirects to a definition in the context of the reference
     designated by NAME and LOCATIVE. This PSEUDO locative is intended for
     things that have no explicit global definition.
 
@@ -1240,29 +1240,29 @@ client repl buffer.
 
 #### M-. Completion
 
-When M-. prompts for the definition to edit, TAB-completion is
-available in the minibuffer for both names and locatives. To reduce
-clutter, string names are completed only if they are typed
+When \\M-. prompts for the definition to edit, TAB-completion
+is available in the minibuffer for both names and locatives. To
+reduce clutter, string names are completed only if they are typed
 explicitly with an opening quotation mark, and they are
 case-sensitive. Examples:
 
-- pri<TAB> invokes the usual client completion.
+- pri<TAB> ⟶ whatever the usual client completion lists.
 
-- print <TAB> (note the space) lists FUNCTION and (PAX:CLHS
+- print <TAB> (note the space) ⟶ FUNCTION and (PAX:CLHS
   FUNCTION) as locatives.
 
-- class dref:<TAB> lists DREF:XREF and DREF:DREF (all the classes
-  in the package DREF).
+- class dref:<TAB> ⟶ DREF:XREF and DREF:DREF (plus some
+  internal classes in the package DREF).
 
-- pax:locative <TAB> lists all locative types (see the CL
+- pax:locative <TAB> ⟶ all locative types (see the CL
   function DREF:LOCATIVE-TYPES).
 
-- package "MGL<TAB> lists the names of packages that start with
+- package MGL<TAB> ⟶ the names of packages that start with
   "MGL".
 
-- package <TAB> lists the names of all packages as strings and
-   also CLASS, MGL-PAX:LOCATIVE because PACKAGE denotes a class and
-   also a locative.
+- package <TAB> ⟶ the names of all packages as strings and
+  also CLASS, MGL-PAX:LOCATIVE because PACKAGE denotes a
+  class and also a locative.
 
 For more powerful search, see Apropos.
 
@@ -1338,7 +1338,7 @@ one of the following:
 
 #### Return Values
 
-If PAGES are NIL, then DOCUMENT - like CL:FORMAT - returns a
+If PAGES are NIL, then DOCUMENT – like CL:FORMAT – returns a
 string (when STREAM is NIL) else NIL.
 
 If PAGES, then a list of output designators are returned, one for
@@ -1406,58 +1406,57 @@ redirection if any. This nesting typically happens when a SECTION
 references another definition and they both have their own page
 specs.
 
-:OBJECTS is a list of objects whose definitions are LOCATEable. In
-addition, docstrings can be included. The latter can be useful if
+- :OBJECTS is a list of objects whose definitions are LOCATEable.
+In addition, docstrings can be included. The latter can be useful if
 DOCUMENTABLE includes a docstring.
 
-- A docstring matches :OBJECTS if it is EQ to one of its elements.
+    - A docstring matches :OBJECTS if it is EQ to one of its elements.
 
-- A definition matches :OBJECTS if it is XREF= to one of its
-  DREF elements.
+    - A definition matches :OBJECTS if it is XREF= to one of its
+      DREF elements.
 
-If multiple page specs match, then the first one has precedence.
+    If multiple page specs match, then the first one has precedence.
 
 - :OUTPUT can be a number of things:
 
-    - If it's NIL, then output will be collected in a string.
+    - NIL: collect output into a string.
 
-    - If it's T, then output will be sent to *STANDARD-OUTPUT*.
+    - T: send output to *STANDARD-OUTPUT*.
 
-    - If it's a stream, then output will be sent to that stream.
+    - a STREAM: send output to that stream.
 
-    - If it's a list whose first element is a string or a pathname,
-      then output will be sent to the file denoted by that and the
-      rest of the elements of the list are passed on to CL:OPEN. One
-      extra keyword argument is :ENSURE-DIRECTORIES-EXIST. If it's
-      true, ENSURE-DIRECTORIES-EXIST will be called on the pathname
-      before it's opened.
+    - a LIST: send output to a file. The file is opened by APPLYing
+      CL:OPEN to the list. One extra keyword argument is
+      :ENSURE-DIRECTORIES-EXIST. If it's true,
+      ENSURE-DIRECTORIES-EXIST will be called on the pathname (the
+      first element) before it's opened.
 
     Note that even if PAGES is specified, STREAM acts as a catch
     all, absorbing the generated documentation for references not
     claimed by any pages.
 
-- :HEADER-FN, if not NIL, is a function of a single stream argument,
-  which is called just before the first write to the page. Since
-  :FORMAT :HTML only generates HTML fragments, this makes it
+- :HEADER-FN, if not NIL, is a function of a single stream
+  argument, which is called just before the first write to the page.
+  Since :FORMAT :HTML only generates HTML fragments, this makes it
   possible to print arbitrary headers, typically setting the title,
   CSS stylesheet, or charset.
 
 - :FOOTER-FN is similar to :HEADER-FN, but it's called after the
-   last write to the page. For HTML, it typically just closes the
-   body.
+  last write to the page. For HTML, it typically just closes the
+  body.
 
-- :URI-FRAGMENT is a string such as "doc/manual.html" that specifies
-  where the page will be deployed on a webserver. It defines how
-  links between pages will look. If it's not specified and :OUTPUT
-  refers to a file, then it defaults to the name of the file. If
-  :URI-FRAGMENT is NIL, then no links will be made to or from that
-  page.
+- :URI-FRAGMENT is a string such as "doc/manual.html" that
+  specifies where the page will be deployed on a webserver. It
+  defines how links between pages will look. If it's not specified
+  and :OUTPUT refers to a file, then it defaults to the name of the
+  file. If :URI-FRAGMENT is NIL, then no links will be made to or
+  from that page.
 
-- :SOURCE-URI-FN is a function of a single, DREF argument.
-  If it returns a value other than NIL, then it must be a string
-  representing an URI. This affects *DOCUMENT-MARK-UP-SIGNATURES*
-  and *DOCUMENT-FANCY-HTML-NAVIGATION*. Also see
-  MAKE-GIT-SOURCE-URI-FN.
+- :SOURCE-URI-FN is a function of a single, DREF
+  argument. If it returns a value other than NIL, then it must be a
+  string representing an URI. This affects
+  *DOCUMENT-MARK-UP-SIGNATURES* and
+  *DOCUMENT-FANCY-HTML-NAVIGATION*. Also see MAKE-GIT-SOURCE-URI-FN.
 
 #### Package and Readtable
 
@@ -1595,20 +1594,21 @@ M-. except:
   LISP-LOCATIVE-TYPES because it doesn't need SOURCE-LOCATION.
 
     This also means that completion works for CLHS
-    definitions:
+    definitions. The following examples show completion prefixes and
+    the matches found:
 
-    - "lambda list<TAB> lists "lambda list" and "lambda list
-      keywords", both HyperSpec glossary entries. This is similar
-      to common-lisp-hyperspec-glossary-term in Elisp but also
-      works for HyperSpec section titles.
+    - "lambda list<TAB> ⟶ "lambda list" and "lambda
+      list keywords", both HyperSpec glossary entries. This is
+       similar to common-lisp-hyperspec-glossary-term in Elisp but
+      also works for HyperSpec section titles.
 
-    - "#<TAB> lists all sharpsign reader macros (similar to
+    - "#<TAB> ⟶ all sharpsign reader macros (similar to
       common-lisp-hyperspec-lookup-reader-macro in Elisp).
 
-    - "~<TAB> lists all CL:FORMAT directives (similar to
+    - "~<TAB> ⟶ all CL:FORMAT directives (similar to
       common-lisp-hyperspec-format in Elisp).
 
-    - "loop:~<TAB> lists all loop keywords.
+    - "loop:~<TAB> ⟶ all loop keywords.
 
 - It works in non-lisp-mode buffers by reinterpreting a few lines
   of text surrounding point as lisp code (hence the suggested
@@ -2202,9 +2202,9 @@ warning is signalled.
 
 Examples:
 
-- [`EQL`][type] ⟶ EQL.
+- [`EQL`][type] ⟶ EQL
 
-- [EQL][type] ⟶ EQL.
+- [EQL][type] ⟶ EQL
 
 The Markdown link definition (i.e. type above) needs no backticks
 to mark it as code, but here and below, the second example relies on
@@ -2224,9 +2224,9 @@ else as a symbol.
 Examples:
 
 - [see this][output-label restart] ⟶ see
-  this.
+  this
 
-- [see this]["MGL-PAX" package] ⟶ see this.
+- [see this]["MGL-PAX" package] ⟶ see this
 
 ##### Unspecific Reflink
 
@@ -2239,11 +2239,11 @@ UNRESOLVABLE-REFLINK warning is signalled.
 
 Examples:
 
-- single link: [PRINT][] ⟶ PRINT.
+- single link: [PRINT][] ⟶ PRINT
 
-- multiple links: [OUTPUT-LABEL][] ⟶ OUTPUT-LABEL.
+- multiple links: [OUTPUT-LABEL][] ⟶ OUTPUT-LABEL
 
-- no definitions: [BAD-NAME][] ⟶ BAD-NAME.
+- no definitions: [BAD-NAME][] ⟶ BAD-NAME
 
 ##### Unspecific Reflink with Text
 
@@ -2255,9 +2255,9 @@ warning is signalled.
 
 Examples:
 
-- [see this][print] ⟶ see this.
+- [see this][print] ⟶ see this
 
-- [see this][output-label] ⟶ see this.
+- [see this][output-label] ⟶ see this
 
 ##### Markdown Reflink
 
@@ -2265,15 +2265,24 @@ Format: [label][id]
 
 This is a normal Markdown reference link if id is not a valid locative.
 
-- [see this][user-defined] renders unchanged.
+    (dref:dref 'user-defined 'locative)
+    .. debugger invoked on LOCATE-ERROR:
+    ..   Could not locate USER-DEFINED LOCATIVE.
+    ..   USER-DEFINED is not a valid locative type or locative alias.
 
-        (dref:dref 'user-defined 'locative)
-        .. debugger invoked on LOCATE-ERROR:
-        ..   Could not locate USER-DEFINED LOCATIVE.
-        ..   USER-DEFINED is not a valid locative type or locative alias.
+    (document "[see this][user-defined]
+    
+    [user-defined]: http://x.y" :format :html)
+    .. <p><a href="http://x.y" >see this</a></p>
+    ..
 
-        (document "[see this][user-defined]" :format :markdown)
-        .. [see this][user-defined]
+    (document "[see this][user-defined]" :format :html)
+    .. WARNING:
+    ..    Unresolvable reference link (:LABEL ("see" " " "this") :DEFINITION
+    ..                                 ("user-defined"))
+    ..
+    .. [see this][user-defined]
+    ..
 
 Use URLs with DEFINE-GLOSSARY-TERM as a better alternative to
 Markdown reference links (see Markdown in Docstrings).
@@ -2331,18 +2340,16 @@ attempted.
 
 Examples:
 
-- PRINT function ⟶ PRINT function.
+- PRINT function ⟶ PRINT function
 
-- type EQL ⟶ type EQL.
+- type EQL ⟶ type EQL
 
-- type EQL function ⟶ type EQL function.
+- type EQL function ⟶ type EQL function
 
-If LOCATIVE has spaces, then it needs to be marked up as code, too.
-For example,
+- DREF-NAME `(reader dref)` ⟶ DREF-NAME (reader dref)
 
-    DREF-NAME `(reader dref)`
-
-renders as DREF-NAME (reader dref).
+    In this example LOCATIVE has spaces, so it needs to be marked up
+    as code, too.
 
 ##### Unspecific Autolink
 
@@ -2357,33 +2364,33 @@ first.
 
 Examples:
 
-- PRINT ⟶ PRINT.
+- PRINT ⟶ PRINT
 
-- EQL ⟶ EQL.
+- EQL ⟶ EQL
 
 Unspecific Autolinking is suppressed if the name found has a
 Local Definition or was linked to before in the same docstring:
 
 - My other CAR is also a CAR ⟶ My other CAR is also a
-CAR.
+  CAR
 
-- [COS][] and COS ⟶ COS and COS.
+- [COS][] and COS ⟶ COS and COS
 
-- [EQL][type] and EQL ⟶ EQL and EQL.
+- [EQL][type] and EQL ⟶ EQL and EQL
 
-- EQ and the EQ function ⟶ EQ and the EQ function.
+- EQ and the EQ function ⟶ EQ and the EQ function
 
 Unspecific Autolinking to T and NIL is also suppressed (see
 *DOCUMENT-LINK-TO-HYPERSPEC*):
 
-- T and NIL ⟶ T and NIL.
+- T and NIL ⟶ T and NIL
 
 As an exception, a single link (be it either a Specific Link or an
 unambiguous Unspecific Link) to a SECTION, GLOSSARY-TERM or NOTE is
 not suppressed to allow their titles to be displayed or their
 docstring to be included properly:
 
-- @NAME and @NAME ⟶ name and name.
+- @NAME and @NAME ⟶ name and name
 
 ##### Escaping Autolinking
 
@@ -2408,38 +2415,43 @@ DISLOCATED or the ARGUMENT locative may be used as in
 - [variable] *DOCUMENT-LINK-TO-HYPERSPEC* T
 
     If true, consider definitions found in the Common Lisp HyperSpec
-    for linking. For example,
+    for linking. Consider the following rendering example:
 
-    - PRINT ⟶ PRINT.
+    - PRINT ⟶ PRINT
 
-    In offline documentation, this would be a link to the hyperspec
-    unless #'PRINT in the running Lisp is DOCUMENTABLE.
+    In offline documentation, this is a link to the HyperSpec unless
+    #'PRINT in the running Lisp is DOCUMENTABLE, in which case a link
+    is made to that definition (according to Unspecific Link
+    filtering).
 
-    When Browsing Live Documentation, everything is linkable, so the
-    generated link will go to a disambiguation page that lists the
-    definition in the Lisp and in the HyperSpec.
+    When Browsing Live Documentation, everything is linkable (unless
+    restricted by *BROWSE-CONTEXT*), so the generated link will go to a
+    disambiguation page that lists the definition in the Lisp and in the
+    HyperSpec.
 
     Locatives work as expected (see *DOCUMENT-LINK-CODE*): FIND-IF
     links to FIND-IF, FUNCTION links to FUNCTION, and
     [FUNCTION][type] links to FUNCTION.
 
     Unspecific Autolinking to T and NIL is suppressed. If desired, use
-    Reflinks such as [T][] (that links to T) or
-    [T][constant] (that links to T).
+    Reflinks such as [T][] (⟶ T) or
+    [T][constant] (⟶ T).
 
     Note that linking explicitly with the CLHS locative is not subject
-    to the value of this variable, so
+    to the value of this variable, so the following renderings are
+    unchanged even if *DOCUMENT-LINK-TO-HYPERSPEC* is NIL:
 
-    - [PRINT][clhs] ⟶ PRINT, and
+    - [PRINT][clhs] ⟶ PRINT
 
-    - PRINT clhs ⟶  PRINT clhs.
+    - PRINT clhs ⟶  PRINT clhs
 
     See also the filtering of Unspecific Links.
 
 - [variable] *DOCUMENT-HYPERSPEC-ROOT* "http://www.lispworks.com/documentation/HyperSpec/"
 
-    The URL to the Common Lisp HyperSpec or the Metaspec. The URL may
-    not have a scheme, in which case file is assumed.
+    The URL to the Common Lisp HyperSpec or the Metaspec where
+    *DOCUMENT-LINK-TO-HYPERSPEC* and explicit CLHS links go.
+    The URL may not have a scheme, in which case file is assumed.
 
     In its full form, this is either (:HYPERSPEC <URL>) or (:METASPEC
     <URL>). If a string, then :HYPERSPEC is assumed.
@@ -2475,7 +2487,7 @@ table of contents and navigation links.
 
     - If negative, then no table of contents is generated.
 
-    - If non-negative, and there are multiple top-level sections on a
+    - If non-negative and there are multiple top-level sections on a
       page, then they are listed at the top of the page.
 
     - If positive, then for each top-level section a table of contents
@@ -2937,8 +2949,8 @@ Also, see concept subkey on how to order concepts in the output.
     - :DOCUMENTABLE: Sections that appear in DOCUMENTABLE (at any
       level) can get indices. Their subsections cannot.
 
-    - :HOMELESS-DOCUMENTABLE: Sections that appear in DOCUMENTABLE and
-      have no HOME-SECTION can get indices.
+    - :HOMELESS-DOCUMENTABLE: Sections that appear in DOCUMENTABLE
+      and have no HOME-SECTION can get indices.
 
 - [variable] *DOCUMENT-INDEX-FORMATS* (:HTML :PDF)
 
@@ -3318,7 +3330,7 @@ HTML documentation and the default CSS stylesheet.
                               :mgl-pax
                               "https://github.com/melisgl/mgl-pax"))))
 
-See the following variables, which control HTML generation.
+The following variables control HTML generation.
 
 - [variable] *DOCUMENT-HTML-DEFAULT-STYLE* :DEFAULT
 

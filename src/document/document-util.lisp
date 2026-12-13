@@ -69,7 +69,7 @@
 
 (defsection @html-output (:title "HTML Output")
   (update-asdf-system-html-docs function)
-  "See the following variables, which control HTML generation."
+  "The following variables control HTML generation."
   (*document-html-default-style* variable)
   (*document-html-max-navigation-table-of-contents-level* variable)
   (*document-html-lang* variable)
@@ -235,7 +235,7 @@
   - If a STRING, then it is written to the HTML output as is without
     any escaping.
 
-  - If a function designator, then it is called with a single
+  - If a [function designator][clhs], then it is called with a single
     argument, the HTML stream, where it must write the output.")
 
 (defvar/auto *document-html-top-blocks-of-links* ()

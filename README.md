@@ -1157,7 +1157,7 @@ in the context of [Generating Documentation][2c93]).
     With the `LAMBDA` locative, one can specify positions in arbitrary
     files.
 
-    - `SOURCE` is either an absolute pathname designator or a list
+    - **`SOURCE`** is either an absolute pathname designator or a list
       matching the [destructuring lambda list][6067] `(&KEY START END)`,
       where `START` and `END` must be `NIL` or `(<NAME> <LOCATIVE>)`
       lists (not evaluated) like a [`DEFSECTION`][72b4] entry. Their
@@ -1166,15 +1166,15 @@ in the context of [Generating Documentation][2c93]).
       and `END` must be the same. If `SOURCE` is a pathname designator, then
       it must be absolute so that the locative is context independent.
 
-    - If specified, `LINE-PREFIX` is a string that's prepended to each
-      line included in the documentation. For example, a string of four
-      spaces makes Markdown think it's a code block.
+    - **`LINE-PREFIX`**, if specified, is a string that's prepended to
+      each line included in the documentation. For example, a string of
+      four spaces makes Markdown think it's a code block.
 
-    - `HEADER` and `FOOTER`, if non-`NIL`, are printed before the included
-      string.
+    - **`HEADER`** and **`FOOTER`**, if non-`NIL`, are printed before and
+      after the included string.
 
-    - `HEADER-NL` and `FOOTER-NL`, if non-`NIL`, are printed between two
-      [`FRESH-LINE`][3808] calls.
+    - **`HEADER-NL`** and **`FOOTER-NL`** are like the previous but are
+      printed between two [`FRESH-LINE`][3808] calls.
 
     `INCLUDE` is not [`EXPORTABLE-LOCATIVE-TYPE-P`][c930], and `INCLUDE` references do
     not `RESOLVE`.
@@ -1185,12 +1185,12 @@ in the context of [Generating Documentation][2c93]).
 
     - This is a `PSEUDO` locative type.
 
-    `DOCSTRING` is a `PSEUDO` locative for including the parse tree of
-    the Markdown `DOCSTRING` of a definition in the parse tree
-    of a docstring when generating documentation. It has no source
-    location information and only works as an explicit link. This
-    construct is intended to allow docstrings to live closer to their
-    implementation, which typically involves a non-exported definition.
+    Includes the parse tree of the Markdown `DOCSTRING` of a
+    definition in the parse tree of a docstring when generating
+    documentation. It has no source location information and only works
+    as an explicit link. This construct is intended to allow docstrings
+    to live closer to their implementation, which typically involves a
+    non-exported definition.
 
     ```common-lisp
     (defun div2 (x)
@@ -1216,7 +1216,7 @@ in the context of [Generating Documentation][2c93]).
 
     - This is a `PSEUDO` locative type.
 
-    Redirect to a definition in the context of the reference
+    Redirects to a definition in the context of the reference
     designated by `NAME` and `LOCATIVE`. This `PSEUDO` locative is intended for
     things that have no explicit global definition.
 
@@ -1530,29 +1530,29 @@ client repl buffer.
 
 #### 7.2.2 `M-.` Completion
 
-When `M-.` prompts for the definition to edit, TAB-completion is
-available in the minibuffer for both names and locatives. To reduce
-clutter, string names are completed only if they are typed
+When `\\M-.` prompts for the definition to edit, TAB-completion
+is available in the minibuffer for both names and locatives. To
+reduce clutter, string names are completed only if they are typed
 explicitly with an opening quotation mark, and they are
 case-sensitive. Examples:
 
-- `pri<TAB>` invokes the usual client completion.
+- `pri<TAB>` ⟶ whatever the usual client completion lists.
 
-- `print <TAB>` (note the space) lists [`FUNCTION`][a51f] and (`PAX:CLHS`
+- `print <TAB>` (note the space) ⟶ [`FUNCTION`][a51f] and (`PAX:CLHS`
   [`FUNCTION`][aeb6]) as locatives.
 
-- `class dref:<TAB>` lists `DREF:XREF` and `DREF:DREF` (all the classes
-  in the package `DREF`).
+- `class dref:<TAB>` ⟶ `DREF:XREF` and `DREF:DREF` (plus some
+  internal classes in the package `DREF`).
 
-- `pax:locative <TAB>` lists all locative types (see the CL
+- `pax:locative <TAB>` ⟶ all locative types (see the CL
   function `DREF:LOCATIVE-TYPES`).
 
-- `package "MGL<TAB>` lists the names of packages that start with
+- `package MGL<TAB>` ⟶ the names of packages that start with
   `"MGL"`.
 
-- `package <TAB>` lists the names of all packages as strings and
-   also [`CLASS`][1f37], `MGL-PAX:LOCATIVE` because [`PACKAGE`][1d5a] denotes a class and
-   also a locative.
+- `package <TAB>` ⟶ the names of all packages as strings and
+  also `CLASS`, `MGL-PAX:LOCATIVE` because [`PACKAGE`][1d5a] denotes a
+  [class][1d5a] and also a locative.
 
 For more powerful search, see [Apropos][b7fc].
 
@@ -1640,7 +1640,7 @@ one of the following:
 
 #### 8.1.2 Return Values
 
-If `PAGES` are `NIL`, then [`DOCUMENT`][432c] - like [`CL:FORMAT`][ad78] - returns a
+If `PAGES` are `NIL`, then [`DOCUMENT`][432c] – like [`CL:FORMAT`][ad78] – returns a
 string (when [`STREAM`][d5a9] is `NIL`) else `NIL`.
 
 If `PAGES`, then a list of output designators are returned, one for
@@ -1712,58 +1712,57 @@ redirection if any. This nesting typically happens when a [`SECTION`][5fac]
 references another definition and they both have their own page
 specs.
 
-`:OBJECTS` is a list of objects whose definitions are `LOCATE`able. In
-addition, docstrings can be included. The latter can be useful if
+- **`:OBJECTS`** is a list of objects whose definitions are `LOCATE`able.
+In addition, docstrings can be included. The latter can be useful if
 [`DOCUMENTABLE`][0702] includes a docstring.
 
-- A docstring matches `:OBJECTS` if it is [`EQ`][5a82] to one of its elements.
+    - A docstring matches `:OBJECTS` if it is [`EQ`][5a82] to one of its elements.
 
-- A definition matches `:OBJECTS` if it is `XREF=` to one of its
-  `DREF` elements.
+    - A definition matches `:OBJECTS` if it is `XREF=` to one of its
+      `DREF` elements.
 
-If multiple page specs match, then the first one has precedence.
+    If multiple page specs match, then the first one has precedence.
 
-- `:OUTPUT` can be a number of things:
+- **`:OUTPUT`** can be a number of things:
 
-    - If it's `NIL`, then output will be collected in a string.
+    - `NIL`: collect output into a string.
 
-    - If it's `T`, then output will be sent to [`*STANDARD-OUTPUT*`][e7ee].
+    - `T`: send output to [`*STANDARD-OUTPUT*`][e7ee].
 
-    - If it's a stream, then output will be sent to that stream.
+    - a `STREAM`: send output to that stream.
 
-    - If it's a list whose first element is a string or a pathname,
-      then output will be sent to the file denoted by that and the
-      rest of the elements of the list are passed on to [`CL:OPEN`][6547]. One
-      extra keyword argument is `:ENSURE-DIRECTORIES-EXIST`. If it's
-      true, [`ENSURE-DIRECTORIES-EXIST`][876d] will be called on the pathname
-      before it's opened.
+    - a [`LIST`][9271]: send output to a file. The file is opened by [`APPLY`][d811]ing
+      [`CL:OPEN`][6547] to the list. One extra keyword argument is
+      `:ENSURE-DIRECTORIES-EXIST`. If it's true,
+      [`ENSURE-DIRECTORIES-EXIST`][876d] will be called on the pathname (the
+      first element) before it's opened.
 
     Note that even if `PAGES` is specified, `STREAM` acts as a catch
     all, absorbing the generated documentation for references not
     claimed by any pages.
 
-- `:HEADER-FN`, if not `NIL`, is a function of a single stream argument,
-  which is called just before the first write to the page. Since
-  `:FORMAT` `:HTML` only generates HTML fragments, this makes it
+- **`:HEADER-FN`**, if not `NIL`, is a function of a single stream
+  argument, which is called just before the first write to the page.
+  Since `:FORMAT` `:HTML` only generates HTML fragments, this makes it
   possible to print arbitrary headers, typically setting the title,
   CSS stylesheet, or charset.
 
-- `:FOOTER-FN` is similar to `:HEADER-FN`, but it's called after the
-   last write to the page. For HTML, it typically just closes the
-   body.
+- **`:FOOTER-FN`** is similar to `:HEADER-FN`, but it's called after the
+  last write to the page. For HTML, it typically just closes the
+  body.
 
-- `:URI-FRAGMENT` is a string such as `"doc/manual.html"` that specifies
-  where the page will be deployed on a webserver. It defines how
-  links between pages will look. If it's not specified and `:OUTPUT`
-  refers to a file, then it defaults to the name of the file. If
-  `:URI-FRAGMENT` is `NIL`, then no links will be made to or from that
-  page.
+- **`:URI-FRAGMENT`** is a string such as `"doc/manual.html"` that
+  specifies where the page will be deployed on a webserver. It
+  defines how links between pages will look. If it's not specified
+  and `:OUTPUT` refers to a file, then it defaults to the name of the
+  file. If `:URI-FRAGMENT` is `NIL`, then no links will be made to or
+  from that page.
 
-- `:SOURCE-URI-FN` is a function of a single, `DREF` argument.
-  If it returns a value other than `NIL`, then it must be a string
-  representing an URI. This affects [`*DOCUMENT-MARK-UP-SIGNATURES*`][8fb6]
-  and [`*DOCUMENT-FANCY-HTML-NAVIGATION*`][6ab0]. Also see
-  [`MAKE-GIT-SOURCE-URI-FN`][587f].
+- **`:SOURCE-URI-FN`** is a function of a single, `DREF`
+  argument. If it returns a value other than `NIL`, then it must be a
+  string representing an URI. This affects
+  [`*DOCUMENT-MARK-UP-SIGNATURES*`][8fb6] and
+  [`*DOCUMENT-FANCY-HTML-NAVIGATION*`][6ab0]. Also see [`MAKE-GIT-SOURCE-URI-FN`][587f].
 
 <a id="x-28MGL-PAX-3A-40PACKAGE-AND-READTABLE-20MGL-PAX-3ASECTION-29"></a>
 
@@ -1909,20 +1908,21 @@ In interactive use, `mgl-pax-document` behaves similarly to
   `LISP-LOCATIVE-TYPES` because it doesn't need `SOURCE-LOCATION`.
 
     This also means that completion works for [`CLHS`][ed5f]
-    definitions:
+    definitions. The following examples show completion prefixes and
+    the matches found:
 
-    - `"lambda list<TAB>` lists `"lambda list"` and `"lambda list
-      keywords"`, both HyperSpec glossary entries. This is similar
-      to `common-lisp-hyperspec-glossary-term` in Elisp but also
-      works for HyperSpec section titles.
+    - `"lambda list<TAB>` ⟶ `"lambda list"` and `"lambda
+      list keywords"`, both HyperSpec glossary entries. This is
+       similar to `common-lisp-hyperspec-glossary-term` in Elisp but
+      also works for HyperSpec section titles.
 
-    - `"#<TAB>` lists all sharpsign reader macros (similar to
+    - `"#<TAB>` ⟶ all sharpsign reader macros (similar to
       `common-lisp-hyperspec-lookup-reader-macro` in Elisp).
 
-    - `"~<TAB>` lists all [`CL:FORMAT`][ad78] directives (similar to
+    - `"~<TAB>` ⟶ all [`CL:FORMAT`][ad78] directives (similar to
       `common-lisp-hyperspec-format` in Elisp).
 
-    - `"loop:~<TAB>` lists all [loop keywords][e016].
+    - `"loop:~<TAB>` ⟶ all [loop keywords][e016].
 
 - It works in non-`lisp-mode` buffers by reinterpreting a few lines
   of text surrounding point as lisp code (hence the suggested
@@ -2576,9 +2576,9 @@ warning is signalled.
 
 *Examples:*
 
-- ``[`EQL`][type]`` ⟶ [`EQL`][5fd4].
+- ``[`EQL`][type]`` ⟶ [`EQL`][5fd4]
 
-- `[EQL][type]` ⟶ [`EQL`][5fd4].
+- `[EQL][type]` ⟶ [`EQL`][5fd4]
 
 The Markdown link definition (i.e. [`type`][7c9f] above) needs no backticks
 to mark it as code, but here and below, the second example relies on
@@ -2600,9 +2600,9 @@ else as a symbol.
 *Examples:*
 
 - `[see this][output-label restart]` ⟶ [see
-  this][65e5].
+  this][65e5]
 
-- `[see this]["MGL-PAX" package]` ⟶ see this.
+- `[see this]["MGL-PAX" package]` ⟶ see this
 
 <a id="x-28MGL-PAX-3A-40UNSPECIFIC-REFLINK-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2617,11 +2617,11 @@ to. If no [name][88cf] with any definition is found, then an
 
 *Examples:*
 
-- single link: `[PRINT][]` ⟶ [`PRINT`][d451].
+- single link: `[PRINT][]` ⟶ [`PRINT`][d451]
 
-- multiple links: `[OUTPUT-LABEL][]` ⟶ `OUTPUT-LABEL`([`0`][c818] [`1`][65e5]).
+- multiple links: `[OUTPUT-LABEL][]` ⟶ `OUTPUT-LABEL`([`0`][c818] [`1`][65e5])
 
-- no definitions: `[BAD-NAME][]` ⟶ BAD-NAME.
+- no definitions: `[BAD-NAME][]` ⟶ BAD-NAME
 
 <a id="x-28MGL-PAX-3A-40UNSPECIFIC-REFLINK-WITH-TEXT-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2635,9 +2635,9 @@ warning is signalled.
 
 *Examples:*
 
-- `[see this][print]` ⟶ [see this][d451].
+- `[see this][print]` ⟶ [see this][d451]
 
-- `[see this][output-label]` ⟶ see this([`0`][c818] [`1`][65e5]).
+- `[see this][output-label]` ⟶ see this([`0`][c818] [`1`][65e5])
 
 <a id="x-28MGL-PAX-3A-40MARKDOWN-REFLINK-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2647,19 +2647,30 @@ warning is signalled.
 
 This is a normal [Markdown reference link][8c00] if `id` is not a valid locative.
 
-- `[see this][user-defined]` renders unchanged.
+```common-lisp
+(dref:dref 'user-defined 'locative)
+.. debugger invoked on LOCATE-ERROR:
+..   Could not locate USER-DEFINED LOCATIVE.
+..   USER-DEFINED is not a valid locative type or locative alias.
+```
 
-    ```common-lisp
-    (dref:dref 'user-defined 'locative)
-    .. debugger invoked on LOCATE-ERROR:
-    ..   Could not locate USER-DEFINED LOCATIVE.
-    ..   USER-DEFINED is not a valid locative type or locative alias.
-    ```
+```common-lisp
+(document "[see this][user-defined]
 
-    ```common-lisp
-    (document "[see this][user-defined]" :format :markdown)
-    .. [see this][user-defined]
-    ```
+[user-defined]: http://x.y" :format :html)
+.. <p><a href="http://x.y" >see this</a></p>
+..
+```
+
+```
+(document "[see this][user-defined]" :format :html)
+.. WARNING:
+..    Unresolvable reference link (:LABEL ("see" " " "this") :DEFINITION
+..                                 ("user-defined"))
+..
+.. [see this][user-defined]
+..
+```
 
 Use `URL`s with [`DEFINE-GLOSSARY-TERM`][8ece] as a better alternative to
 Markdown reference links (see [Markdown in Docstrings][7bf5]).
@@ -2733,18 +2744,16 @@ attempted.
 
 *Examples:*
 
-- `PRINT function` ⟶ [`PRINT`][d451] function.
+- `PRINT function` ⟶ [`PRINT`][d451] function
 
-- `type EQL` ⟶ type [`EQL`][5fd4].
+- `type EQL` ⟶ type [`EQL`][5fd4]
 
-- `type EQL function` ⟶ type [`EQL`][db03] function.
+- `type EQL function` ⟶ type [`EQL`][db03] function
 
-If `LOCATIVE` has spaces, then it needs to be marked up as code, too.
-For example,
+- ``DREF-NAME `(reader dref)` `` ⟶ `DREF-NAME` `(reader dref)`
 
-    DREF-NAME `(reader dref)`
-
-*renders as* `DREF-NAME` `(reader dref)`.
+    In this example `LOCATIVE` has spaces, so it needs to be marked up
+    as code, too.
 
 <a id="x-28MGL-PAX-3A-40UNSPECIFIC-AUTOLINK-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2761,33 +2770,33 @@ first.
 
 *Examples:*
 
-- `PRINT` ⟶ [`PRINT`][d451].
+- `PRINT` ⟶ [`PRINT`][d451]
 
-- `EQL` ⟶ [`EQL`][38a2].
+- `EQL` ⟶ [`EQL`][38a2]
 
 [Unspecific Autolink][e2a4]ing is suppressed if the name found has a
 [Local Definition][9db9] or was linked to before in the same docstring:
 
 - `My other CAR is also a CAR` ⟶ My other [`CAR`][d5a2] is also a
-`CAR`.
+  `CAR`
 
-- `[COS][] and COS` ⟶ [`COS`][c4a3] and `COS`.
+- `[COS][] and COS` ⟶ [`COS`][c4a3] and `COS`
 
-- `[EQL][type] and EQL` ⟶ [`EQL`][5fd4] and `EQL`.
+- `[EQL][type] and EQL` ⟶ [`EQL`][5fd4] and `EQL`
 
-- `EQ and the EQ function` ⟶ [`EQ`][5a82] and the [`EQ`][5a82] function.
+- `EQ and the EQ function` ⟶ [`EQ`][5a82] and the [`EQ`][5a82] function
 
 [Unspecific Autolink][e2a4]ing to `T` and `NIL` is also suppressed (see
 [`*DOCUMENT-LINK-TO-HYPERSPEC*`][875e]):
 
-- `T and NIL` ⟶ `T` and `NIL`.
+- `T and NIL` ⟶ `T` and `NIL`
 
 As an exception, a single link (be it either a [Specific Link][0361] or an
 unambiguous [Unspecific Link][8e71]) to a [`SECTION`][5fac], [`GLOSSARY-TERM`][8251] or [`NOTE`][e2ae] is
 not suppressed to allow their titles to be displayed or their
 docstring to be included properly:
 
-- `@NAME and @NAME` ⟶ [name][88cf] and [name][88cf].
+- `@NAME and @NAME` ⟶ [name][88cf] and [name][88cf]
 
 <a id="x-28MGL-PAX-3A-40ESCAPING-AUTOLINKING-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2818,31 +2827,35 @@ This renders as `DOCUMENT`. Alternatively, the
 - \[variable\] **\*DOCUMENT-LINK-TO-HYPERSPEC\*** *T*
 
     If true, consider definitions found in the Common Lisp HyperSpec
-    for linking. For example,
+    for linking. Consider the following rendering example:
 
-    - `PRINT` ⟶ [`PRINT`][d451].
+    - `PRINT` ⟶ [`PRINT`][d451]
 
-    In offline documentation, this would be a link to the hyperspec
-    unless `#'PRINT` in the running Lisp is [`DOCUMENTABLE`][0702].
+    In offline documentation, this is a link to the HyperSpec unless
+    `#'PRINT` in the running Lisp is [`DOCUMENTABLE`][0702], in which case a link
+    is made to that definition (according to [Unspecific Link][8e71]
+    filtering).
 
-    When [Browsing Live Documentation][a595], everything is [linkable][7eb5], so the
-    generated link will go to a disambiguation page that lists the
-    definition in the Lisp and in the HyperSpec.
+    When [Browsing Live Documentation][a595], everything is [linkable][7eb5] (unless
+    restricted by [`*BROWSE-CONTEXT*`][805d]), so the generated link will go to a
+    disambiguation page that lists the definition in the Lisp and in the
+    HyperSpec.
 
     Locatives work as expected (see [`*DOCUMENT-LINK-CODE*`][d9ee]): `FIND-IF`
     links to [`FIND-IF`][5884], `FUNCTION` links to [`FUNCTION`][a51f], and
     `[FUNCTION][type]` links to [`FUNCTION`][119e].
 
     [Unspecific Autolink][e2a4]ing to `T` and `NIL` is suppressed. If desired, use
-    [Reflink][cbc4]s such as `[T][]` (that links to [`T`][1c08]) or
-    `[T][constant]` (that links to [`T`][fe21]).
+    [Reflink][cbc4]s such as `[T][]` (⟶ [`T`][1c08]) or
+    `[T][constant]` (⟶ [`T`][fe21]).
 
     Note that linking explicitly with the [`CLHS`][ed5f] locative is not subject
-    to the value of this variable, so
+    to the value of this variable, so the following renderings are
+    unchanged even if `*DOCUMENT-LINK-TO-HYPERSPEC*` is `NIL`:
 
-    - `[PRINT][clhs]` ⟶ [`PRINT`][d451], and
+    - `[PRINT][clhs]` ⟶ [`PRINT`][d451]
 
-    - `PRINT clhs` ⟶  [`PRINT`][d451] clhs.
+    - `PRINT clhs` ⟶  [`PRINT`][d451] clhs
 
     See also the filtering of [Unspecific Link][8e71]s.
 
@@ -2850,8 +2863,9 @@ This renders as `DOCUMENT`. Alternatively, the
 
 - \[variable\] **\*DOCUMENT-HYPERSPEC-ROOT\*** *"http://www.lispworks.com/documentation/HyperSpec/"*
 
-    The URL to the Common Lisp HyperSpec or the Metaspec. The URL may
-    not have a scheme, in which case `file` is assumed.
+    The URL to the Common Lisp HyperSpec or the Metaspec where
+    [`*DOCUMENT-LINK-TO-HYPERSPEC*`][875e] and explicit [`CLHS`][ed5f] links go.
+    The URL may not have a scheme, in which case `file` is assumed.
 
     In its full form, this is either `(:HYPERSPEC <URL>)` or `(:METASPEC
     <URL>)`. If a string, then `:HYPERSPEC` is assumed.
@@ -2895,7 +2909,7 @@ table of contents and navigation links.
 
     - If negative, then no table of contents is generated.
 
-    - If non-negative, and there are multiple top-level sections on a
+    - If non-negative and there are multiple top-level sections on a
       page, then they are listed at the top of the page.
 
     - If positive, then for each top-level section a table of contents
@@ -3412,13 +3426,13 @@ Also, see [concept subkey][5920] on how to order concepts in the output.
     Controls what sections can get an index (if [`*DOCUMENT-INDEX-FORMATS*`][ba76]
     also allows it and they are non-empty).
 
-    - `NIL`: No indices are generated.
+    - **`NIL`**: No indices are generated.
 
-    - `:DOCUMENTABLE`: Sections that appear in [`DOCUMENTABLE`][0702] (at any
+    - **`:DOCUMENTABLE`**: Sections that appear in [`DOCUMENTABLE`][0702] (at any
       level) can get indices. Their subsections cannot.
 
-    - `:HOMELESS-DOCUMENTABLE`: Sections that appear in [`DOCUMENTABLE`][0702] and
-      have no [`HOME-SECTION`][fda4] can get indices.
+    - **`:HOMELESS-DOCUMENTABLE`**: Sections that appear in [`DOCUMENTABLE`][0702]
+      and have no [`HOME-SECTION`][fda4] can get indices.
 
 <a id="x-28MGL-PAX-3A-2ADOCUMENT-INDEX-FORMATS-2A-20VARIABLE-29"></a>
 
@@ -3858,7 +3872,7 @@ HTML documentation and the default CSS stylesheet.
                           "https://github.com/melisgl/mgl-pax"))))
     ```
 
-See the following variables, which control HTML generation.
+The following variables control HTML generation.
 
 <a id="x-28MGL-PAX-3A-2ADOCUMENT-HTML-DEFAULT-STYLE-2A-20VARIABLE-29"></a>
 
@@ -3921,7 +3935,7 @@ See the following variables, which control HTML generation.
     - If a [`STRING`][68cc], then it is written to the HTML output as is without
       any escaping.
 
-    - If a function designator, then it is called with a single
+    - If a [function designator][8aea], then it is called with a single
       argument, the HTML stream, where it must write the output.
 
 <a id="x-28MGL-PAX-3A-2ADOCUMENT-HTML-TOP-BLOCKS-OF-LINKS-2A-20VARIABLE-29"></a>
@@ -5843,6 +5857,8 @@ they are presented.
 
 [8aca]: http://www.lispworks.com/documentation/HyperSpec/Body/v_pr_rda.htm "*PRINT-READABLY* (MGL-PAX:CLHS VARIABLE)"
 
+[8aea]: http://www.lispworks.com/documentation/HyperSpec/Body/26_glo_f.htm#function_designator "\"function designator\" (MGL-PAX:CLHS MGL-PAX:GLOSSARY-TERM)"
+
 [8c00]: https://daringfireball.net/projects/markdown/syntax#link "Markdown reference link"
 
 [8d9b]: #x-28MGL-PAX-3A-40OUTPUT-FORMATS-20MGL-PAX-3ASECTION-29 "Output Formats"
@@ -5858,6 +5874,8 @@ they are presented.
 [8fb6]: #x-28MGL-PAX-3A-2ADOCUMENT-MARK-UP-SIGNATURES-2A-20VARIABLE-29 "MGL-PAX:*DOCUMENT-MARK-UP-SIGNATURES* VARIABLE"
 
 [90fa]: #x-28MGL-PAX-3A-2ADOCUMENT-HTML-DEFAULT-STYLE-2A-20VARIABLE-29 "MGL-PAX:*DOCUMENT-HTML-DEFAULT-STYLE* VARIABLE"
+
+[9271]: http://www.lispworks.com/documentation/HyperSpec/Body/a_list.htm "LIST (MGL-PAX:CLHS NIL)"
 
 [935f]: http://www.lispworks.com/documentation/HyperSpec/Issues/iss045.htm "\"SUMMARY:CHARACTER-PROPOSAL:2-6-5\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
 
@@ -6060,6 +6078,8 @@ they are presented.
 [d646]: http://www.lispworks.com/documentation/HyperSpec/Body/t_rdtabl.htm "READTABLE (MGL-PAX:CLHS CLASS)"
 
 [d7b0]: #x-28MGL-PAX-3A-40WORD-20MGL-PAX-3AGLOSSARY-TERM-29 "word"
+
+[d811]: http://www.lispworks.com/documentation/HyperSpec/Body/f_apply.htm "APPLY (MGL-PAX:CLHS FUNCTION)"
 
 [d813]: http://www.lispworks.com/documentation/HyperSpec/Body/f_rd_fro.htm "READ-FROM-STRING (MGL-PAX:CLHS FUNCTION)"
 

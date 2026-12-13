@@ -221,7 +221,7 @@
   - If a STRING, then it is written to the HTML output as is without
     any escaping.
 
-  - If a function designator, then it is called with a single
+  - If a [function designator][clhs], then it is called with a single
     argument, the HTML stream, where it must write the output.")
 
 (autoload::foreshadow-defvar
@@ -238,9 +238,9 @@
 (autoload::foreshadow-defvar
  mgl-pax:*document-hyperspec-root*
  :init "http://www.lispworks.com/documentation/HyperSpec/"
- :docstring
- "The \\URL to the Common Lisp HyperSpec or the Metaspec. The \\URL may
-  not have a scheme, in which case `file` is assumed.
+ :docstring "The \\URL to the Common Lisp HyperSpec or the Metaspec where
+  *DOCUMENT-LINK-TO-HYPERSPEC* and explicit [CLHS][locative] links go.
+  The \\URL may not have a scheme, in which case `file` is assumed.
 
   In its full form, this is either `(:HYPERSPEC <URL>)` or `(:METASPEC
   <URL>)`. If a string, then :HYPERSPEC is assumed.
@@ -301,13 +301,13 @@
  "Controls what sections can get an index (if *DOCUMENT-INDEX-FORMATS*
   also allows it and they are non-empty).
 
-  - NIL: No indices are generated.
+  - __NIL__: No indices are generated.
 
-  - :DOCUMENTABLE: Sections that appear in @DOCUMENTABLE (at any
+  - __:DOCUMENTABLE__: Sections that appear in @DOCUMENTABLE (at any
     level) can get indices. Their subsections cannot.
 
-  - :HOMELESS-DOCUMENTABLE: Sections that appear in @DOCUMENTABLE and
-    have no HOME-SECTION can get indices.")
+  - __:HOMELESS-DOCUMENTABLE__: Sections that appear in @DOCUMENTABLE
+    and have no HOME-SECTION can get indices.")
 
 (autoload::foreshadow-defvar
  mgl-pax:*document-indices*
@@ -374,31 +374,35 @@
  mgl-pax:*document-link-to-hyperspec*
  :init t
  :docstring "If true, consider definitions found in the Common Lisp HyperSpec
-  for linking. For example,
+  for linking. Consider the following rendering example:
 
-  - `\\PRINT` /RENDERS-AS PRINT.
+  - `\\\\PRINT` /RENDERS-AS PRINT
 
-  In offline documentation, this would be a link to the hyperspec
-  unless `#'PRINT` in the running Lisp is @DOCUMENTABLE.
+  In offline documentation, this is a link to the HyperSpec unless
+  `#'PRINT` in the running Lisp is @DOCUMENTABLE, in which case a link
+  is made to that definition (according to @UNSPECIFIC-LINK
+  filtering).
 
-  When @BROWSING-LIVE-DOCUMENTATION, everything is @LINKABLE, so the
-  generated link will go to a disambiguation page that lists the
-  definition in the Lisp and in the HyperSpec.
+  When @BROWSING-LIVE-DOCUMENTATION, everything is @LINKABLE (unless
+  restricted by *BROWSE-CONTEXT*), so the generated link will go to a
+  disambiguation page that lists the definition in the Lisp and in the
+  HyperSpec.
 
   Locatives work as expected (see *DOCUMENT-LINK-CODE*): `\\FIND-IF`
   links to FIND-IF, `\\FUNCTION` links to FUNCTION, and
   `[FUNCTION][type]` links to [FUNCTION][type].
 
   @UNSPECIFIC-AUTOLINKing to T and NIL is suppressed. If desired, use
-  @REFLINKs such as `[T][]` (that links to [T][]) or
-  `[T][constant]` (that links to [T][constant]).
+  @REFLINKs such as `[T][]` (/RENDERS-AS [T][]) or
+  `[T][constant]` (/RENDERS-AS [T][constant]).
 
   Note that linking explicitly with the CLHS locative is not subject
-  to the value of this variable, so
+  to the value of this variable, so the following renderings are
+  unchanged even if *DOCUMENT-LINK-TO-HYPERSPEC* is NIL:
 
-  - `[PRINT][clhs]` /RENDERS-AS [PRINT][clhs], and
+  - `[PRINT][clhs]` /RENDERS-AS [PRINT][clhs]
 
-  - `PRINT clhs` /RENDERS-AS  PRINT clhs.
+  - `PRINT clhs` /RENDERS-AS  PRINT clhs
 
   See also the filtering of @UNSPECIFIC-LINKs.")
 
@@ -437,7 +441,7 @@
 
   - If negative, then no table of contents is generated.
 
-  - If non-negative, and there are multiple top-level sections on a
+  - If non-negative and there are multiple top-level sections on a
     page, then they are listed at the top of the page.
 
   - If positive, then for each top-level section a table of contents

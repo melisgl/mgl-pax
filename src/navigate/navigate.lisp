@@ -207,31 +207,31 @@
 ;;;; `mgl-pax-name-completions-at-point'
 
 (defsection @m-.-completion (:title "`\\\\M-.` Completion")
-  "When `\\\\M-.` prompts for the definition to edit, TAB-completion is
-  available in the minibuffer for both names and locatives. To reduce
-  clutter, string names are completed only if they are typed
+  """When `\\\\M-.` prompts for the definition to edit, TAB-completion
+  is available in the minibuffer for both names and locatives. To
+  reduce clutter, string names are completed only if they are typed
   explicitly with an opening quotation mark, and they are
   case-sensitive. Examples:
 
-  - `pri<TAB>` invokes the usual client completion.
+  - `pri<TAB>` /LISTS whatever the usual client completion lists.
 
-  - `print <TAB>` (note the space) lists FUNCTION and (PAX:CLHS
+  - `print <TAB>` (note the space) /LISTS FUNCTION and (PAX:CLHS
     FUNCTION) as locatives.
 
-  - `class dref:<TAB>` lists DREF:XREF and DREF:DREF (all the classes
-    in the package DREF).
+  - `class dref:<TAB>` /LISTS `\DREF:XREF` and `\DREF:DREF` (plus some
+    internal classes in the package DREF).
 
-  - `pax:locative <TAB>` lists all DREF::@LOCATIVE-TYPEs (see the CL
+  - `pax:locative <TAB>` /LISTS all DREF::@LOCATIVE-TYPEs (see the CL
     function DREF:LOCATIVE-TYPES).
 
-  - `package \"MGL<TAB>` lists the names of packages that start with
-    `\"MGL\"`.
+  - `package MGL<TAB>` /LISTS the names of packages that start with
+    `"MGL"`.
 
-  - `package <TAB>` lists the names of all packages as strings and
-     also CLASS, MGL-PAX:LOCATIVE because PACKAGE denotes a class and
-     also a locative.
+  - `package <TAB>` /LISTS the names of all packages as strings and
+    also `\CLASS`, `\MGL-PAX:LOCATIVE` because PACKAGE denotes a
+    [class][package class] and also a [locative][package locative].
 
-  For more powerful search, see @APROPOS.")
+  For more powerful search, see @APROPOS.""")
 
 ;;; Called when completing a name and no locative has been typed yet.
 ;;; E.g.

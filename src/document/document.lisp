@@ -727,49 +727,46 @@
 
   [page-spec-objects-to-boundaries function][docstring]
 
-  [boundary-page function][docstring]
+  - __:OUTPUT__ can be a number of things:
 
-  - :OUTPUT can be a number of things:
+      - NIL: collect output into a string.
 
-      - If it's NIL, then output will be collected in a string.
+      - T: send output to *STANDARD-OUTPUT*.
 
-      - If it's T, then output will be sent to *STANDARD-OUTPUT*.
+      - a STREAM: send output to that stream.
 
-      - If it's a stream, then output will be sent to that stream.
-
-      - If it's a list whose first element is a string or a pathname,
-        then output will be sent to the file denoted by that and the
-        rest of the elements of the list are passed on to CL:OPEN. One
-        extra keyword argument is :ENSURE-DIRECTORIES-EXIST. If it's
-        true, ENSURE-DIRECTORIES-EXIST will be called on the pathname
-        before it's opened.
+      - a LIST: send output to a file. The file is opened by APPLYing
+        CL:OPEN to the list. One extra keyword argument is
+        :ENSURE-DIRECTORIES-EXIST. If it's true,
+        ENSURE-DIRECTORIES-EXIST will be called on the pathname (the
+        first element) before it's opened.
 
       Note that even if PAGES is specified, STREAM acts as a catch
       all, absorbing the generated documentation for references not
       claimed by any pages.
 
-  - :HEADER-FN, if not NIL, is a function of a single stream argument,
-    which is called just before the first write to the page. Since
-    :FORMAT :HTML only generates HTML fragments, this makes it
+  - __:HEADER-FN__, if not NIL, is a function of a single stream
+    argument, which is called just before the first write to the page.
+    Since :FORMAT :HTML only generates HTML fragments, this makes it
     possible to print arbitrary headers, typically setting the title,
     CSS stylesheet, or charset.
 
-  - :FOOTER-FN is similar to :HEADER-FN, but it's called after the
-     last write to the page. For HTML, it typically just closes the
-     body.
+  - __:FOOTER-FN__ is similar to :HEADER-FN, but it's called after the
+    last write to the page. For HTML, it typically just closes the
+    body.
 
-  - :URI-FRAGMENT is a string such as `"doc/manual.html"` that specifies
-    where the page will be deployed on a webserver. It defines how
-    links between pages will look. If it's not specified and :OUTPUT
-    refers to a file, then it defaults to the name of the file. If
-    :URI-FRAGMENT is NIL, then no links will be made to or from that
-    page.
+  - __:URI-FRAGMENT__ is a string such as `"doc/manual.html"` that
+    specifies where the page will be deployed on a webserver. It
+    defines how links between pages will look. If it's not specified
+    and :OUTPUT refers to a file, then it defaults to the name of the
+    file. If :URI-FRAGMENT is NIL, then no links will be made to or
+    from that page.
 
-  - :SOURCE-URI-FN is a function of a single, [DREF][class] argument.
-    If it returns a value other than NIL, then it must be a string
-    representing an \URI. This affects *DOCUMENT-MARK-UP-SIGNATURES*
-    and *DOCUMENT-FANCY-HTML-NAVIGATION*. Also see
-    MAKE-GIT-SOURCE-URI-FN.""")
+  - __:SOURCE-URI-FN__ is a function of a single, [DREF][class]
+    argument. If it returns a value other than NIL, then it must be a
+    string representing an \URI. This affects
+    *DOCUMENT-MARK-UP-SIGNATURES* and
+    *DOCUMENT-FANCY-HTML-NAVIGATION*. Also see MAKE-GIT-SOURCE-URI-FN.""")
 
 ;;; Convert the PAGES argument of DOCUMENT to PAGE objects.
 (defun page-specs-to-pages (documentable stream page-specs)
@@ -830,9 +827,11 @@
                args))))
 
 (defun page-spec-objects-to-boundaries (objects)
-  ":OBJECTS is a list of objects whose definitions are LOCATEable. In
-  addition, docstrings can be included. The latter can be useful if
-  @DOCUMENTABLE includes a docstring."
+  "- __:OBJECTS__ is a list of objects whose definitions are LOCATEable.
+  In addition, docstrings can be included. The latter can be useful if
+  @DOCUMENTABLE includes a docstring.
+
+      [boundary-page function][docstring]"
   (loop for object in (ensure-list objects)
         for maybe-located = (if (stringp object)
                                 object
@@ -1162,7 +1161,7 @@
 
 
 (defsection @document-return (:title "Return Values")
-  "If PAGES are NIL, then DOCUMENT - like CL:FORMAT - returns a
+  "If PAGES are NIL, then DOCUMENT /M-- like CL:FORMAT /M-- returns a
   string (when STREAM is NIL) else NIL.
 
   If PAGES, then a list of output designators are returned, one for
@@ -1519,12 +1518,12 @@
 ;;; passed to MAP-MARKDOWN-PARSE-TREE. See TRANSFORM-TREE for the
 ;;; semantics the return values.
 (defun translate-docstring-links (parent tree)
-  """DOCSTRING is a PSEUDO locative for including the parse tree of
-  the Markdown [DOCSTRING][function] of a definition in the parse tree
-  of a docstring when generating documentation. It has no source
-  location information and only works as an explicit link. This
-  construct is intended to allow docstrings to live closer to their
-  implementation, which typically involves a non-exported definition.
+  """Includes the parse tree of the Markdown [DOCSTRING][function] of a
+  definition in the parse tree of a docstring when generating
+  documentation. It has no source location information and only works
+  as an explicit link. This construct is intended to allow docstrings
+  to live closer to their implementation, which typically involves a
+  non-exported definition.
 
   ```cl-transcript (:dynenv pax-std-env)
   (defun div2 (x)
@@ -2287,9 +2286,9 @@
 
   _Examples:_
 
-  - ``[`EQL`][type]`` /RENDERS-AS [EQL][type].
+  - ``[`EQL`][type]`` /RENDERS-AS [EQL][type]
 
-  - `[EQL][type]` /RENDERS-AS [EQL][type].
+  - `[EQL][type]` /RENDERS-AS [EQL][type]
 
   The Markdown link definition (i.e. `type` above) needs no backticks
   to mark it as code, but here and below, the second example relies on
@@ -2318,9 +2317,9 @@
   _Examples:_
 
   - `[see this][output-label restart]` /RENDERS-AS [see
-    this][output-label restart].
+    this][output-label restart]
 
-  - `[see this]["MGL-PAX" package]` /RENDERS-AS [see this]["MGL-PAX" package].
+  - `[see this]["MGL-PAX" package]` /RENDERS-AS [see this]["MGL-PAX" package]
   """)
 
 (defun specific-reflink-with-text (label definition)
@@ -2337,11 +2336,11 @@
 
   _Examples:_
 
-  - single link: `[PRINT][]` /RENDERS-AS [PRINT][].
+  - single link: `[PRINT][]` /RENDERS-AS [PRINT][]
 
-  - multiple links: `[OUTPUT-LABEL][]` /RENDERS-AS [OUTPUT-LABEL][].
+  - multiple links: `[OUTPUT-LABEL][]` /RENDERS-AS [OUTPUT-LABEL][]
 
-  - no definitions: `[BAD-NAME][]` /RENDERS-AS BAD-NAME.""")
+  - no definitions: `[BAD-NAME][]` /RENDERS-AS BAD-NAME""")
 
 (defun unspecific-reflink (label-string)
   (when-let (drefs (find-name #'unspecific-link-definitions* label-string
@@ -2358,9 +2357,9 @@
 
   _Examples:_
 
-  - `[see this][print]` /RENDERS-AS [see this][print].
+  - `[see this][print]` /RENDERS-AS [see this][print]
 
-  - `[see this][output-label]` /RENDERS-AS [see this][output-label].""")
+  - `[see this][output-label]` /RENDERS-AS [see this][output-label]""")
 
 (defun unspecific-reflink-with-text (label definition)
   (when-let (drefs (find-name #'unspecific-link-definitions* definition
@@ -2372,18 +2371,28 @@
 
   This is a normal @MARKDOWN/REFLINK if `id` is not a valid locative.
 
-   - `[see this][user-defined]` renders unchanged.
+  ```cl-transcript (:dynenv pax-std-env)
+  (dref:dref 'user-defined 'locative)
+  .. debugger invoked on LOCATE-ERROR:
+  ..   Could not locate USER-DEFINED LOCATIVE.
+  ..   USER-DEFINED is not a valid locative type or locative alias.
+  ```
+  ```cl-transcript (:dynenv pax-std-env)
+  (document "[see this][user-defined]
 
-      ```cl-transcript (:dynenv pax-std-env)
-      (dref:dref 'user-defined 'locative)
-      .. debugger invoked on LOCATE-ERROR:
-      ..   Could not locate USER-DEFINED LOCATIVE.
-      ..   USER-DEFINED is not a valid locative type or locative alias.
-      ```
-      ```cl-transcript (:dynenv pax-std-env)
-      (document "[see this][user-defined]" :format :markdown)
-      .. [see this][user-defined]
-      ```
+  [user-defined]: http://x.y" :format :html)
+  .. <p><a href="http://x.y" >see this</a></p>
+  ..
+  ```
+  ```
+  (document "[see this][user-defined]" :format :html)
+  .. WARNING:
+  ..    Unresolvable reference link (:LABEL ("see" " " "this") :DEFINITION
+  ..                                 ("user-defined"))
+  ..
+  .. [see this][user-defined]
+  ..
+  ```
 
   Use URLs with DEFINE-GLOSSARY-TERM as a better alternative to
   Markdown reference links (see @MARKDOWN-IN-DOCSTRINGS).""")
@@ -2503,18 +2512,16 @@
 
   _Examples:_
 
-  - `\PRINT function` /RENDERS-AS PRINT function.
+  - `\PRINT function` /RENDERS-AS PRINT function
 
-  - `\type EQL` /RENDERS-AS type EQL.
+  - `\type EQL` /RENDERS-AS type EQL
 
-  - `\type EQL function` /RENDERS-AS type EQL function.
+  - `\type EQL function` /RENDERS-AS type EQL function
 
-  If LOCATIVE has spaces, then it needs to be marked up as code, too.
-  For example,
+  - ``DREF-NAME `(reader dref)` `` /RENDERS-AS DREF-NAME `(reader dref)`
 
-      DREF-NAME `(reader dref)`
-
-  _renders as_ DREF-NAME `(reader dref)`.""")
+      In this example LOCATIVE has spaces, so it needs to be marked up
+      as code, too.""")
 
 (defun specific-autolink (word parent tree)
   (when-let (xref (find-name (lambda (name)
@@ -2577,9 +2584,9 @@
 
   _Examples:_
 
-  - `\PRINT` /RENDERS-AS PRINT.
+  - `\PRINT` /RENDERS-AS PRINT
 
-  - `\EQL` /RENDERS-AS EQL.
+  - `\EQL` /RENDERS-AS EQL
 
   [suppressed-link-p function][docstring]""")
 
@@ -2603,25 +2610,25 @@
   @LOCAL-DEFINITION or was linked to before in the same docstring:
 
   - `My other CAR is also a CAR` /RENDERS-AS My other CAR is also a
-  CAR.
+    CAR
 
-  - `[COS][] and COS` /RENDERS-AS [COS][] and COS.
+  - `[COS][] and COS` /RENDERS-AS [COS][] and COS
 
-  - `[EQL][type] and EQL` /RENDERS-AS [EQL][type] and EQL.
+  - `[EQL][type] and EQL` /RENDERS-AS [EQL][type] and EQL
 
-  - `EQ and the EQ function` /RENDERS-AS EQ and the EQ function.
+  - `EQ and the EQ function` /RENDERS-AS EQ and the EQ function
 
   @UNSPECIFIC-AUTOLINKing to T and NIL is also suppressed (see
   *DOCUMENT-LINK-TO-HYPERSPEC*):
 
-  - `T and NIL` /RENDERS-AS T and NIL.
+  - `T and NIL` /RENDERS-AS T and NIL
 
   As an exception, a single link (be it either a @SPECIFIC-LINK or an
   unambiguous @UNSPECIFIC-LINK) to a SECTION, GLOSSARY-TERM or NOTE is
   not suppressed to allow their titles to be displayed or their
   docstring to be included properly:
 
-  - `@NAME and @NAME` /RENDERS-AS @NAME and @NAME."""
+  - `@NAME and @NAME` /RENDERS-AS @NAME and @NAME"""
   (and (loop for dref in drefs
              for name = (dref-name dref)
              do (when (or (member name '(t nil))
@@ -2803,31 +2810,35 @@
 
 (defvar/auto *document-link-to-hyperspec* t
   """If true, consider definitions found in the Common Lisp HyperSpec
-  for linking. For example,
+  for linking. Consider the following rendering example:
 
-  - `\PRINT` /RENDERS-AS PRINT.
+  - `\\PRINT` /RENDERS-AS PRINT
 
-  In offline documentation, this would be a link to the hyperspec
-  unless `#'PRINT` in the running Lisp is @DOCUMENTABLE.
+  In offline documentation, this is a link to the HyperSpec unless
+  `#'PRINT` in the running Lisp is @DOCUMENTABLE, in which case a link
+  is made to that definition (according to @UNSPECIFIC-LINK
+  filtering).
 
-  When @BROWSING-LIVE-DOCUMENTATION, everything is @LINKABLE, so the
-  generated link will go to a disambiguation page that lists the
-  definition in the Lisp and in the HyperSpec.
+  When @BROWSING-LIVE-DOCUMENTATION, everything is @LINKABLE (unless
+  restricted by *BROWSE-CONTEXT*), so the generated link will go to a
+  disambiguation page that lists the definition in the Lisp and in the
+  HyperSpec.
 
   Locatives work as expected (see *DOCUMENT-LINK-CODE*): `\FIND-IF`
   links to FIND-IF, `\FUNCTION` links to FUNCTION, and
   `[FUNCTION][type]` links to [FUNCTION][type].
 
   @UNSPECIFIC-AUTOLINKing to T and NIL is suppressed. If desired, use
-  @REFLINKs such as `[T][]` (that links to [T][]) or
-  `[T][constant]` (that links to [T][constant]).
+  @REFLINKs such as `[T][]` (/RENDERS-AS [T][]) or
+  `[T][constant]` (/RENDERS-AS [T][constant]).
 
   Note that linking explicitly with the CLHS locative is not subject
-  to the value of this variable, so
+  to the value of this variable, so the following renderings are
+  unchanged even if *DOCUMENT-LINK-TO-HYPERSPEC* is NIL:
 
-  - `[PRINT][clhs]` /RENDERS-AS [PRINT][clhs], and
+  - `[PRINT][clhs]` /RENDERS-AS [PRINT][clhs]
 
-  - `PRINT clhs` /RENDERS-AS  PRINT clhs.
+  - `PRINT clhs` /RENDERS-AS  PRINT clhs
 
   See also the filtering of @UNSPECIFIC-LINKs.""")
 
@@ -2862,8 +2873,9 @@
 
 (defvar/auto *document-hyperspec-root*
   "http://www.lispworks.com/documentation/HyperSpec/"
-  """The \URL to the Common Lisp HyperSpec or the Metaspec. The \URL may
-  not have a scheme, in which case `file` is assumed.
+  """The \URL to the Common Lisp HyperSpec or the Metaspec where
+  *DOCUMENT-LINK-TO-HYPERSPEC* and explicit [CLHS][locative] links go.
+  The \URL may not have a scheme, in which case `file` is assumed.
 
   In its full form, this is either `(:HYPERSPEC <URL>)` or `(:METASPEC
   <URL>)`. If a string, then :HYPERSPEC is assumed.
@@ -2958,7 +2970,7 @@
 
   - If negative, then no table of contents is generated.
 
-  - If non-negative, and there are multiple top-level sections on a
+  - If non-negative and there are multiple top-level sections on a
     page, then they are listed at the top of the page.
 
   - If positive, then for each top-level section a table of contents
