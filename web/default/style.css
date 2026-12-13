@@ -3,7 +3,14 @@
   --font-family: sans-serif;
   --font-family-heading: serif;
   --font-family-monospace: monospace;
-  --code-color: #111;
+  /* oklch(0.982 0.0041 90) */
+  --background-color: #faf9f6;
+  /* oklch(0.964 0.004 90) */
+  --pre-background-color: #f4f3f0;
+  /* oklch(0.17 0.004 90) */
+  --main-color: #100f0d;
+  /* oklch(0.35 0.004 90.0) */
+  --code-color: #3b3a38;
 
   --line-height: 1.35rem;
   --parsep: 0.3375rem;
@@ -40,8 +47,8 @@
 body {
   font-family: var(--font-family);
   margin: auto;
-  background-color: #faf9f6;
-  color: #333;
+  background-color: var(--background-color);
+  color: var(--main-color);
   /* max-width: calc(73ch + 8*var(--line-height)); */
   hyphens: auto;
   hyphenate-limit-chars: 4 2 2;
@@ -75,12 +82,9 @@ h1 {
   font-family: var(--font-family-heading);
   font-weight: normal;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
-  /* text-shadow: 0.05em 0.05em 0.02em #DDD; */
   line-height: calc(2*var(--line-height));
   font-size: 2.0rem;
   margin: calc(2*var(--line-height)) 0;
-  /* margin: calc(3*var(--line-height)) 0 calc(2*var(--line-height)) 0; */
   text-align: center;
 }
 
@@ -122,27 +126,27 @@ h6 {
 
 h1 a {
   text-decoration: none;
-  color: #333;
+  color: var(--main-color);
 }
 h2 a {
   text-decoration: none;
-  color: #333;
+  color: var(--main-color);
 }
 h3 a {
   text-decoration: none;
-  color: #333;
+  color: var(--main-color);
 }
 h4 a {
   text-decoration: none;
-  color: #333;
+  color: var(--main-color);
 }
 h5 a {
   text-decoration: none;
-  color: #333;
+  color: var(--main-color);
 }
 h6 a {
   text-decoration: none;
-  color: #333;
+  color: var(--main-color);
 }
 
 pre {
@@ -153,8 +157,11 @@ pre {
 code {
   font-family: var(--font-family-monospace);
   font-size: var(--font-size-monospace-in-code);
-  color: var(--code-color);
   hyphens: none;
+}
+
+:not(pre) > code {
+  color: var(--code-color);
 }
 
 hr {
@@ -177,8 +184,8 @@ blockquote {
 }
 
 pre {
-  background-color: #F5F3ED;
-  color: #333;
+  background-color: var(--pre-background-color);
+  color: var(--main-color);
   border: 0.1em solid #CCCCCC;
   line-height: 1.25em;
   overflow: auto;
@@ -191,7 +198,7 @@ ul, ol, dl {
 }
 
 a, a .mjx-math * {
-  color: #333;
+  color: var(--main-color);
   text-decoration: underline;
   text-decoration-thickness: 0.04em;
   text-decoration-color: #999;
@@ -479,7 +486,7 @@ a.symbol:hover { color: #229955; background-color: transparent; text-decoration:
 }
 
 .pax-index > ul > li > p:first-child > a:first-child {
-  text-decoration-color: #111;
+  text-decoration-color: var(--code-color);
 }
 
 .pax-index ul {
