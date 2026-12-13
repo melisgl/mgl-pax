@@ -474,8 +474,11 @@
 
 (autoload::foreshadow-defvar
  mgl-pax:*document-pandoc-pdf-header-includes*
- :docstring "LaTeX code (a string) to include in the preamble via
-  [`header-includes`](https://pandoc.org/MANUAL.html#layout).
+ :init 'mgl-pax::default-pandoc-pdf-header-includes
+ :docstring "LaTeX code to include in the preamble via
+  [`header-includes`](https://pandoc.org/MANUAL.html#layout). This may
+  be a STRING or a function designator of no arguments that returns a
+  STRING.
 
   The default includes have no configuration knobs. Look at the value
   to see how to customize it.")

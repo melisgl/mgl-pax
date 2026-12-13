@@ -51,7 +51,7 @@
   can be customized with the following variables."""
   (*document-pandoc-program* variable)
   (*document-pandoc-pdf-options* variable)
-  (*document-pandoc-pdf-header-includes* (variable "<too messy to include>"))
+  (*document-pandoc-pdf-header-includes* variable)
   (*document-pandoc-pdf-metadata-block* variable))
 
 (define-glossary-term @pandoc (:title "Pandoc"
@@ -174,9 +174,11 @@
 """)
 
 (defvar/auto *document-pandoc-pdf-header-includes*
-  (default-pandoc-pdf-header-includes)
-  "LaTeX code (a string) to include in the preamble via
-  [`header-includes`](https://pandoc.org/MANUAL.html#layout).
+  'default-pandoc-pdf-header-includes
+  "LaTeX code to include in the preamble via
+  [`header-includes`](https://pandoc.org/MANUAL.html#layout). This may
+  be a STRING or a function designator of no arguments that returns a
+  STRING.
 
   The default includes have no configuration knobs. Look at the value
   to see how to customize it.")
@@ -186,7 +188,10 @@
               ```{=latex}~%~A~&  ```~%~
               ~A~&~
               ---~%"
-          (prefix-lines "  " *document-pandoc-pdf-header-includes*)
+          (prefix-lines
+           "  " (if (stringp *document-pandoc-pdf-header-includes*)
+                    *document-pandoc-pdf-header-includes*
+                    (funcall *document-pandoc-pdf-header-includes*)))
           *document-pandoc-pdf-metadata-block*))
 
 ;;; For testing
