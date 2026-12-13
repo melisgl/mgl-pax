@@ -1264,32 +1264,34 @@ in the context of [Generating Documentation][2c93]).
         - *fully specified locative* links to the only definition in the
            HyperSpec if any:
 
-            `[FUNCTION][(clhs class)]` *renders as* [`FUNCTION`][119e]
+            `[FUNCTION][(clhs class)]` ⟶ [`FUNCTION`][119e]
 
-        - *plain `CLHS` locatives with exactly one matching definition* in
-           the HyperSpec link to that definition:
+        - *underspecified [`CLHS`][ed5f] locative*
 
-            `[PPRINT][clhs]` *renders as* [`PPRINT`][6af6]
+            - If there is only one definition of the name in the `CLHS`,
+              then it links to the that definition:
 
-        - *plain `CLHS` locatives with 0 or more than 1 definition* in the
-           HyperSpec do not link:
+                `[PPRINT][clhs]` ⟶ ([`PPRINT`][6af6])
 
-            `[FUNCTION][clhs]` *renders as* [`FUNCTION`][aeb6]
+            - If there are more definitions, then it links to the
+              disambiguation page:
 
-            This link is ambiguous because `FUNCTION` names a [special
-            operator][81f7] and a [system
-            class][119e] among other things.
+                `[FUNCTION][clhs]` ⟶ [`FUNCTION`][aeb6]
+
+                This is ambiguous because `FUNCTION` names a [special
+                operator][81f7] and a [system
+                class][119e] among other things.
 
     - *glossary terms*:
 
-        - `[lambda list][(clhs glossary-term)]` *renders as*
+        - `[lambda list][(clhs glossary-term)]` ⟶
           [lambda list][98ff]
 
     - *issues*:
 
-        - `[ISSUE:AREF-1D][clhs]` *renders as* [ISSUE:AREF-1D][63ef]
+        - `[ISSUE:AREF-1D][clhs]` ⟶ [ISSUE:AREF-1D][63ef]
 
-        - `[ISSUE:AREF-1D][(clhs section)]` *renders as*
+        - `[ISSUE:AREF-1D][(clhs section)]` ⟶
           [ISSUE:AREF-1D][63ef]
 
     - *issue summaries*: These render
@@ -2555,9 +2557,9 @@ warning is signalled.
 
 *Examples:*
 
-- ``[`EQL`][type]`` *renders as* [`EQL`][5fd4].
+- ``[`EQL`][type]`` ⟶ [`EQL`][5fd4].
 
-- `[EQL][type]` *renders as* [`EQL`][5fd4].
+- `[EQL][type]` ⟶ [`EQL`][5fd4].
 
 The Markdown link definition (i.e. [`type`][7c9f] above) needs no backticks
 to mark it as code, but here and below, the second example relies on
@@ -2578,10 +2580,10 @@ else as a symbol.
 
 *Examples:*
 
-- `[see this][output-label restart]` *renders as* [see
+- `[see this][output-label restart]` ⟶ [see
   this][65e5].
 
-- `[see this]["MGL-PAX" package]` *renders as* see this.
+- `[see this]["MGL-PAX" package]` ⟶ see this.
 
 <a id="x-28MGL-PAX-3A-40UNSPECIFIC-REFLINK-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2596,11 +2598,11 @@ to. If no [name][88cf] with any definition is found, then an
 
 *Examples:*
 
-- single link: `[PRINT][]` *renders as* [`PRINT`][d451].
+- single link: `[PRINT][]` ⟶ [`PRINT`][d451].
 
-- multiple links: `[OUTPUT-LABEL][]` *renders as* `OUTPUT-LABEL`([`0`][c818] [`1`][65e5]).
+- multiple links: `[OUTPUT-LABEL][]` ⟶ `OUTPUT-LABEL`([`0`][c818] [`1`][65e5]).
 
-- no definitions: `[BAD-NAME][]` *renders as* BAD-NAME.
+- no definitions: `[BAD-NAME][]` ⟶ BAD-NAME.
 
 <a id="x-28MGL-PAX-3A-40UNSPECIFIC-REFLINK-WITH-TEXT-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2614,9 +2616,9 @@ warning is signalled.
 
 *Examples:*
 
-- `[see this][print]` *renders as* [see this][d451].
+- `[see this][print]` ⟶ [see this][d451].
 
-- `[see this][output-label]` *renders as* see this([`0`][c818] [`1`][65e5]).
+- `[see this][output-label]` ⟶ see this([`0`][c818] [`1`][65e5]).
 
 <a id="x-28MGL-PAX-3A-40MARKDOWN-REFLINK-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2712,11 +2714,11 @@ attempted.
 
 *Examples:*
 
-- `PRINT function` *renders as* [`PRINT`][d451] function.
+- `PRINT function` ⟶ [`PRINT`][d451] function.
 
-- `type EQL` *renders as* type [`EQL`][5fd4].
+- `type EQL` ⟶ type [`EQL`][5fd4].
 
-- `type EQL function` *renders as* type [`EQL`][db03] function.
+- `type EQL function` ⟶ type [`EQL`][db03] function.
 
 If `LOCATIVE` has spaces, then it needs to be marked up as code, too.
 For example,
@@ -2740,33 +2742,33 @@ first.
 
 *Examples:*
 
-- `PRINT` *renders as* [`PRINT`][d451].
+- `PRINT` ⟶ [`PRINT`][d451].
 
-- `EQL` *renders as* [`EQL`][38a2].
+- `EQL` ⟶ [`EQL`][38a2].
 
 [Unspecific Autolink][e2a4]ing is suppressed if the name found has a
 [Local Definition][9db9] or was linked to before in the same docstring:
 
-- "`My other CAR is also a CAR`" *renders as* "My other [`CAR`][d5a2] is also a
+- "`My other CAR is also a CAR`" ⟶ "My other [`CAR`][d5a2] is also a
 `CAR`".
 
-- "`[COS][] and COS`" *renders as* "[`COS`][c4a3] and `COS`".
+- "`[COS][] and COS`" ⟶ "[`COS`][c4a3] and `COS`".
 
-- "`[EQL][type] and EQL`" *renders as* "[`EQL`][5fd4] and `EQL`".
+- "`[EQL][type] and EQL`" ⟶ "[`EQL`][5fd4] and `EQL`".
 
-- "`EQ and the EQ function`" *renders as* "[`EQ`][5a82] and the [`EQ`][5a82] function".
+- "`EQ and the EQ function`" ⟶ "[`EQ`][5a82] and the [`EQ`][5a82] function".
 
 [Unspecific Autolink][e2a4]ing to `T` and `NIL` is also suppressed (see
 [`*DOCUMENT-LINK-TO-HYPERSPEC*`][875e]):
 
-- "`T and NIL`" *renders as* "`T` and `NIL`".
+- "`T and NIL`" ⟶ "`T` and `NIL`".
 
 As an exception, a single link (be it either a [Specific Link][0361] or an
 unambiguous [Unspecific Link][8e71]) to a [`SECTION`][5fac], [`GLOSSARY-TERM`][8251] or [`NOTE`][e2ae] is
 not suppressed to allow their titles to be displayed or their
 docstring to be included properly:
 
-- "`@NAME and @NAME`" *renders as* "[name][88cf] and [name][88cf]".
+- "`@NAME and @NAME`" ⟶ "[name][88cf] and [name][88cf]".
 
 <a id="x-28MGL-PAX-3A-40ESCAPING-AUTOLINKING-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2799,7 +2801,7 @@ This renders as `DOCUMENT`. Alternatively, the
     If true, consider definitions found in the Common Lisp HyperSpec
     for linking. For example,
 
-    - `PRINT` *renders as* [`PRINT`][d451].
+    - `PRINT` ⟶ [`PRINT`][d451].
 
     In offline documentation, this would be a link to the hyperspec
     unless `#'PRINT` in the running Lisp is [`DOCUMENTABLE`][0702].
@@ -2819,9 +2821,9 @@ This renders as `DOCUMENT`. Alternatively, the
     Note that linking explicitly with the [`CLHS`][ed5f] locative is not subject
     to the value of this variable, so
 
-    - `[PRINT][clhs]` always *renders as* [`PRINT`][d451], and
+    - `[PRINT][clhs]` ⟶ [`PRINT`][d451], and
 
-    - `PRINT clhs` always *renders as*  [`PRINT`][d451] clhs.
+    - `PRINT clhs` ⟶  [`PRINT`][d451] clhs.
 
     See also the filtering of [Unspecific Link][8e71]s.
 
@@ -3722,10 +3724,12 @@ can be customized with the following variables.
 
 <a id="x-28MGL-PAX-3A-2ADOCUMENT-PANDOC-PDF-HEADER-INCLUDES-2A-20VARIABLE-29"></a>
 
-- \[variable\] **\*DOCUMENT-PANDOC-PDF-HEADER-INCLUDES\*** *"\<too messy to include>"*
+- \[variable\] **\*DOCUMENT-PANDOC-PDF-HEADER-INCLUDES\*** *DEFAULT-PANDOC-PDF-HEADER-INCLUDES*
 
-    LaTeX code (a string) to include in the preamble via
-    [`header-includes`](https://pandoc.org/MANUAL.html#layout).
+    LaTeX code to include in the preamble via
+    [`header-includes`](https://pandoc.org/MANUAL.html#layout). This may
+    be a [`STRING`][68cc] or a function designator of no arguments that returns a
+    `STRING`.
 
     The default includes have no configuration knobs. Look at the value
     to see how to customize it.

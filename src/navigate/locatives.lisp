@@ -481,33 +481,34 @@
       - *fully specified locative* links to the only definition in the
          HyperSpec if any:
 
-          `[FUNCTION][(clhs class)]` _renders as_ [FUNCTION][(clhs class)]
+          `[FUNCTION][(clhs class)]` /RENDERS-AS [FUNCTION][(clhs class)]
 
-      - *plain CLHS locatives with exactly one matching definition* in
-         the HyperSpec link to that definition:
+      - *underspecified CLHS locative*
 
-          `[PPRINT][clhs]` _renders as_ [PPRINT][clhs]
+          - If there is only one definition of the name in the CLHS,
+            then it links to the that definition:
 
-      - *plain CLHS locatives with 0 or more than 1 definition* in the
-         HyperSpec do not link:
+              `[PPRINT][clhs]` /RENDERS-AS ([PPRINT][clhs])
 
-          `[FUNCTION][clhs]` _renders as_ [FUNCTION][clhs]
+          - If there are more definitions, then it links to the
+            disambiguation page:
 
-          This link is ambiguous because `\FUNCTION` names a [special
-          operator][function (clhs macro)] and a [system
-          class][function (clhs class)] among other things.
+              `[FUNCTION][clhs]` /RENDERS-AS [FUNCTION][clhs]
 
+              This is ambiguous because `\FUNCTION` names a [special
+              operator][function (clhs macro)] and a [system
+              class][function (clhs class)] among other things.
 
   - *glossary terms*:
 
-      - `[lambda list][(clhs glossary-term)]` _renders as_
+      - `[lambda list][(clhs glossary-term)]` /RENDERS-AS
         [lambda list][(clhs glossary-term)]
 
   - *issues*:
 
-      - `[ISSUE:AREF-1D][clhs]` _renders as_ [ISSUE:AREF-1D][clhs]
+      - `[ISSUE:AREF-1D][clhs]` /RENDERS-AS [ISSUE:AREF-1D][clhs]
 
-      - `[ISSUE:AREF-1D][(clhs section)]` _renders as_
+      - `[ISSUE:AREF-1D][(clhs section)]` /RENDERS-AS
         [ISSUE:AREF-1D][clhs]
 
   - *issue summaries*: These render

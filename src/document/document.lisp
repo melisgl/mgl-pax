@@ -2287,9 +2287,9 @@
 
   _Examples:_
 
-  - ``[`EQL`][type]`` _renders as_ [EQL][type].
+  - ``[`EQL`][type]`` /RENDERS-AS [EQL][type].
 
-  - `[EQL][type]` _renders as_ [EQL][type].
+  - `[EQL][type]` /RENDERS-AS [EQL][type].
 
   The Markdown link definition (i.e. `type` above) needs no backticks
   to mark it as code, but here and below, the second example relies on
@@ -2317,10 +2317,10 @@
 
   _Examples:_
 
-  - `[see this][output-label restart]` _renders as_ [see
+  - `[see this][output-label restart]` /RENDERS-AS [see
     this][output-label restart].
 
-  - `[see this]["MGL-PAX" package]` _renders as_ [see this]["MGL-PAX" package].
+  - `[see this]["MGL-PAX" package]` /RENDERS-AS [see this]["MGL-PAX" package].
   """)
 
 (defun specific-reflink-with-text (label definition)
@@ -2337,11 +2337,11 @@
 
   _Examples:_
 
-  - single link: `[PRINT][]` _renders as_ [PRINT][].
+  - single link: `[PRINT][]` /RENDERS-AS [PRINT][].
 
-  - multiple links: `[OUTPUT-LABEL][]` _renders as_ [OUTPUT-LABEL][].
+  - multiple links: `[OUTPUT-LABEL][]` /RENDERS-AS [OUTPUT-LABEL][].
 
-  - no definitions: `[BAD-NAME][]` _renders as_ BAD-NAME.""")
+  - no definitions: `[BAD-NAME][]` /RENDERS-AS BAD-NAME.""")
 
 (defun unspecific-reflink (label-string)
   (when-let (drefs (find-name #'unspecific-link-definitions* label-string
@@ -2358,9 +2358,9 @@
 
   _Examples:_
 
-  - `[see this][print]` _renders as_ [see this][print].
+  - `[see this][print]` /RENDERS-AS [see this][print].
 
-  - `[see this][output-label]` _renders as_ [see this][output-label].""")
+  - `[see this][output-label]` /RENDERS-AS [see this][output-label].""")
 
 (defun unspecific-reflink-with-text (label definition)
   (when-let (drefs (find-name #'unspecific-link-definitions* definition
@@ -2503,11 +2503,11 @@
 
   _Examples:_
 
-  - `\PRINT function` _renders as_ PRINT function.
+  - `\PRINT function` /RENDERS-AS PRINT function.
 
-  - `\type EQL` _renders as_ type EQL.
+  - `\type EQL` /RENDERS-AS type EQL.
 
-  - `\type EQL function` _renders as_ type EQL function.
+  - `\type EQL function` /RENDERS-AS type EQL function.
 
   If LOCATIVE has spaces, then it needs to be marked up as code, too.
   For example,
@@ -2577,9 +2577,9 @@
 
   _Examples:_
 
-  - `\PRINT` _renders as_ PRINT.
+  - `\PRINT` /RENDERS-AS PRINT.
 
-  - `\EQL` _renders as_ EQL.
+  - `\EQL` /RENDERS-AS EQL.
 
   [suppressed-link-p function][docstring]""")
 
@@ -2602,26 +2602,26 @@
   """@UNSPECIFIC-AUTOLINKing is suppressed if the name found has a
   @LOCAL-DEFINITION or was linked to before in the same docstring:
 
-  - "`My other CAR is also a CAR`" _renders as_ "My other CAR is also a
+  - "`My other CAR is also a CAR`" /RENDERS-AS "My other CAR is also a
   CAR".
 
-  - "`[COS][] and COS`" _renders as_ "[COS][] and COS".
+  - "`[COS][] and COS`" /RENDERS-AS "[COS][] and COS".
 
-  - "`[EQL][type] and EQL`" _renders as_ "[EQL][type] and EQL".
+  - "`[EQL][type] and EQL`" /RENDERS-AS "[EQL][type] and EQL".
 
-  - "`EQ and the EQ function`" _renders as_ "EQ and the EQ function".
+  - "`EQ and the EQ function`" /RENDERS-AS "EQ and the EQ function".
 
   @UNSPECIFIC-AUTOLINKing to T and NIL is also suppressed (see
   *DOCUMENT-LINK-TO-HYPERSPEC*):
 
-  - "`T and NIL`" _renders as_ "T and NIL".
+  - "`T and NIL`" /RENDERS-AS "T and NIL".
 
   As an exception, a single link (be it either a @SPECIFIC-LINK or an
   unambiguous @UNSPECIFIC-LINK) to a SECTION, GLOSSARY-TERM or NOTE is
   not suppressed to allow their titles to be displayed or their
   docstring to be included properly:
 
-  - "`@NAME and @NAME`" _renders as_ "@NAME and @NAME"."""
+  - "`@NAME and @NAME`" /RENDERS-AS "@NAME and @NAME"."""
   (and (loop for dref in drefs
              for name = (dref-name dref)
              do (when (or (member name '(t nil))
@@ -2805,7 +2805,7 @@
   """If true, consider definitions found in the Common Lisp HyperSpec
   for linking. For example,
 
-  - `\PRINT` _renders as_ PRINT.
+  - `\PRINT` /RENDERS-AS PRINT.
 
   In offline documentation, this would be a link to the hyperspec
   unless `#'PRINT` in the running Lisp is @DOCUMENTABLE.
@@ -2825,9 +2825,9 @@
   Note that linking explicitly with the CLHS locative is not subject
   to the value of this variable, so
 
-  - `[PRINT][clhs]` always _renders as_ [PRINT][clhs], and
+  - `[PRINT][clhs]` /RENDERS-AS [PRINT][clhs], and
 
-  - `PRINT clhs` always _renders as_  PRINT clhs.
+  - `PRINT clhs` /RENDERS-AS  PRINT clhs.
 
   See also the filtering of @UNSPECIFIC-LINKs.""")
 

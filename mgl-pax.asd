@@ -97,6 +97,7 @@
                              (:file "index")
                              (:file "pandoc")
                              (:file "document-util")
+                             (:file "doc")
                              (:file "browse"))))
   :in-order-to ((asdf:test-op (asdf:test-op "mgl-pax-test"))))
 

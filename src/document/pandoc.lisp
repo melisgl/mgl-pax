@@ -163,6 +163,8 @@
 \newunicodechar{⊡}{\ensuremath{\boxdot}}
 \newunicodechar{×}{\ensuremath{\times}}
 \newunicodechar{⋅}{\ensuremath{\cdot}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{⟶}{\ensuremath{\longrightarrow}}
 
 %% Adjust the width of section numbers in the PDF table of contents, so
 %% that e.g "17.10.13" doesn't protude from its box.

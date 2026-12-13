@@ -669,7 +669,7 @@
 
   __Overdone example__
 
-  ```cl-transcript
+  ```cl-transcript (:dynenv pax-std-env)
   (note @@how-to-add-1
     "This is a seriously overdone example."
     (defun 1+* (x)
@@ -695,7 +695,7 @@
 
   The docstring is joined with the lexically contained notes:
 
-  ```cl-transcript
+  ```cl-transcript (:dynenv pax-std-env)
   (values (docstring (dref '@@how-to-add-1 'note)))
   => "This is a seriously overdone example.
 
@@ -712,7 +712,7 @@
 
   And DOCUMENT auto-includes @SPECIFIC-LINKs to NOTEs:
 
-  ```cl-transcript
+  ```cl-transcript (:dynenv pax-std-env)
   (document #'1+*)
   .. - [function] 1+* X
   ..

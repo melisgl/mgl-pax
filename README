@@ -988,32 +988,34 @@ in the context of Generating Documentation).
         - fully specified locative links to the only definition in the
            HyperSpec if any:
 
-            [FUNCTION][(clhs class)] renders as FUNCTION
+            [FUNCTION][(clhs class)] ⟶ FUNCTION
 
-        - plain CLHS locatives with exactly one matching definition in
-           the HyperSpec link to that definition:
+        - underspecified CLHS locative
 
-            [PPRINT][clhs] renders as PPRINT
+            - If there is only one definition of the name in the CLHS,
+              then it links to the that definition:
 
-        - plain CLHS locatives with 0 or more than 1 definition in the
-           HyperSpec do not link:
+                [PPRINT][clhs] ⟶ (PPRINT)
 
-            [FUNCTION][clhs] renders as FUNCTION
+            - If there are more definitions, then it links to the
+              disambiguation page:
 
-            This link is ambiguous because FUNCTION names a special
-            operator and a system
-            class among other things.
+                [FUNCTION][clhs] ⟶ FUNCTION
+
+                This is ambiguous because FUNCTION names a special
+                operator and a system
+                class among other things.
 
     - glossary terms:
 
-        - [lambda list][(clhs glossary-term)] renders as
+        - [lambda list][(clhs glossary-term)] ⟶
           lambda list
 
     - issues:
 
-        - [ISSUE:AREF-1D][clhs] renders as ISSUE:AREF-1D
+        - [ISSUE:AREF-1D][clhs] ⟶ ISSUE:AREF-1D
 
-        - [ISSUE:AREF-1D][(clhs section)] renders as
+        - [ISSUE:AREF-1D][(clhs section)] ⟶
           ISSUE:AREF-1D
 
     - issue summaries: These render
@@ -2181,9 +2183,9 @@ warning is signalled.
 
 Examples:
 
-- [`EQL`][type] renders as EQL.
+- [`EQL`][type] ⟶ EQL.
 
-- [EQL][type] renders as EQL.
+- [EQL][type] ⟶ EQL.
 
 The Markdown link definition (i.e. type above) needs no backticks
 to mark it as code, but here and below, the second example relies on
@@ -2202,10 +2204,10 @@ else as a symbol.
 
 Examples:
 
-- [see this][output-label restart] renders as see
+- [see this][output-label restart] ⟶ see
   this.
 
-- [see this]["MGL-PAX" package] renders as see this.
+- [see this]["MGL-PAX" package] ⟶ see this.
 
 ##### Unspecific Reflink
 
@@ -2218,11 +2220,11 @@ UNRESOLVABLE-REFLINK warning is signalled.
 
 Examples:
 
-- single link: [PRINT][] renders as PRINT.
+- single link: [PRINT][] ⟶ PRINT.
 
-- multiple links: [OUTPUT-LABEL][] renders as OUTPUT-LABEL.
+- multiple links: [OUTPUT-LABEL][] ⟶ OUTPUT-LABEL.
 
-- no definitions: [BAD-NAME][] renders as BAD-NAME.
+- no definitions: [BAD-NAME][] ⟶ BAD-NAME.
 
 ##### Unspecific Reflink with Text
 
@@ -2234,9 +2236,9 @@ warning is signalled.
 
 Examples:
 
-- [see this][print] renders as see this.
+- [see this][print] ⟶ see this.
 
-- [see this][output-label] renders as see this.
+- [see this][output-label] ⟶ see this.
 
 ##### Markdown Reflink
 
@@ -2310,11 +2312,11 @@ attempted.
 
 Examples:
 
-- PRINT function renders as PRINT function.
+- PRINT function ⟶ PRINT function.
 
-- type EQL renders as type EQL.
+- type EQL ⟶ type EQL.
 
-- type EQL function renders as type EQL function.
+- type EQL function ⟶ type EQL function.
 
 If LOCATIVE has spaces, then it needs to be marked up as code, too.
 For example,
@@ -2336,33 +2338,33 @@ first.
 
 Examples:
 
-- PRINT renders as PRINT.
+- PRINT ⟶ PRINT.
 
-- EQL renders as EQL.
+- EQL ⟶ EQL.
 
 Unspecific Autolinking is suppressed if the name found has a
 Local Definition or was linked to before in the same docstring:
 
-- "My other CAR is also a CAR" renders as "My other CAR is also a
+- "My other CAR is also a CAR" ⟶ "My other CAR is also a
 CAR".
 
-- "[COS][] and COS" renders as "COS and COS".
+- "[COS][] and COS" ⟶ "COS and COS".
 
-- "[EQL][type] and EQL" renders as "EQL and EQL".
+- "[EQL][type] and EQL" ⟶ "EQL and EQL".
 
-- "EQ and the EQ function" renders as "EQ and the EQ function".
+- "EQ and the EQ function" ⟶ "EQ and the EQ function".
 
 Unspecific Autolinking to T and NIL is also suppressed (see
 *DOCUMENT-LINK-TO-HYPERSPEC*):
 
-- "T and NIL" renders as "T and NIL".
+- "T and NIL" ⟶ "T and NIL".
 
 As an exception, a single link (be it either a Specific Link or an
 unambiguous Unspecific Link) to a SECTION, GLOSSARY-TERM or NOTE is
 not suppressed to allow their titles to be displayed or their
 docstring to be included properly:
 
-- "@NAME and @NAME" renders as "name and name".
+- "@NAME and @NAME" ⟶ "name and name".
 
 ##### Escaping Autolinking
 
@@ -2389,7 +2391,7 @@ DISLOCATED or the ARGUMENT locative may be used as in
     If true, consider definitions found in the Common Lisp HyperSpec
     for linking. For example,
 
-    - PRINT renders as PRINT.
+    - PRINT ⟶ PRINT.
 
     In offline documentation, this would be a link to the hyperspec
     unless #'PRINT in the running Lisp is DOCUMENTABLE.
@@ -2409,9 +2411,9 @@ DISLOCATED or the ARGUMENT locative may be used as in
     Note that linking explicitly with the CLHS locative is not subject
     to the value of this variable, so
 
-    - [PRINT][clhs] always renders as PRINT, and
+    - [PRINT][clhs] ⟶ PRINT, and
 
-    - PRINT clhs always renders as  PRINT clhs.
+    - PRINT clhs ⟶  PRINT clhs.
 
     See also the filtering of Unspecific Links.
 
@@ -3204,10 +3206,12 @@ can be customized with the following variables.
     *DOCUMENT-PANDOC-PDF-HEADER-INCLUDES* and
     *DOCUMENT-PANDOC-PDF-METADATA-BLOCK*.
 
-- [variable] *DOCUMENT-PANDOC-PDF-HEADER-INCLUDES* "<too messy to include>"
+- [variable] *DOCUMENT-PANDOC-PDF-HEADER-INCLUDES* DEFAULT-PANDOC-PDF-HEADER-INCLUDES
 
-    LaTeX code (a string) to include in the preamble via
-    [header-includes](https://pandoc.org/MANUAL.html#layout).
+    LaTeX code to include in the preamble via
+    [header-includes](https://pandoc.org/MANUAL.html#layout). This may
+    be a STRING or a function designator of no arguments that returns a
+    STRING.
 
     The default includes have no configuration knobs. Look at the value
     to see how to customize it.
