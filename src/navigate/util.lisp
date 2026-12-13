@@ -188,10 +188,10 @@
                     (parse-sexp-error "Unexpected EOF after # character"))
                    ((eql next #\:)
                     (file-position stream (1- (file-position stream)))
-                    (read stream))
+                    (read-for-parse-sexp stream))
                    ((eql next #\.)
                     (read-char stream)
-                    (let ((object (read stream)))
+                    (let ((object (read-for-parse-sexp stream)))
                       (handler-bind
                           ((error
                              (lambda (e)
@@ -233,7 +233,7 @@
     (cond ((null next)
            (parse-sexp-error "Unexpected EOF"))
           ((or (eql next #\") (digit-char-p next))
-           (read stream))
+           (read-for-parse-sexp stream))
           (t
            (multiple-value-bind (symbol foundp end-pos)
                (parse-interned-symbol string :start (file-position stream)
@@ -244,6 +244,14 @@
                                          end-pos)))
              (file-position stream end-pos)
              symbol)))))
+
+(defun read-for-parse-sexp (stream)
+  (if *parse-sexp-error-p*
+      (read stream)
+      (handler-case
+          (read stream)
+        (error ()
+          (throw 'parse-sexp-error nil)))))
 
 ;;; From START in STRING, skip over the next sexp, and return the
 ;;; index of the next character (preserving whitespace). Thus, (SUBSEQ
