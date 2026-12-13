@@ -376,7 +376,7 @@
  :docstring "If true, consider definitions found in the Common Lisp HyperSpec
   for linking. For example,
 
-  - `\\PRINT` _renders as_ PRINT.
+  - `\\PRINT` /RENDERS-AS PRINT.
 
   In offline documentation, this would be a link to the hyperspec
   unless `#'PRINT` in the running Lisp is @DOCUMENTABLE.
@@ -396,9 +396,9 @@
   Note that linking explicitly with the CLHS locative is not subject
   to the value of this variable, so
 
-  - `[PRINT][clhs]` always _renders as_ [PRINT][clhs], and
+  - `[PRINT][clhs]` /RENDERS-AS [PRINT][clhs], and
 
-  - `PRINT clhs` always _renders as_  PRINT clhs.
+  - `PRINT clhs` /RENDERS-AS  PRINT clhs.
 
   See also the filtering of @UNSPECIFIC-LINKs.")
 

@@ -1253,34 +1253,33 @@ in the context of [Generating Documentation][2c93]).
     are not subject to [`*DOCUMENT-LINK-TO-HYPERSPEC*`][875e]. All matching is
     case-insensitive.
 
-    - *definitions*: These are typically unnecessary as [`DOCUMENT`][432c] will
-      produce the same link for e.g. `PPRINT`, `[PPRINT][function]`,
-      or `[PPRINT][]` if `*DOCUMENT-LINK-TO-HYPERSPEC*` is non-`NIL` and the
-      [`PPRINT`][6af6] function in the running Lisp is not [linkable][7eb5]. When
-      [Browsing Live Documentation][a595], a slight difference is that
-      everything is linkable, so using the `CLHS` link bypasses the page
-      with the definition in the running Lisp.
+    - *definitions*:
 
-        - *fully specified locative* links to the only definition in the
-           HyperSpec if any:
+        - `[FUNCTION][(clhs class)]` ⟶ [`FUNCTION`][119e]
 
-            `[FUNCTION][(clhs class)]` ⟶ [`FUNCTION`][119e]
+            `(CLHS CLASS)` is a *fully specified locative*. These link
+            to the only definition in the HyperSpec if any.
 
-        - *underspecified [`CLHS`][ed5f] locative*
+        - `[PPRINT][clhs]` ⟶ [`PPRINT`][6af6]
 
-            - If there is only one definition of the name in the `CLHS`,
-              then it links to the that definition:
+            `CLHS` is an *underspecified [`CLHS`][ed5f] locative*. In the above
+            example, `PPRINT` has only one definition in the spec, so
+            we get a link to that.
 
-                `[PPRINT][clhs]` ⟶ ([`PPRINT`][6af6])
+        - `[FUNCTION][clhs]` ⟶ [`FUNCTION`][aeb6]
 
-            - If there are more definitions, then it links to the
-              disambiguation page:
+            On the other hand, `FUNCTION` names a [special
+            operator][81f7] and a [system class][119e] among other things, so the link goes
+            to the disambiguation page.
 
-                `[FUNCTION][clhs]` ⟶ [`FUNCTION`][aeb6]
-
-                This is ambiguous because `FUNCTION` names a [special
-                operator][81f7] and a [system
-                class][119e] among other things.
+        > *Note*: The above explicit links are typically unnecessary as
+        > [`DOCUMENT`][432c] will produce the same link for e.g. `PPRINT`,
+        > `[PPRINT][function]`, or `[PPRINT][]` if
+        > `*DOCUMENT-LINK-TO-HYPERSPEC*` is non-`NIL` and the [`PPRINT`][6af6]
+        > function in the running Lisp is not [linkable][7eb5]. When
+        > [Browsing Live Documentation][a595], a slight difference is that
+        > everything is linkable, so using the `CLHS` link bypasses the
+        > page with the definition in the running Lisp.
 
     - *glossary terms*:
 
@@ -1294,39 +1293,46 @@ in the context of [Generating Documentation][2c93]).
         - `[ISSUE:AREF-1D][(clhs section)]` ⟶
           [ISSUE:AREF-1D][63ef]
 
-    - *issue summaries*: These render
-       as ([SUMMARY:CHARACTER-PROPOSAL:2-6-5][935f]):
+    - *issue summaries*:
 
-        - `[SUMMARY:CHARACTER-PROPOSAL:2-6-5][clhs]`
+        - `[SUMMARY:AREF-1D][clhs]` ⟶ [SUMMARY:AREF-1D][e357]
 
-        - `[SUMMARY:CHARACTER-PROPOSAL:2-6-5][(clhs section)]`
+        - `[SUMMARY:AREF-1D][(clhs section)]` ⟶
+          [SUMMARY:AREF-1D][e357]
 
         Since these summary ids are not particularly reader friendly,
-        the anchor text a [Specific Reflink with Text][fb17] may be used:
+        the anchor text of a [Specific Reflink with Text][fb17] may be used:
 
-        - `[see this][SUMMARY:CHARACTER-PROPOSAL:2-6-5 (clhs section)]`
-          ([see this][935f]).
+        `[see this][SUMMARY:CHARACTER-PROPOSAL:2-6-5 (clhs section)]`
+        ⟶ [see this][935f].
+
+        > *Note*: When `*DOCUMENT-HYPERSPEC-ROOT*` is a `:METASPEC`, which
+        > lacks summary pages, issue summaries link to the issue page.
 
     - *sections*:
 
-        - *by section number*: `[3.4][clhs]` or `[3.4][(clhs
-          section)]` ([3.4][e442])
+        - `[3.4][clhs]` or `[3.4][(clhs section)]` ⟶ [3.4][e442]
 
-        - *by section title*: With the locative `(CLHS SECTION)`,
-          substring matching against the title starting at word
-          boundaries is performed. With the locative [`CLHS`][ed5f] (where
-          `SECTION` is not specified explicitly), the name must match
-          the title exactly. For example, `[lambda list][(clhs
-          section)]` refers to the same definition as `[lambda
-          lists][clhs]` ([Lambda Lists][e442]).
+            These are string matches against the section number as a
+            string.
 
-        - *by alias*
+        - `[lambda lists][clhs]` ⟶ [Lambda Lists][e442]
 
-            - [Format directives][d273] are aliases of
-              the sections describing them. Thus, `[~c][clhs]` is
-              equivalent to `[22.3.1.1][clhs]` and `[Tilde C:
-              Character][clhs]`. The full list is
-              [~C][0cac] [~%][7bd6] [~\&][0684] [~|][3fa1]
+            With the locative [`CLHS`][ed5f] (where `SECTION` is not specified
+            explicitly), the name must match the section title.
+
+        - `[lambda li][(clhs section)]` ⟶ [lambda li][e442]
+
+            With the locative `(CLHS SECTION)`, the first section in the
+            spec whose title has the given name as a substring starting
+            at a word boundary is linked to.
+
+        - `[~c][clhs]` ⟶ [~c][0cac]
+
+            [Format directives][d273] are aliases of the
+            sections describing them. Thus, `[~c][clhs]` is equivalent
+            to `[22.3.1.1][clhs]` and `[Tilde C: Character][clhs]`. The
+            full list is [~C][0cac] [~%][7bd6] [~\&][0684] [~|][3fa1]
             [~~][65bc] [~R][9927] [~D][3e6e] [~B][6897]
             [~O][76df] [~X][f9fa] [~F][cae2] [~E][1567]
             [~G][76ab] [~\$][5b4d] [~A][f275] [~S][b39f]
@@ -1337,9 +1343,11 @@ in the context of [Generating Documentation][2c93]).
             [~)][051b] [~P][60e4] [~;][d296] [~^][02e3]
             [~Newline][0165].
 
-            - Similarly, [reader macro][3972] characters are aliases of
-              the sections describing them. The full list is
-              [(][040b] [)][e43c] ['][8e92] [;][56ba]
+        - `[#.][clhs]` ⟶ [#.][ffd7]
+
+            Similarly, [reader macro][3972] characters are aliases of
+            the sections describing them. The full list is
+            [(][040b] [)][e43c] ['][8e92] [;][56ba]
             ["][cd66] [\`][309c] [,][826b] [#][698d]
             [\#\\][7b6f] [#'][8a5e] [#(][7a7f] [#\*][adf2]
             [\#:][ac5e] [#.][ffd7] [#B][c93e] [#O][68d2]
@@ -1348,28 +1356,27 @@ in the context of [Generating Documentation][2c93]).
             [\#+][d5e1] [#-][81b3] [#|][342d] [#\<][0f42]
             [\#)][9478].
 
-            - Finally, [loop keywords][21f4] have
-              aliases to the sections describing them. For example, the
-              strings `loop:for`, `for` and `:for` are aliases of `CLHS`
-              [`6.1.2.1`][142c]. The `loop:*` aliases are convenient for
-              completion at the prompt when
-              [Browsing Live Documentation][a595], while the other aliases are
-              for defaulting to buffer contents.
+        - `[loop:for][clhs]` ⟶ [loop:for][142c]
+
+            [Loop keywords][21f4] have aliases to the
+            sections describing them. For example, the strings
+            `loop:for`, `for` and `:for` are aliases of `CLHS` [`6.1.2.1`][142c].
+            The `loop:*` aliases are convenient for completion at the
+            prompt when [Browsing Live Documentation][a595], while the other
+            aliases are for defaulting to buffer contents.
 
     As the above examples show, the `NESTED-LOCATIVE` argument of the [`CLHS`][ed5f]
     locative may be omitted. In that case, definitions, glossary terms,
     issues, issue summaries, and sections are considered in that order.
-    Sections are considered last because a substring of a section title
-    can be matched by chance easily.
 
     All examples so far used [Reflink][cbc4]s. [Autolink][ec7a]ing also works if the
     [name][88cf] is marked up as code or is [codified][f1ab] (e.g. in
-    `COS clhs` ([`COS`][c4a3] clhs).
+    `COS clhs` ⟶ [`COS`][c4a3] clhs).
 
     As mentioned above, `M-.` does not do anything over `CLHS`
     references. Slightly more usefully, the [live documentation
-    browser][a595] understands `CLHS` links so one
-    can enter inputs like `3.4 clhs`, `"lambda list" clhs` or
+    browser][a595] understands `CLHS` links, so
+    one can enter inputs like `3.4 clhs`, `"lambda list" clhs` or
     `error (clhs function)`.
 
     `CLHS` references do not `RESOLVE`.
@@ -2749,26 +2756,26 @@ first.
 [Unspecific Autolink][e2a4]ing is suppressed if the name found has a
 [Local Definition][9db9] or was linked to before in the same docstring:
 
-- "`My other CAR is also a CAR`" ⟶ "My other [`CAR`][d5a2] is also a
-`CAR`".
+- `My other CAR is also a CAR` ⟶ My other [`CAR`][d5a2] is also a
+`CAR`.
 
-- "`[COS][] and COS`" ⟶ "[`COS`][c4a3] and `COS`".
+- `[COS][] and COS` ⟶ [`COS`][c4a3] and `COS`.
 
-- "`[EQL][type] and EQL`" ⟶ "[`EQL`][5fd4] and `EQL`".
+- `[EQL][type] and EQL` ⟶ [`EQL`][5fd4] and `EQL`.
 
-- "`EQ and the EQ function`" ⟶ "[`EQ`][5a82] and the [`EQ`][5a82] function".
+- `EQ and the EQ function` ⟶ [`EQ`][5a82] and the [`EQ`][5a82] function.
 
 [Unspecific Autolink][e2a4]ing to `T` and `NIL` is also suppressed (see
 [`*DOCUMENT-LINK-TO-HYPERSPEC*`][875e]):
 
-- "`T and NIL`" ⟶ "`T` and `NIL`".
+- `T and NIL` ⟶ `T` and `NIL`.
 
 As an exception, a single link (be it either a [Specific Link][0361] or an
 unambiguous [Unspecific Link][8e71]) to a [`SECTION`][5fac], [`GLOSSARY-TERM`][8251] or [`NOTE`][e2ae] is
 not suppressed to allow their titles to be displayed or their
 docstring to be included properly:
 
-- "`@NAME and @NAME`" ⟶ "[name][88cf] and [name][88cf]".
+- `@NAME and @NAME` ⟶ [name][88cf] and [name][88cf].
 
 <a id="x-28MGL-PAX-3A-40ESCAPING-AUTOLINKING-20MGL-PAX-3ASECTION-29"></a>
 
@@ -6079,6 +6086,8 @@ they are presented.
 [e2a4]: #x-28MGL-PAX-3A-40UNSPECIFIC-AUTOLINK-20MGL-PAX-3ASECTION-29 "Unspecific Autolink"
 
 [e2ae]: #x-28MGL-PAX-3ANOTE-20MGL-PAX-3AMACRO-29 "MGL-PAX:NOTE MGL-PAX:MACRO"
+
+[e357]: http://www.lispworks.com/documentation/HyperSpec/Issues/iss009.htm "\"SUMMARY:AREF-1D\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
 
 [e391]: #x-28MGL-PAX-3ADISLOCATED-20MGL-PAX-3ALOCATIVE-29 "MGL-PAX:DISLOCATED MGL-PAX:LOCATIVE"
 

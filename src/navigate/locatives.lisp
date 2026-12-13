@@ -470,34 +470,34 @@
   are not subject to *DOCUMENT-LINK-TO-HYPERSPEC*. All matching is
   case-insensitive.
 
-  - *definitions*: These are typically unnecessary as DOCUMENT will
-    produce the same link for e.g. `\\PPRINT`, `[PPRINT][function]`,
-    or `[PPRINT][]` if *DOCUMENT-LINK-TO-HYPERSPEC* is non-NIL and the
-    PPRINT function in the running Lisp is not @LINKABLE. When
-    @BROWSING-LIVE-DOCUMENTATION, a slight difference is that
-    everything is linkable, so using the CLHS link bypasses the page
-    with the definition in the running Lisp.
+  - *definitions*:
 
-      - *fully specified locative* links to the only definition in the
-         HyperSpec if any:
+      - `[FUNCTION][(clhs class)]` /RENDERS-AS [FUNCTION][(clhs class)]
 
-          `[FUNCTION][(clhs class)]` /RENDERS-AS [FUNCTION][(clhs class)]
+          `(CLHS CLASS)` is a _fully specified locative_. These link
+          to the only definition in the HyperSpec if any.
 
-      - *underspecified CLHS locative*
+      - `[PPRINT][clhs]` /RENDERS-AS [PPRINT][clhs]
 
-          - If there is only one definition of the name in the CLHS,
-            then it links to the that definition:
+          CLHS is an _underspecified CLHS locative_. In the above
+          example, `\\PPRINT` has only one definition in the spec, so
+          we get a link to that.
 
-              `[PPRINT][clhs]` /RENDERS-AS ([PPRINT][clhs])
+      - `[FUNCTION][clhs]` /RENDERS-AS [FUNCTION][clhs]
 
-          - If there are more definitions, then it links to the
-            disambiguation page:
+          On the other hand, `\\FUNCTION` names a [special
+          operator][function (clhs macro)] and a [system class][
+          function (clhs class)] among other things, so the link goes
+          to the disambiguation page.
 
-              `[FUNCTION][clhs]` /RENDERS-AS [FUNCTION][clhs]
-
-              This is ambiguous because `\FUNCTION` names a [special
-              operator][function (clhs macro)] and a [system
-              class][function (clhs class)] among other things.
+      > /NOTE The above explicit links are typically unnecessary as
+      > DOCUMENT will produce the same link for e.g. `\\PPRINT`,
+      > `[PPRINT][function]`, or `[PPRINT][]` if
+      > *DOCUMENT-LINK-TO-HYPERSPEC* is non-NIL and the PPRINT
+      > function in the running Lisp is not @LINKABLE. When
+      > @BROWSING-LIVE-DOCUMENTATION, a slight difference is that
+      > everything is linkable, so using the CLHS link bypasses the
+      > page with the definition in the running Lisp.
 
   - *glossary terms*:
 
@@ -509,68 +509,79 @@
       - `[ISSUE:AREF-1D][clhs]` /RENDERS-AS [ISSUE:AREF-1D][clhs]
 
       - `[ISSUE:AREF-1D][(clhs section)]` /RENDERS-AS
-        [ISSUE:AREF-1D][clhs]
+        [ISSUE:AREF-1D][(clhs section)]
 
-  - *issue summaries*: These render
-     as ([SUMMARY:CHARACTER-PROPOSAL:2-6-5][clhs]):
+  - *issue summaries*:
 
-      - `[SUMMARY:CHARACTER-PROPOSAL:2-6-5][clhs]`
+      - `[SUMMARY:AREF-1D][clhs]` /RENDERS-AS [SUMMARY:AREF-1D][clhs]
 
-      - `[SUMMARY:CHARACTER-PROPOSAL:2-6-5][(clhs section)]`
+      - `[SUMMARY:AREF-1D][(clhs section)]` /RENDERS-AS
+        [SUMMARY:AREF-1D][(clhs section)]
 
       Since these summary ids are not particularly reader friendly,
-      the anchor text a @SPECIFIC-REFLINK-WITH-TEXT may be used:
+      the anchor text of a @SPECIFIC-REFLINK-WITH-TEXT may be used:
 
-      - `[see this][SUMMARY:CHARACTER-PROPOSAL:2-6-5 (clhs section)]`
-        ([see this][SUMMARY:CHARACTER-PROPOSAL:2-6-5 (clhs section)]).
+      `[see this][SUMMARY:CHARACTER-PROPOSAL:2-6-5 (clhs section)]`
+      /RENDERS-AS [see this][ SUMMARY:CHARACTER-PROPOSAL:2-6-5 (clhs
+      section)].
+
+      > /NOTE When *DOCUMENT-HYPERSPEC-ROOT* is a :METASPEC, which
+      > lacks summary pages, issue summaries link to the issue page.
 
   - *sections*:
 
-      - *by section number*: `[3.4][clhs]` or `[3.4][(clhs
-        section)]` ([3.4][clhs])
+      - `[3.4][clhs]` or `[3.4][(clhs section)]` /RENDERS-AS [3.4][clhs]
 
-      - *by section title*: With the locative `(CLHS SECTION)`,
-        substring matching against the title starting at word
-        boundaries is performed. With the locative CLHS (where
-        `\\SECTION` is not specified explicitly), the name must match
-        the title exactly. For example, `[lambda list][(clhs
-        section)]` refers to the same definition as `[lambda
-        lists][clhs]` ([Lambda Lists][clhs]).
+          These are string matches against the section number as a
+          string.
 
-      - *by alias*
+      - `[lambda lists][clhs]` /RENDERS-AS [Lambda Lists][clhs]
 
-          - [Format directives][(clhs glossary-term)] are aliases of
-            the sections describing them. Thus, `[~c][clhs]` is
-            equivalent to `[22.3.1.1][clhs]` and `[Tilde C:
-            Character][clhs]`. The full list is
-            [*format-directive-alias-links* variable][docstring].
+          With the locative CLHS (where `\\SECTION` is not specified
+          explicitly), the name must match the section title.
 
-          - Similarly, [reader macro][clhs] characters are aliases of
-            the sections describing them. The full list is
-            [*reader-macro-alias-links* variable][docstring].
+      - `[lambda li][(clhs section)]` /RENDERS-AS [lambda li][(clhs
+        section)]
 
-          - Finally, [loop keywords][(clhs glossary-term)] have
-            aliases to the sections describing them. For example, the
-            strings `loop:for`, `for` and `:for` are aliases of CLHS
-            `6.1.2.1`. The `loop:*` aliases are convenient for
-            completion at the prompt when
-            @BROWSING-LIVE-DOCUMENTATION, while the other aliases are
-            for defaulting to buffer contents.
+          With the locative `(CLHS SECTION)`, the first section in the
+          spec whose title has the given name as a substring starting
+          at a word boundary is linked to.
+
+      - `[~c][clhs]` /RENDERS-AS [~c][clhs]
+
+          [Format directives][(clhs glossary-term)] are aliases of the
+          sections describing them. Thus, `[~c][clhs]` is equivalent
+          to `[22.3.1.1][clhs]` and `[Tilde C: Character][clhs]`. The
+          full list is [*format-directive-alias-links*
+          variable][docstring].
+
+      - `[#.][clhs]` /RENDERS-AS [#.][clhs]
+
+          Similarly, [reader macro][clhs] characters are aliases of
+          the sections describing them. The full list is
+          [*reader-macro-alias-links* variable][docstring].
+
+      - `[loop:for][clhs]` /RENDERS-AS [loop:for][clhs]
+
+          [Loop keywords][(clhs glossary-term)] have aliases to the
+          sections describing them. For example, the strings
+          `loop:for`, `for` and `:for` are aliases of CLHS `6.1.2.1`.
+          The `loop:*` aliases are convenient for completion at the
+          prompt when @BROWSING-LIVE-DOCUMENTATION, while the other
+          aliases are for defaulting to buffer contents.
 
   As the above examples show, the NESTED-LOCATIVE argument of the CLHS
   locative may be omitted. In that case, definitions, glossary terms,
   issues, issue summaries, and sections are considered in that order.
-  Sections are considered last because a substring of a section title
-  can be matched by chance easily.
 
   All examples so far used @REFLINKs. @AUTOLINKing also works if the
   @NAME is marked up as code or is [codified][ @codification] (e.g. in
-  `COS clhs` (COS clhs).
+  `COS clhs` /RENDERS-AS COS clhs).
 
   As mentioned above, `\\M-.` does not do anything over CLHS
   references. Slightly more usefully, the [live documentation
-  browser][@browsing-live-documentation] understands CLHS links so one
-  can enter inputs like `3.4 clhs`, `"lambda list" clhs` or
+  browser][@browsing-live-documentation] understands CLHS links, so
+  one can enter inputs like `3.4 clhs`, `"lambda list" clhs` or
   `error (clhs function)`.
 
   CLHS references do not RESOLVE."""
