@@ -16,6 +16,8 @@
   (note /m-- "--"))
 
 (note /renders-as "/M-->")
+(note /note "_Note_:")
+(note /warning "__Warning__:")
 
 
 ;;;; Generate the READMEs and HTML docs.

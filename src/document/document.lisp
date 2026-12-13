@@ -1806,7 +1806,7 @@
 
 (defvar/auto *document-downcase-uppercase-code* nil
   """If true, then all @MARKDOWN/INLINE-CODE (e.g. `` `code` ``, _which
-  renders as_ `\code`) – including @CODIFICATION – which has no
+  renders as_ `\code`) /M-- including @CODIFICATION /M-- which has no
   lowercase characters is downcased in the output. Characters of
   literal strings in the code may be of any case. If this variable is
   :ONLY-IN-MARKUP and the output format does not support markup (e.g.
@@ -2602,26 +2602,26 @@
   """@UNSPECIFIC-AUTOLINKing is suppressed if the name found has a
   @LOCAL-DEFINITION or was linked to before in the same docstring:
 
-  - "`My other CAR is also a CAR`" /RENDERS-AS "My other CAR is also a
-  CAR".
+  - `My other CAR is also a CAR` /RENDERS-AS My other CAR is also a
+  CAR.
 
-  - "`[COS][] and COS`" /RENDERS-AS "[COS][] and COS".
+  - `[COS][] and COS` /RENDERS-AS [COS][] and COS.
 
-  - "`[EQL][type] and EQL`" /RENDERS-AS "[EQL][type] and EQL".
+  - `[EQL][type] and EQL` /RENDERS-AS [EQL][type] and EQL.
 
-  - "`EQ and the EQ function`" /RENDERS-AS "EQ and the EQ function".
+  - `EQ and the EQ function` /RENDERS-AS EQ and the EQ function.
 
   @UNSPECIFIC-AUTOLINKing to T and NIL is also suppressed (see
   *DOCUMENT-LINK-TO-HYPERSPEC*):
 
-  - "`T and NIL`" /RENDERS-AS "T and NIL".
+  - `T and NIL` /RENDERS-AS T and NIL.
 
   As an exception, a single link (be it either a @SPECIFIC-LINK or an
   unambiguous @UNSPECIFIC-LINK) to a SECTION, GLOSSARY-TERM or NOTE is
   not suppressed to allow their titles to be displayed or their
   docstring to be included properly:
 
-  - "`@NAME and @NAME`" /RENDERS-AS "@NAME and @NAME"."""
+  - `@NAME and @NAME` /RENDERS-AS @NAME and @NAME."""
   (and (loop for dref in drefs
              for name = (dref-name dref)
              do (when (or (member name '(t nil))
@@ -3231,7 +3231,7 @@
   `<a id="MGL-PAX:FOO%20FUNCTION">`, and its \URL will end
   with `\\#MGL-PAX:FOO%20FUNCTION`.
 
-  > _Note_: To make the \URL independent of whether a symbol is
+  > /NOTE To make the \URL independent of whether a symbol is
   > [internal or external][find-symbol] to their SYMBOL-PACKAGE,
   > single colon is printed where a double colon would be expected.
   > Package and symbol names are both printed verbatim except for

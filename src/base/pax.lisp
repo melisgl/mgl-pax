@@ -416,7 +416,7 @@
   `mgl-pax-backend` to either `:slime` or `:sly`. However, PAX never
   loads SLIME or SLY itself.
 
-  > _Note_: When using @SLY, Swank is still used but only for
+  > /NOTE When using @SLY, Swank is still used but only for
   > introspection via the [DRef][dref::@dref-manual] library. No Swank
   > server is started.""")
 
@@ -599,7 +599,7 @@
   """Define a note, which is like a Lisp comment, but which may have a
   global name and docstring and it may wrap arbitrary code.
 
-  > _Note_: NOTE is experimental and, as such, subject to change.
+  > /NOTE NOTE is experimental and, as such, subject to change.
 
   Notes are intended to help reduce the distance between code and its
   documentation when there is no convenient definition docstring to
@@ -640,7 +640,7 @@
 
   - It is an error if neither NAME nor DOCSTRING is specified.
 
-  > _Note_: Named and nameless notes can contain other named or
+  > /NOTE Named and nameless notes can contain other named or
   > nameless notes without restriction, but nameless notes without a
   > lexically enclosing named note are just an [implicit progn][clhs]
   > with BODY, and their docstring is discarded.
@@ -661,7 +661,7 @@
   - The names of NOTEs live in the same global namespace regardless of
     nesting or whether they are [top level forms][clhs].
 
-  > _Note_: If NOTE occurs as a [top level form][clhs], then its
+  > /NOTE If NOTE occurs as a [top level form][clhs], then its
   > SOURCE-LOCATION is reliably recorded. Else, the quality of the
   > source location varies, but it is at least within the right top
   > level form on all implementations. On SBCL, exact source location

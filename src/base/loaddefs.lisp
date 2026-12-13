@@ -122,7 +122,7 @@
  :init nil
  :docstring
  "If true, then all @MARKDOWN/INLINE-CODE (e.g. `` `code` ``, _which
-  renders as_ `\\code`) – including @CODIFICATION – which has no
+  renders as_ `\\code`) /M-- including @CODIFICATION /M-- which has no
   lowercase characters is downcased in the output. Characters of
   literal strings in the code may be of any case. If this variable is
   :ONLY-IN-MARKUP and the output format does not support markup (e.g.
@@ -565,7 +565,7 @@
   `<a id=\"MGL-PAX:FOO%20FUNCTION\">`, and its \\URL will end
   with `\\\\#MGL-PAX:FOO%20FUNCTION`.
 
-  > _Note_: To make the \\URL independent of whether a symbol is
+  > /NOTE To make the \\URL independent of whether a symbol is
   > [internal or external][find-symbol] to their SYMBOL-PACKAGE,
   > single colon is printed where a double colon would be expected.
   > Package and symbol names are both printed verbatim except for

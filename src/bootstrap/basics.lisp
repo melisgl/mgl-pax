@@ -67,7 +67,7 @@
   conflating documentation and exporting is to force documentation of
   all exported symbols and to reduce duplication.
 
-  > _Note_: Names in references from splices are not exported.
+  > /NOTE Names in references from splices are not exported.
 
   **Misc**
 
