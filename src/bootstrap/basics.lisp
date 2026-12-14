@@ -21,69 +21,22 @@
   start with the character `@`. See also the SECTION locative and the
   @INTRODUCTION for an example.
 
-  **Entries**
+  [check-section-entries function][docstring]
 
-  ENTRIES consists of docstrings, references and dynamically generated
-  \"splices\" thereof in any order.
+  [export-some-symbols function][docstring]
 
-  - Docstrings are arbitrary strings in Markdown format.
-
-  - References are [XREF][class]s given in the form `(NAME LOCATIVE)`.
-    For example, `(FOO FUNCTION)` refers to the function `FOO`, `(@BAR
-    SECTION)` says that `@BAR` is a subsection of this
-    one. `(BAZ (METHOD (T T T)))` refers to the default method of the
-    three argument generic function `BAZ`. `(FOO FUNCTION)` is
-    equivalent to `(FOO (FUNCTION))`. See the DRef DREF::@INTRODUCTION
-    for more.
-
-      The same name may occur in multiple references, typically with
-      different DREF::@LOCATIVEs, but this is not required.
-
-      The references are not LOCATEd until documentation is generated,
-      so they may refer to things yet to be defined.
-
-  - Splices consist of two elements: the :SPLICE keyword followed by a
-    form that evaluates to a list of docstrings and references as
-    described above. The returned list is spliced in the spirit of
-    `,@` into the ENTRIES list. The spliced form is evaluated every
-    time SECTION-ENTRIES is accessed (e.g. when
-    @GENERATING-DOCUMENTATION) Example:
-
-          :splice (list (if (find-package \"ABC\")
-                            (read-from-string \"(abc:foo function)\")
-                            \"ABC is not loaded.\"))
-
-  **Exporting**
-
-  If EXPORT is true (the default), NAME and the @NAMEs of references
-  among ENTRIES which are SYMBOLs are candidates for exporting. A
-  candidate symbol is exported if
-
-  - it is [accessible][find-symbol] in PACKAGE, and
-
-  - there is a reference to it in the section being defined which is
-    approved by EXPORTABLE-REFERENCE-P.
-
-  See DEFINE-PACKAGE if you use the export feature. The idea with
-  conflating documentation and exporting is to force documentation of
-  all exported symbols and to reduce duplication.
-
-  > /NOTE Names in references from splices are not exported.
-
-  **Misc**
-
-  - TITLE is a string containing Markdown or NIL. If non-NIL, it
+  - __TITLE__ is a string containing Markdown or NIL. If non-NIL, it
     determines the text of the heading in the generated output.
-    LINK-TITLE-TO is a reference given as an `(NAME LOCATIVE)` pair or
-    NIL, to which the heading will link when generating HTML. If not
-    specified, the heading will link to its own anchor.
 
-  - When DISCARD-DOCUMENTATION-P (defaults to
-    *DISCARD-DOCUMENTATION-P*) is true, ENTRIES will not be recorded
-    to save memory.
+  - __LINK-TITLE-TO__ is a reference given as a `(NAME LOCATIVE)` pair
+    or NIL, to which the heading will link when generating HTML. If
+    not specified, the heading will link to its own anchor.
 
-  - CONCEPTS is a list of concept names and @CONCEPT-KEYs, for which
-    this section is a _primary source_. See @INDEXING-CONCEPTS."
+  - If __DISCARD-DOCUMENTATION-P__, ENTRIES will not be recorded to
+    save memory.
+
+  - __CONCEPTS__ is a list of concept names and @CONCEPT-KEYs, for
+    which this section is a _primary source_. See @INDEXING-CONCEPTS."
   (check-section-entries entries name)
   (check-link-title-to link-title-to name)
   (check-concept-keys concepts 'section name)
@@ -144,6 +97,35 @@
   (and (listp obj) (= (length obj) 2)))
 
 (defun check-section-entries (entries section-name)
+  "- __ENTRIES__ consists of docstrings, references and dynamically
+  generated \"splices\" thereof in any order.
+
+      - Docstrings are arbitrary strings in Markdown format.
+
+      - References are [XREF][class]s given in the form `(NAME LOCATIVE)`.
+        For example, `(FOO FUNCTION)` refers to the function `FOO`, `(@BAR
+        SECTION)` says that `@BAR` is a subsection of this
+        one. `(BAZ (METHOD (T T T)))` refers to the default method of the
+        three argument generic function `BAZ`. `(FOO FUNCTION)` is
+        equivalent to `(FOO (FUNCTION))`. See the DRef DREF::@INTRODUCTION
+        for more.
+
+          The same name may occur in multiple references, typically with
+          different DREF::@LOCATIVEs, but this is not required.
+
+          The references are not LOCATEd until documentation is generated,
+          so they may refer to things yet to be defined.
+
+      - Splices consist of two elements: the :SPLICE keyword followed by a
+        form that evaluates to a list of docstrings and references as
+        described above. The returned list is spliced in the spirit of
+        `,@` into the ENTRIES list. The spliced form is evaluated every
+        time SECTION-ENTRIES is accessed (e.g. when
+        @GENERATING-DOCUMENTATION) Example:
+
+              :splice (list (if (find-package \"ABC\")
+                                (read-from-string \"(abc:foo function)\")
+                                \"ABC is not loaded.\"))"
   (loop while entries
         do (let ((entry (pop entries)))
              (if (eq entry :splice)
@@ -190,6 +172,17 @@
 ;;;; Exporting
 
 (defun export-some-symbols (section-name entries package)
+  "- If __EXPORT__, NAME and the @NAMEs of references
+  among ENTRIES which are SYMBOLs are candidates for exporting.
+
+      [exportablep function][docstring]
+
+      See DEFINE-PACKAGE if you use the export feature. The idea with
+      conflating documentation and exporting is to force documentation of
+      all exported symbols and to reduce duplication.
+
+      > /NOTE Names in references from splices are not exported, as
+      > they may change."
   (let ((package1 (find-package package)))
     (unless package1
       (error "~@<~S for ~S: Cannot export from non-existent package ~S.~:@>"
@@ -210,6 +203,12 @@
 (defvar *on-exporting-non-accessible* nil)
 
 (defun exportablep (section-name package symbol locative)
+  "A candidate symbol is exported if
+
+  - it is [accessible][find-symbol] in PACKAGE, and
+
+  - there is a reference to it in the section being defined which is
+    approved by EXPORTABLE-REFERENCE-P."
   (let* ((locative (if (listp locative) locative (list locative)))
          (exportablep (exportable-reference-p package symbol (first locative)
                                               (rest locative))))
@@ -336,8 +335,8 @@
     more reliable alternative to using Markdown reference links and
     are usually not included in SECTIONs.
 
-  - When DISCARD-DOCUMENTATION-P (defaults to *DISCARD-DOCUMENTATION-P*)
-    is true, DOCSTRING will not be recorded to save memory.
+  - If DISCARD-DOCUMENTATION-P, DOCSTRING will not be recorded to save
+    memory.
 
   - CONCEPTS is a list of concept names and @CONCEPT-KEYs, for which
     this term is a _primary source_. See @INDEXING-CONCEPTS.

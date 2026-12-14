@@ -86,7 +86,9 @@ The package can be considered somewhat unnecessary if a link to
 SB-THREAD:JOIN-THREAD is output. On the other hand, we can't drop the
 package from non-link code. Conversely, outputting JOIN-THREAD just
 because the package uses SB-THREAD exposes internals.
-** MAYBE smart quotes
+** CANCELLED smart quotes
+- State "CANCELLED"  from "MAYBE"      [2026-12-14 Mon 09:19] \\
+  PAX uses e.g. the NOTE /M--.
 We could convert "--" to en dash and touch up the typography in other
 ways. But this would mean that a lazy docstring containing "git --
 <path>" (not marked as code with backticks) would cease to be
@@ -104,7 +106,7 @@ Notes:
 ** MAYBE make *document-downcase-uppercase-code* the default when HOME-SECTION?
 And the output is not :PLAIN. As a side effect, this would make it
 apparent that sanitization is happening.
-** MAYBE make the rest of the define-concept :keys render as "See also <first key>"
+** MAYBE render the rest of the define-concept :keys as "See also <first key>"
 ** CANCELLED make "a" and "an" locative aliases of the "type"
 - State "CANCELLED"  from "MAYBE"      [2026-07-02 Thu 16:29] \\
   This can be done by client code. Exporting A and AN would be a tad annoying.
@@ -113,7 +115,9 @@ with "X is a [STRING][class]". Even less important now that PAX links
 to CLHS disambiguation pages.
 ** MAYBE Live metaspectre-based docs?
 This would allow the spec "definitions" to be listed on the PAX
-disambiguation page with arglist, docstring.
+disambiguation page with arglist, docstring. This is likely a separate
+project, which contains DEFSECTION and other forms generated from the
+Metaspec sdoc.
 ** TODO linking in arglist default values is broken
 We can't disambiguate 100% correctly: &KEY (TYPE 'FUNCTION), which can
 clutter the index.

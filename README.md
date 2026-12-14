@@ -729,69 +729,65 @@ Now let's examine the most important pieces.
     start with the character `@`. See also the [`SECTION`][672f] locative and the
     [Introduction][685e] for an example.
 
-    **Entries**
+    - **`ENTRIES`** consists of docstrings, references and dynamically
+    generated "splices" thereof in any order.
 
-    `ENTRIES` consists of docstrings, references and dynamically generated
-    "splices" thereof in any order.
+        - Docstrings are arbitrary strings in Markdown format.
 
-    - Docstrings are arbitrary strings in Markdown format.
+        - References are `XREF`s given in the form `(NAME LOCATIVE)`.
+          For example, `(FOO FUNCTION)` refers to the function `FOO`, `(@BAR
+          SECTION)` says that `@BAR` is a subsection of this
+          one. `(BAZ (METHOD (T T T)))` refers to the default method of the
+          three argument generic function `BAZ`. `(FOO FUNCTION)` is
+          equivalent to `(FOO (FUNCTION))`. See the DRef Introduction
+          for more.
 
-    - References are `XREF`s given in the form `(NAME LOCATIVE)`.
-      For example, `(FOO FUNCTION)` refers to the function `FOO`, `(@BAR
-      SECTION)` says that `@BAR` is a subsection of this
-      one. `(BAZ (METHOD (T T T)))` refers to the default method of the
-      three argument generic function `BAZ`. `(FOO FUNCTION)` is
-      equivalent to `(FOO (FUNCTION))`. See the DRef Introduction
-      for more.
+            The same name may occur in multiple references, typically with
+            different locatives, but this is not required.
 
-        The same name may occur in multiple references, typically with
-        different locatives, but this is not required.
+            The references are not `LOCATE`d until documentation is generated,
+            so they may refer to things yet to be defined.
 
-        The references are not `LOCATE`d until documentation is generated,
-        so they may refer to things yet to be defined.
+        - Splices consist of two elements: the `:SPLICE` keyword followed by a
+          form that evaluates to a list of docstrings and references as
+          described above. The returned list is spliced in the spirit of
+          `,@` into the `ENTRIES` list. The spliced form is evaluated every
+          time [`SECTION-ENTRIES`][d850] is accessed (e.g. when
+          [Generating Documentation][2c93]) Example:
 
-    - Splices consist of two elements: the `:SPLICE` keyword followed by a
-      form that evaluates to a list of docstrings and references as
-      described above. The returned list is spliced in the spirit of
-      `,@` into the `ENTRIES` list. The spliced form is evaluated every
-      time [`SECTION-ENTRIES`][d850] is accessed (e.g. when
-      [Generating Documentation][2c93]) Example:
+                :splice (list (if (find-package "ABC")
+                                  (read-from-string "(abc:foo function)")
+                                  "ABC is not loaded."))
 
-            :splice (list (if (find-package "ABC")
-                              (read-from-string "(abc:foo function)")
-                              "ABC is not loaded."))
+    - If **`EXPORT`**, `NAME` and the [name][88cf]s of references
+    among `ENTRIES` which are [`SYMBOL`][e5af]s are candidates for exporting.
 
-    **Exporting**
+        A candidate symbol is exported if
 
-    If `EXPORT` is true (the default), `NAME` and the [name][88cf]s of references
-    among `ENTRIES` which are [`SYMBOL`][e5af]s are candidates for exporting. A
-    candidate symbol is exported if
+        - it is [accessible][3473] in `PACKAGE`, and
 
-    - it is [accessible][3473] in `PACKAGE`, and
+        - there is a reference to it in the section being defined which is
+          approved by [`EXPORTABLE-REFERENCE-P`][e51f].
 
-    - there is a reference to it in the section being defined which is
-      approved by [`EXPORTABLE-REFERENCE-P`][e51f].
+        See [`DEFINE-PACKAGE`][63f3] if you use the export feature. The idea with
+        conflating documentation and exporting is to force documentation of
+        all exported symbols and to reduce duplication.
 
-    See [`DEFINE-PACKAGE`][63f3] if you use the export feature. The idea with
-    conflating documentation and exporting is to force documentation of
-    all exported symbols and to reduce duplication.
+        > *Note*: Names in references from splices are not exported, as
+        > they may change.
 
-    > *Note*: Names in references from splices are not exported.
-
-    **Misc**
-
-    - `TITLE` is a string containing Markdown or `NIL`. If non-`NIL`, it
+    - **`TITLE`** is a string containing Markdown or `NIL`. If non-`NIL`, it
       determines the text of the heading in the generated output.
-      `LINK-TITLE-TO` is a reference given as an `(NAME LOCATIVE)` pair or
-      `NIL`, to which the heading will link when generating HTML. If not
-      specified, the heading will link to its own anchor.
 
-    - When `DISCARD-DOCUMENTATION-P` (defaults to
-      [`*DISCARD-DOCUMENTATION-P*`][730f]) is true, `ENTRIES` will not be recorded
-      to save memory.
+    - **`LINK-TITLE-TO`** is a reference given as a `(NAME LOCATIVE)` pair
+      or `NIL`, to which the heading will link when generating HTML. If
+      not specified, the heading will link to its own anchor.
 
-    - `CONCEPTS` is a list of concept names and [concept key][b19d]s, for which
-      this section is a *primary source*. See [Indexing Concepts][c001].
+    - If **`DISCARD-DOCUMENTATION-P`**, `ENTRIES` will not be recorded to
+      save memory.
+
+    - **`CONCEPTS`** is a list of concept names and [concept key][b19d]s, for
+      which this section is a *primary source*. See [Indexing Concepts][c001].
 
 <a id="x-28MGL-PAX-3A-2ADISCARD-DOCUMENTATION-P-2A-20VARIABLE-29"></a>
 
@@ -865,8 +861,8 @@ Now let's examine the most important pieces.
       more reliable alternative to using Markdown reference links and
       are usually not included in `SECTION`s.
 
-    - When `DISCARD-DOCUMENTATION-P` (defaults to [`*DISCARD-DOCUMENTATION-P*`][730f])
-      is true, `DOCSTRING` will not be recorded to save memory.
+    - If `DISCARD-DOCUMENTATION-P`, `DOCSTRING` will not be recorded to save
+      memory.
 
     - `CONCEPTS` is a list of concept names and [concept key][b19d]s, for which
       this term is a *primary source*. See [Indexing Concepts][c001].
@@ -5771,8 +5767,6 @@ they are presented.
 [72b4]: #x-28MGL-PAX-3ADEFSECTION-20MGL-PAX-3AMACRO-29 "MGL-PAX:DEFSECTION MGL-PAX:MACRO"
 
 [72cc]: #x-28MGL-PAX-3AENSURE-WEB-SERVER-20FUNCTION-29 "MGL-PAX:ENSURE-WEB-SERVER FUNCTION"
-
-[730f]: #x-28MGL-PAX-3A-2ADISCARD-DOCUMENTATION-P-2A-20VARIABLE-29 "MGL-PAX:*DISCARD-DOCUMENTATION-P* VARIABLE"
 
 [7439]: https://emacs-w3m.github.io/info/emacs-w3m.html "w3m"
 
