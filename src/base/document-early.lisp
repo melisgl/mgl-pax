@@ -48,7 +48,7 @@
   - If *DOCUMENT-LINK-SECTIONS*, generate anchors based on DREF.
 
   - LINK-TITLE-TO designates a definition (via DREF:LOCATE).
-    [section-title-link-pt function][docstring]
+    [section-title-link-pt function][docstring] /EXPERIMENTAL
 
   - NUMBERED controls whether a heading number is assigned to the
     heading. The heading number reflects the nesting structure of

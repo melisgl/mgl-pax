@@ -985,9 +985,6 @@ This is [Self-referencing][e042].
 
 
 (deftest test-titles ()
-  (check-pred (list @test-section-with-link-to @test-other)
-              "<h1><a href=\"#MGL-PAX-TEST:@TEST-OTHER%20MGL-PAX:SECTION\" title=\"test other title\">Link to <code>@TEST</code></a></h1>"
-              :format :html)
   (check-pred #'$x_0$ (format nil "**~A\\$X\\_0\\$**"
                               ;; See FUDGE-MARKDOWN-STRINGS
                               (code-char 8203)))

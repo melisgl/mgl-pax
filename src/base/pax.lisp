@@ -100,17 +100,6 @@
       (destructuring-bind (name locative) entry
         (xref name locative))
       entry))
-
-(defun section-link-title-to (section)
-  "Return the value of the :LINK-TITLE-TO argument of the DEFSECTION for
-  SECTION converted to an [XREF][class] if non-NIL."
-  (let ((link-title-to (slot-value section '%link-title-to)))
-    (when link-title-to
-      (if (listp link-title-to)
-          ;; CHECK-LINK-TITLE-TO made sure this will work.
-          (destructuring-bind (name locative) link-title-to
-            (xref name locative))
-          link-title-to))))
 
 
 (defsection @pax-manual (:title "PAX Manual")

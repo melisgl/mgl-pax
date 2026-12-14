@@ -82,7 +82,6 @@
   (section-package (reader section))
   (section-readtable (reader section))
   (section-title (reader section))
-  (section-link-title-to function)
   (section-entries function))
 
 

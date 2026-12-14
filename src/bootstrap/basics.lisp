@@ -10,9 +10,8 @@
   building a binary application.")
 
 (defmacro defsection (name (&key (package '*package*) (readtable '*readtable*)
-                            (export t) title link-title-to
-                            (discard-documentation-p
-                             *discard-documentation-p*)
+                            (export t) title (discard-documentation-p
+                                              *discard-documentation-p*)
                             concepts)
                       &body entries)
   "Define a documentation section and maybe export referenced symbols.
@@ -28,16 +27,12 @@
   - __TITLE__ is a string containing Markdown or NIL. If non-NIL, it
     determines the text of the heading in the generated output.
 
-  - __LINK-TITLE-TO__ is a reference given as a `(NAME LOCATIVE)` pair
-    or NIL. [section-title-link-pt function][docstring] /EXPERIMENTAL
-
   - If __DISCARD-DOCUMENTATION-P__, ENTRIES will not be recorded to
     save memory.
 
   - __CONCEPTS__ is a list of concept names and @CONCEPT-KEYs, for
     which this section is a _primary source_. See @INDEXING-CONCEPTS."
   (check-section-entries entries name)
-  (check-link-title-to link-title-to name)
   (check-concept-keys concepts 'section name)
   `(progn
      (eval-when (:compile-toplevel :load-toplevel :execute)
@@ -54,7 +49,6 @@
                       :package (find-package ,package)
                       :readtable ,readtable
                       :title ,title
-                      :link-title-to ',link-title-to
                       :concepts ',concepts
                       :entries ',(and (not discard-documentation-p)
                                       (cons '%to-xref entries))))))
@@ -77,10 +71,6 @@
     :documentation "A @TITLE or NIL. Used in generated
     documentation (see @MARKDOWN-OUTPUT) and is returned by DOCTITLE
     for SECTION objects and SECTION DREF::@DEFINITIONS.")
-   ;; DEFSECTION's raw link-title-to argument. Translated to an XREF
-   ;; by SECTION-LINK-TITLE-TO, which is defined later so that XREF
-   ;; can depend on mgl-pax/basics.
-   (%link-title-to :initform nil :initarg :link-title-to)
    (concepts :initform () :initarg :concepts :reader concept-keys*)
    ;; DEFSECTION's raw ENTRIES argument. See SECTION-ENTRIES.
    (%entries :initarg :entries))
@@ -132,12 +122,6 @@
                  (unless (or (stringp entry) (ref-list-p entry))
                    (malformed-ref-list-in-section-error "entry"
                                                         entry section-name))))))
-
-(defun check-link-title-to (link-title-to section-name)
-  (unless (or (null link-title-to)
-              (ref-list-p link-title-to))
-    (malformed-ref-list-in-section-error :link-title-to link-title-to
-                                         section-name)))
 
 (defun malformed-ref-list-in-section-error (what ref-list section-name)
   (error "~@<Malformed ~A ~S in ~S ~A. ~

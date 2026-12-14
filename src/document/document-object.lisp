@@ -423,8 +423,7 @@
              (*readtable* (section-readtable ,section))
              (*section* ,section))
          (with-indexing-context ()
-           (with-heading (,stream :dref *section*
-                          :link-title-to (section-link-title-to ,section))
+           (with-heading (,stream :dref *section*)
              (when (and (not ,same-package) *document-normalize-packages*)
                (format-in-package *package* ,stream))
              ,@body))))))

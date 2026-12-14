@@ -721,7 +721,7 @@ Now let's examine the most important pieces.
 
 <a id="x-28MGL-PAX-3ADEFSECTION-20MGL-PAX-3AMACRO-29"></a>
 
-- \[macro\] **DEFSECTION** *NAME (\&KEY (PACKAGE '\*PACKAGE\*) (READTABLE '\*READTABLE\*) (EXPORT T) TITLE LINK-TITLE-TO (DISCARD-DOCUMENTATION-P \*DISCARD-DOCUMENTATION-P\*) CONCEPTS) \&BODY ENTRIES*
+- \[macro\] **DEFSECTION** *NAME (\&KEY (PACKAGE '\*PACKAGE\*) (READTABLE '\*READTABLE\*) (EXPORT T) TITLE (DISCARD-DOCUMENTATION-P \*DISCARD-DOCUMENTATION-P\*) CONCEPTS) \&BODY ENTRIES*
 
     Define a documentation section and maybe export referenced symbols.
     A bit behind the scenes, a global variable with `NAME` is defined and
@@ -778,10 +778,6 @@ Now let's examine the most important pieces.
 
     - **`TITLE`** is a string containing Markdown or `NIL`. If non-`NIL`, it
       determines the text of the heading in the generated output.
-
-    - **`LINK-TITLE-TO`** is a reference given as a `(NAME LOCATIVE)` pair
-      or `NIL`, to which the heading will link when generating HTML. If
-      not specified, the heading will link to its own anchor.
 
     - If **`DISCARD-DOCUMENTATION-P`**, `ENTRIES` will not be recorded to
       save memory.
@@ -5233,8 +5229,11 @@ encoded in an unspecified format internal to `DOCUMENT`.
 
     - If [`*DOCUMENT-LINK-SECTIONS*`][1b28], generate anchors based on `DREF`.
 
-    - `LINK-TITLE-TO` behaves like the `LINK-TITLE-TO` argument of
-      [`DEFSECTION`][72b4].
+    - `LINK-TITLE-TO` designates a definition (via `DREF:LOCATE`).
+      When [Generating Documentation][2c93] in [HTML][36e1], `WITH-HEADING`
+    will link the title to `LINK-TITLE-TO` (a `DREF`) or – if that's `NIL`
+    – to its own anchor. If `LINK-TITLE-TO` is not a definition
+    currently documented, the resulting link will be broken. *(EXPERIMENTAL)*
 
     - `NUMBERED` controls whether a heading number is assigned to the
       heading. The heading number reflects the nesting structure of
@@ -5396,10 +5395,6 @@ presented.
     A [title][090e] or `NIL`. Used in generated
     documentation (see [Markdown Output][dd29]) and is returned by [`DOCTITLE`][e619]
     for [`SECTION`][5fac] objects and `SECTION` definitions.
-
-<a id="x-28MGL-PAX-3ASECTION-LINK-TITLE-TO-20FUNCTION-29"></a>
-
-- \[function\] **SECTION-LINK-TITLE-TO** *SECTION*
 
 <a id="x-28MGL-PAX-3ASECTION-ENTRIES-20FUNCTION-29"></a>
 

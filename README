@@ -495,7 +495,7 @@ documentation.
 
 Now let's examine the most important pieces.
 
-- [macro] DEFSECTION NAME (&KEY (PACKAGE '*PACKAGE*) (READTABLE '*READTABLE*) (EXPORT T) TITLE LINK-TITLE-TO (DISCARD-DOCUMENTATION-P *DISCARD-DOCUMENTATION-P*) CONCEPTS) &BODY ENTRIES
+- [macro] DEFSECTION NAME (&KEY (PACKAGE '*PACKAGE*) (READTABLE '*READTABLE*) (EXPORT T) TITLE (DISCARD-DOCUMENTATION-P *DISCARD-DOCUMENTATION-P*) CONCEPTS) &BODY ENTRIES
 
     Define a documentation section and maybe export referenced symbols.
     A bit behind the scenes, a global variable with NAME is defined and
@@ -552,10 +552,6 @@ Now let's examine the most important pieces.
 
     - TITLE is a string containing Markdown or NIL. If non-NIL, it
       determines the text of the heading in the generated output.
-
-    - LINK-TITLE-TO is a reference given as a (NAME LOCATIVE) pair
-      or NIL, to which the heading will link when generating HTML. If
-      not specified, the heading will link to its own anchor.
 
     - If DISCARD-DOCUMENTATION-P, ENTRIES will not be recorded to
       save memory.
@@ -4527,8 +4523,11 @@ encoded in an unspecified format internal to DOCUMENT.
 
     - If *DOCUMENT-LINK-SECTIONS*, generate anchors based on DREF.
 
-    - LINK-TITLE-TO behaves like the LINK-TITLE-TO argument of
-      DEFSECTION.
+    - LINK-TITLE-TO designates a definition (via DREF:LOCATE).
+      When Generating Documentation in HTML, WITH-HEADING
+    will link the title to LINK-TITLE-TO (a DREF) or – if that's NIL
+    – to its own anchor. If LINK-TITLE-TO is not a definition
+    currently documented, the resulting link will be broken. (EXPERIMENTAL)
 
     - NUMBERED controls whether a heading number is assigned to the
       heading. The heading number reflects the nesting structure of
@@ -4664,8 +4663,6 @@ presented.
     A title or NIL. Used in generated
     documentation (see Markdown Output) and is returned by DOCTITLE
     for SECTION objects and SECTION definitions.
-
-- [function] SECTION-LINK-TITLE-TO SECTION
 
 - [function] SECTION-ENTRIES SECTION
 

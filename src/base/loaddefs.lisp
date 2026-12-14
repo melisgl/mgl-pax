@@ -66,7 +66,7 @@
    "locative" "macro" "make-git-source-uri-fn" "make-github-source-uri-fn"
    "note" "output-label" "output-reflink" "prin1-to-markdown" "reader"
    "register-doc-in-pax-world" "section" "section-entries"
-   "section-link-title-to" "section-name" "section-package"
+   "section-name" "section-package"
    "section-readtable" "section-title" "squeeze-whitespace"
    "standard-transcribe-dynenv" "structure-accessor" "symbol-macro"
    "transcribe" "transcription-consistency-error" "transcription-error"
