@@ -7,6 +7,7 @@
 MGL-PAX:<LOCATIVE> all over them?
 ** MAYBE document :EXPORT <PGK>?
 Is this the right idea? DRef no longer uses this mechanism.
+** MAYBE don't even define stuff when *discard-documentation-p*?
 * navigate
 ** MAYBE "parent" look up includes (e.g. for NOTEs)
 * document
@@ -65,6 +66,8 @@ the symbol is in a list or similar, so consistency would be a problem.
 If anywhere, this belongs in the Lisp.
 ** MAYBE always replace titles but follow the link suppression rules?
 ** TODO documentation conditional on live/offline
+Note that :SPLICE handles some of this.
+
 E.g. in DREF::@LOCATIVE-TYPE, we could link to the apropos page
 linking all locatives in the running lisp, which makes no sense in
 offline documentation.
@@ -77,6 +80,42 @@ This would come in handy in the SBCL documentation as well.
 Or maybe this is better thought of as a fallback to an external link
 if not being documented: [ironclad][asdf:system] is a broken link if
 ironclad is not loaded (live doc) or not being documented (offline).
+
+Introduce the OR locative.
+
+Fallback:
+
+    [ironclad][(or asdf:system (url "<http://...>"))]
+
+No linking if undefined:
+
+    [ironclad][(or asdf:system nil)]
+
+One could define
+
+    (note /ironclad "[ironclad][(or asdf:system (url "<http://...>"))]")
+
+if this occurs many times. The URL may just be (LAMBDA :DOCSTRING
+"http://..."). Also, this works only if the full locative is readable:
+if the locative itself references an undefined package, then it won't.
+
+This is very manual though and won't work well for more than a handful
+of links. We could instead do this:
+
+    (define-fallback "ironclad:.*" (name-as-string locative)
+      ... compute external url ...)
+
+More in the spirit of DRef, we could register all ironclad definitions
+as pseudo definition, much like the CLHS stuff. Alas, that requires
+knowing what the definitions are, so it's probably best to keep links
+to optionally present stuff sparse.
+
+Maybe even
+
+    (define-pax-macro /ironclad ()
+      (if (linkable-string-ref-p "ironclad" "asdf:system")
+          "[ironclad][asdf:system]"
+          "http://"))
 ** MAYBE 40ants asdf-system-relative images?
 https://github.com/40ants/doc/commit/4ae22efa20a4a2117da9dd8e96c1117458904d73
 ** MAYBE support generating cross-linked READMEs easily
@@ -147,6 +186,17 @@ documentation for a non-PAX system.
 Packages defined are linked already, which handles many cases but not
 all, and of course includes definitions (e.g methods) not defined in
 the system.
+** TODO expose *DOCUMENT-LIVE*, MAKE-PAX-EVAL-URL,
+... the list safe-functions, *DOCUMENT-OPEN-LINKING*, PAX-APROPOS*,
+some notion of LINKABLE-STRING-REF-P, etc.
+
+This is so that one can :SPLICE based on whether it's a live image:
+
+  :splice (when pax::*document-live*
+            (list (format nil "See also the [list of all locatives](~A) ~
+                                in the image."
+                          (pax::make-pax-eval-url
+                           `(pax::pax-apropos* " dref:locative")))))
 * web
 ** MAYBE implement a wiki on top?
 PAX is already kind of a wiki. Live interaction is the next step,
