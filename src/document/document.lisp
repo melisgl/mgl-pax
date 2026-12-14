@@ -3075,14 +3075,20 @@
     (anchor dref stream)))
 
 (defun section-title-link-pt (dref title-pt link-title-to)
+  "When @GENERATING-DOCUMENTATION in [HTML][@HTML-OUTPUT] for a
+  [SECTION][class], its [heading][with-heading] will link to its
+  SECTION-LINK-TITLE-TO or /M-- if that's NIL /M-- to its own anchor."
   (cond ((not (and *document-link-sections*
                    (eq *format* :html)))
          title-pt)
         (link-title-to
          ;; Hovering over the section title will show the title of
          ;; LINK-TITLE-TO from the Markdown reference link definition.
+         ;;
+         ;; FIXME: LOCATE may fail or return a definition that's not
+         ;; being documented (resulting in a broken link).
          `((:reference-link :label ,(cons (format-heading-number) title-pt)
-            :definition (,(link-to-definition link-title-to)))))
+            :definition (,(link-to-definition (locate link-title-to))))))
         ((in-context-only-p dref)
          title-pt)
         (t

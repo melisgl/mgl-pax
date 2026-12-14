@@ -21,15 +21,9 @@
 (defsection @test-other (:title "test other title" :export nil)
   "backlink @TEST")
 
-(defsection @test-section-with-link-to-other-page-in-title
-    (:title "Link to @TEST-OTHER" :link-title-to (@test-other section)
-     :export nil)
-  "Same link in docstring to @TEST-OTHER.")
-
-(defsection @test-section-with-link-to-same-page-in-title
-    (:title "Link to @TEST" :link-title-to (@test section)
-     :export nil)
-  "Same link in docstring to @TEST.")
+(defsection @test-section-with-link-to
+    (:title "With link to" :link-title-to (@test-other section)
+     :export nil))
 
 (defsection @parent-tricky-title
     (:title "`CODE` *italic* _italic2_ *bold* &quot;"

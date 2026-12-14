@@ -102,6 +102,8 @@
       entry))
 
 (defun section-link-title-to (section)
+  "Return the value of the :LINK-TITLE-TO argument of the DEFSECTION for
+  SECTION converted to an [XREF][class] if non-NIL."
   (let ((link-title-to (slot-value section '%link-title-to)))
     (when link-title-to
       (if (listp link-title-to)

@@ -19,6 +19,7 @@
 (note /lists "/M-->")
 (note /note "_Note_:")
 (note /warning "__Warning__:")
+(note /experimental "_(EXPERIMENTAL)_")
 
 
 ;;;; Generate the READMEs and HTML docs.

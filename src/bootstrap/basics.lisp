@@ -29,8 +29,7 @@
     determines the text of the heading in the generated output.
 
   - __LINK-TITLE-TO__ is a reference given as a `(NAME LOCATIVE)` pair
-    or NIL, to which the heading will link when generating HTML. If
-    not specified, the heading will link to its own anchor.
+    or NIL. [section-title-link-pt function][docstring] /EXPERIMENTAL
 
   - If __DISCARD-DOCUMENTATION-P__, ENTRIES will not be recorded to
     save memory.
