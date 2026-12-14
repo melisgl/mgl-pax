@@ -726,7 +726,8 @@ Now let's examine the most important pieces.
     Define a documentation section and maybe export referenced symbols.
     A bit behind the scenes, a global variable with `NAME` is defined and
     is bound to a [`SECTION`][5fac] object. By convention, section names
-    start with the character `@`. See [Introduction][685e] for an example.
+    start with the character `@`. See also the [`SECTION`][672f] locative and the
+    [Introduction][685e] for an example.
 
     **Entries**
 
@@ -849,10 +850,11 @@ Now let's examine the most important pieces.
 
 - \[macro\] **DEFINE-GLOSSARY-TERM** *NAME (\&KEY TITLE URL (DISCARD-DOCUMENTATION-P \*DISCARD-DOCUMENTATION-P\*) CONCEPTS) \&BODY DOCSTRING*
 
-    Define a global variable with `NAME`, and set it to a [`GLOSSARY-TERM`][8251] object. `TITLE`, `URL` and `DOCSTRING` are Markdown strings or
-    `NIL`. Glossary terms are [`DOCUMENT`][432c]ed in the lightweight bullet +
-    locative + name/title style. See the glossary entry [name][88cf] for an
-    example.
+    Define a global variable with `NAME`, and set it to a [`GLOSSARY-TERM`][8251]
+    object. `TITLE`, `URL` and `DOCSTRING` are Markdown strings or `NIL`.
+    Glossary terms can be referred to with the [`GLOSSARY-TERM`][5119] locative
+    and are [`DOCUMENT`][432c]ed in the lightweight bullet + locative + name/title
+    style. See the glossary entry [name][88cf] for an example.
 
     - When a glossary term is linked to in documentation, its `TITLE` will
       be the link text instead of the name of the symbol (as with
@@ -877,7 +879,8 @@ Now let's examine the most important pieces.
 - \[macro\] **NOTE** *\&BODY ARGS*
 
     Define a note, which is like a Lisp comment, but which may have a
-    global name and docstring and it may wrap arbitrary code.
+    global name and docstring and it may wrap arbitrary code. Named
+    notes can be referred with the [`NOTE`][50a5] locative.
 
     > *Note*: `NOTE` is experimental and, as such, subject to change.
 
@@ -3357,7 +3360,7 @@ Also, see [concept subkey][5920] on how to order concepts in the output.
 
     Define a `CONCEPT` for [Indexing Concepts][c001]. `TITLE` is a [`STRING`][68cc] or `NIL`,
     while `KEYS` is a list of [concept key][b19d]s and [`SYMBOL`][e5af]s (naming other
-    concepts, see below).
+    concepts, see below). See also the [`CONCEPT`][56b9] locative.
 
     When [Generating Documentation][2c93], if a [link][19e3] would be made
     to a `CONCEPT`, then:
@@ -5658,6 +5661,8 @@ they are presented.
 [4c39]: #x-28MGL-PAX-3A-40TRANSCRIPT-CONSISTENCY-CHECKING-20MGL-PAX-3ASECTION-29 "Transcript Consistency Checking"
 
 [4e05]: #x-28MGL-PAX-3A-40UNSPECIFIC-REFLINK-20MGL-PAX-3ASECTION-29 "Unspecific Reflink"
+
+[50a5]: #x-28MGL-PAX-3ANOTE-20MGL-PAX-3ALOCATIVE-29 "MGL-PAX:NOTE MGL-PAX:LOCATIVE"
 
 [5119]: #x-28MGL-PAX-3AGLOSSARY-TERM-20MGL-PAX-3ALOCATIVE-29 "MGL-PAX:GLOSSARY-TERM MGL-PAX:LOCATIVE"
 

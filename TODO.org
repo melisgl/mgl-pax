@@ -125,7 +125,8 @@ Maybe on link only simple cases?
 See ARGLIST-TO-TREE and ARGLIST-OBJECT-TO-MD-TREES.
 ** MAYBE add @shortcontents
 Generalize it, of course. It should be enabled by default (conditional
-on space gained or something).
+on space gained or something). Maybe it could be parameterized smartly
+to have local TOCs in some sections.
 ** TODO Review the semantics of indexing vs linking
 GLOSSARY-TERMs, pure/non-pure CONCEPTs.
 

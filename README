@@ -500,7 +500,8 @@ Now let's examine the most important pieces.
     Define a documentation section and maybe export referenced symbols.
     A bit behind the scenes, a global variable with NAME is defined and
     is bound to a SECTION object. By convention, section names
-    start with the character @. See Introduction for an example.
+    start with the character @. See also the SECTION locative and the
+    Introduction for an example.
 
     Entries
 
@@ -617,10 +618,11 @@ Now let's examine the most important pieces.
 
 - [macro] DEFINE-GLOSSARY-TERM NAME (&KEY TITLE URL (DISCARD-DOCUMENTATION-P *DISCARD-DOCUMENTATION-P*) CONCEPTS) &BODY DOCSTRING
 
-    Define a global variable with NAME, and set it to a GLOSSARY-TERM object. TITLE, URL and DOCSTRING are Markdown strings or
-    NIL. Glossary terms are DOCUMENTed in the lightweight bullet +
-    locative + name/title style. See the glossary entry name for an
-    example.
+    Define a global variable with NAME, and set it to a GLOSSARY-TERM
+    object. TITLE, URL and DOCSTRING are Markdown strings or NIL.
+    Glossary terms can be referred to with the GLOSSARY-TERM locative
+    and are DOCUMENTed in the lightweight bullet + locative + name/title
+    style. See the glossary entry name for an example.
 
     - When a glossary term is linked to in documentation, its TITLE will
       be the link text instead of the name of the symbol (as with
@@ -643,7 +645,8 @@ Now let's examine the most important pieces.
 - [macro] NOTE &BODY ARGS
 
     Define a note, which is like a Lisp comment, but which may have a
-    global name and docstring and it may wrap arbitrary code.
+    global name and docstring and it may wrap arbitrary code. Named
+    notes can be referred with the NOTE locative.
 
     > Note: NOTE is experimental and, as such, subject to change.
 
@@ -2883,7 +2886,7 @@ Also, see concept subkey on how to order concepts in the output.
 
     Define a CONCEPT for Indexing Concepts. TITLE is a STRING or NIL,
     while KEYS is a list of concept keys and SYMBOLs (naming other
-    concepts, see below).
+    concepts, see below). See also the CONCEPT locative.
 
     When Generating Documentation, if a link would be made
     to a CONCEPT, then:

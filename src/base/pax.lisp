@@ -597,7 +597,8 @@
 
 (defmacro note (&body args &environment env)
   """Define a note, which is like a Lisp comment, but which may have a
-  global name and docstring and it may wrap arbitrary code.
+  global name and docstring and it may wrap arbitrary code. Named
+  notes can be referred with the NOTE locative.
 
   > /NOTE NOTE is experimental and, as such, subject to change.
 

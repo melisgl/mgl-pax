@@ -18,7 +18,8 @@
   "Define a documentation section and maybe export referenced symbols.
   A bit behind the scenes, a global variable with NAME is defined and
   is bound to a [SECTION][class] object. By convention, section names
-  start with the character `@`. See @INTRODUCTION for an example.
+  start with the character `@`. See also the SECTION locative and the
+  @INTRODUCTION for an example.
 
   **Entries**
 
@@ -320,11 +321,11 @@
     (name (&key title url (discard-documentation-p *discard-documentation-p*)
            concepts)
      &body docstring)
-  "Define a global variable with NAME, and set it to a [GLOSSARY-TERM]
-  [class] object. TITLE, URL and DOCSTRING are Markdown strings or
-  NIL. Glossary terms are DOCUMENTed in the lightweight bullet +
-  locative + name/title style. See the glossary entry @NAME for an
-  example.
+  "Define a global variable with NAME, and set it to a GLOSSARY-TERM
+  object. TITLE, URL and DOCSTRING are Markdown strings or NIL.
+  Glossary terms can be referred to with the GLOSSARY-TERM locative
+  and are DOCUMENTed in the lightweight bullet + locative + name/title
+  style. See the glossary entry @NAME for an example.
 
   - When a glossary term is linked to in documentation, its TITLE will
     be the link text instead of the name of the symbol (as with
@@ -365,7 +366,7 @@
 (defmacro define-concept (name (&key title keys))
   "Define a CONCEPT for @INDEXING-CONCEPTS. TITLE is a STRING or NIL,
   while KEYS is a list of @CONCEPT-KEYs and SYMBOLs (naming other
-  concepts, see below).
+  concepts, see below). See also the CONCEPT locative.
 
   When @GENERATING-DOCUMENTATION, if a [link][@linking] would be made
   to a CONCEPT, then:
