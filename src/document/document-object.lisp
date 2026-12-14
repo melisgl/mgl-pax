@@ -412,13 +412,15 @@
 ;;; The section being documented.
 (defvar *section* nil)
 
-(declaim (special *document-open-linking*))
+(declaim (ftype function maybe-add-targets-for-live-definitions))
+
+(declaim (ftype function browsingp livep))
 
 (defmacro documenting-section ((section stream) &body body)
   (with-gensyms (same-package)
     (once-only (section)
       `(let ((,same-package (and (eq *package* (section-package ,section))
-                                 (or *section* *document-open-linking*)))
+                                 (or *section* (livep))))
              (*package* (section-package ,section))
              (*readtable* (section-readtable ,section))
              (*section* ,section))
@@ -574,7 +576,6 @@
     (documenting-definition
         (stream :arglist (escape-markdown
                           (with-standard-io-syntax*
-                            ;; Are dspecs readable?
                             (let ((*print-readably* nil))
                               (prin1-to-string (first locative-args)))))))))
 

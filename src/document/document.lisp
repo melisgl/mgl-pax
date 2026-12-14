@@ -273,7 +273,7 @@
 (defstruct target
   (dref nil :type dref)
   ;; STRING pages denote URLs (see EXTERNAL-DREF-URLs). NULL pages are
-  ;; to support "pax:" URLs for *DOCUMENT-OPEN-LINKING*.
+  ;; to support "pax:" URLs for LIVEP.
   (page nil :type (or page string null)))
 
 ;;; An EQUAL hash table, mapping a DREF in (NAME . LOCATIVE) form to
@@ -309,13 +309,6 @@
     (setf (page-next-dyn-id page) 0))
   (maybe-add-targets-for-live-definitions))
 
-;;; Whether we are @BROWSING-LIVE-DOCUMENTATION.
-(defvar *document-live* nil)
-
-;;; Whether all definitions present in the running Lisp are @LINKABLE
-;;; with magic "pax:" URLs. For @BROWSING-LIVE-DOCUMENTATION.
-(defvar *document-open-linking* nil)
-
 (defun find-target (dref)
   (declare (type dref dref))
   (assert (not *first-pass*))
@@ -331,7 +324,7 @@
 
 ;;; Create a "pax:" TARGET (null TARGET-PAGE) if open-linking
 (defun maybe-add-pax-target (key dref)
-  (when (or *document-open-linking*
+  (when (or (livep)
             ;; Under the following conditions, we `fake' a PAX target,
             ;; so that it makes to TARGETS-TO-TREE for relevant processing.
             ;;
@@ -346,7 +339,7 @@
     (set-target key (make-target :dref dref :page nil))))
 
 (defun fake-pax-target-p (target)
-  (and (not *document-open-linking*)
+  (and (not (livep))
        (null (target-page target))))
 
 (defun clhs-target (dref)
@@ -1016,7 +1009,7 @@
   ;; LOCATE non-DREF XREFs.
   (:method ((xref xref) stream)
     (let ((warn-if-undefined
-            (and *document-open-linking*
+            (and (livep)
                  ;; It is an error for explicit arguments to DOCUMENT
                  ;; to have no definition even when open-linking (so
                  ;; that `mgl-pax-document' produces errors when it
@@ -1765,7 +1758,7 @@
           (note /transcription-error-downgrade
             "When @BROWSING-LIVE-DOCUMENTATION, any errors signalled during
             transcription are downgraded to warnings."
-            (with-errors-downgraded-when-live
+            (with-errors-downgraded-when-browsing
                 (:on-error `(3bmd-code-blocks::code-block
                              :lang "common-lisp"
                              :content ,transcript))
@@ -2784,7 +2777,7 @@
                     `(,(%make-reflink label (link-to-target target-1)))))))
           ((eq *subformat* :plain)
            label)
-          (*document-open-linking*
+          ((livep)
            ;; [`label`](pax:name)
            `((:explicit-link
               :label ,label
@@ -2862,7 +2855,7 @@
 
 (defun print-also-see (dref stream)
   (when (and (not *first-pass*) *document-link-to-hyperspec*
-             (not *document-open-linking*))
+             (not (livep)))
     (when-let ((clhs-dref (clhs-dref (dref-name dref)
                                      (dref-locative dref))))
       (document-docstring
@@ -3070,8 +3063,7 @@
                         :contents ,(section-title-link-pt dref title-pt
                                                           link-title-to)))
                      t 0 stream)
-  (when (and *document-link-sections*
-             (eq *format* :pdf))
+  (when (and *document-link-sections* (eq *format* :pdf))
     (anchor dref stream)))
 
 (defun section-title-link-pt (dref title-pt link-title-to)
@@ -3091,7 +3083,7 @@
          title-pt)
         (t
          `((:raw-html ,(format nil "<a href=~S>"
-                               (if *document-live*
+                               (if (livep)
                                    (finalize-pax-url (dref-to-pax-url dref))
                                    (object-uri dref))))
            ,@title-pt
@@ -3144,7 +3136,7 @@
             ,@(when source-uri
                 `(" " (:raw-html ,(format nil "<a href=~S title=~S>&#955;</a>"
                                    source-uri
-                                   (if *document-live*
+                                   (if (browsingp)
                                        "Edit in Emacs"
                                        "View definition")))))
             (:raw-html "</span>")
@@ -3475,7 +3467,7 @@
                                `((:raw-html
                                   ,(format nil "<a href=~S title=~S>"
                                            source-uri
-                                           (if *document-live*
+                                           (if (browsingp)
                                                "Edit in Emacs"
                                                "View definition")))))))
                      (:plain ,(format nil "[~A]" locative-type))
@@ -3486,7 +3478,7 @@
                            (:raw-html "<span class=\"dref-name\">")))
                      " "
                      (:explicit-link :label ,label-pt
-                      :source ,(if *document-live*
+                      :source ,(if (livep)
                                    ;; Link to a separate pax: page.
                                    (finalize-pax-url (dref-to-pax-url dref))
                                    ;; Link to self within the page.
@@ -3773,7 +3765,8 @@
    (lambda ()
      (let ((*document-downcase-uppercase-code* nil)
            (*document-index-sections* :homeless-documentable)
-           (*transcribe-check-consistency* (featurep :sbcl)))
+           (*transcribe-check-consistency* (featurep :sbcl))
+           (*browse-safe-functions* *browse-safe-functions*))
        ;; KLUDGE: There are multiple transcripts that rely on these
        ;; definitions, but they cannot be left around because they are
        ;; recognized by @BROWSING-LIVE-DOCUMENTATION as "PAX Entry
@@ -3786,6 +3779,8 @@
          "Let's start with one the most famous, Albert Einstein.")
        (unwind-protect
             (funcall fn)
-         (locally (declare (special @test @famous-people))
+         (locally
+             (declare (special @test @famous-people @random))
            (setq @test nil)
-           (setq @famous-people nil)))))))
+           (setq @famous-people nil)
+           (setq @random nil)))))))

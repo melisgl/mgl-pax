@@ -83,50 +83,73 @@
   The convenience function
   `mgl-pax-current-definition-toggle-view` (`C-c C-d c`) documents the
   definition with point in it."""
+  (browsingp function)
   (*browse-context* variable)
   (@browsing-with-w3m section)
   (@browsing-with-other-browsers section)
   (@apropos section)
-  (@pax-live-home-page section))
-
+  (@pax-live-home-page section)
+  (@browsing-dynamic-content section))
 
-(defvar/auto *browse-context*)
-(setf (documentation '*browse-context* 'variable)
-      "When set to a @DOCUMENTABLE, live browsing will link only to
-      definitions reachable from it as opposed to linking to all
-      definitions in the running Lisp when it is unbound. This makes
-      it easier to see how offline generated documentation will turn
-      out.
+(defvar *browsing* nil)
 
-      For convenience, setting *BROWSE-CONTEXT* to :PAX-WORLD is
-      equivalent to listing all [registered][
-      register-doc-in-pax-world] sections.")
+(defun browsingp ()
+  """Whether we are @BROWSING-LIVE-DOCUMENTATION.
+  Useful when @EXTENDING-DOCUMENT or dynamically generating
+  documentation with DEFSECTION's :SPLICE.
+
+  When this is true and *BROWSE-CONTEXT* is NIL, all definitions
+  present in the running Lisp are @LINKABLE, and they are linked to
+  with magic `pax:` URLs."""
+  *browsing*)
+
+(defvar/auto *browse-context* nil
+  "Controls the linking behaviour when BROWSINGP and affects LIVEP.
+  Its purpose is to make it easier to see live how offline, generated
+  documentation would turn out.
+
+  When NIL, live browsing will allow linking to all definitions in the
+  running Lisp.
+
+  When non-NIL, it is interpreted as a @DOCUMENTABLE, and live
+  browsing will link only to definitions reachable from it.
+
+  For convenience, the value :PAX-WORLD is equivalent to listing all
+  [registered][ register-doc-in-pax-world] sections.")
+
 (defvar *browse-context-definitions* ())
 
 (defvar *document/live-extra-args* ())
 
+(declaim (special *browsing*))
+
 (defun document/live (documentable &rest args)
-  (let ((*document-url-versions* '(2))
-        (*document-live* t))
-    (with-sections-cache ()
-      (multiple-value-bind (*document-open-linking*
-                            *browse-context-definitions*)
-          (if (boundp '*browse-context*)
-              (values nil (reachable-definitions
-                           (if (eq *browse-context* :pax-world)
-                               (sections-registered-in-pax-world)
-                               *browse-context*)))
-              (values t ()))
-        (apply #'document documentable
-               (append args (list :format (or *subformat* :html))
-                       *document/live-extra-args*))))))
+  (with-sections-cache ()
+    (let ((*document-url-versions* '(2))
+          (*browsing* t)
+          (*browse-context-definitions*
+            (when *browse-context*
+              (reachable-definitions
+               (if (eq *browse-context* :pax-world)
+                   (sections-registered-in-pax-world)
+                   *browse-context*)))))
+      (apply #'document documentable
+             (append args (list :format (or *subformat* :html))
+                     *document/live-extra-args*)))))
 
 (defun maybe-add-targets-for-live-definitions ()
   (dolist (dref *browse-context-definitions*)
     (set-target (dref-ht-key dref)
-                (make-target :dref dref
-                             :page (finalize-pax-url
-                                    (dref-to-pax-url dref))))))
+                (make-target
+                 :dref dref
+                 ;; If DREF is reachable from the documentable being
+                 ;; browsed, then it is on the single page being
+                 ;; generated live. In that case, maybe the following
+                 ;; should emulate single-page offline behaviour and
+                 ;; set the page to (FORMAT NIL "#~A" (ANCHOR-ID
+                 ;; DREF)) so that clicking on a heading (or its
+                 ;; permalink) doesn't open a new page.
+                 :page (finalize-pax-url (dref-to-pax-url dref))))))
 
 (defun reachable-definitions (documentable)
   (let ((ht (make-hash-table :test #'equal)))
@@ -204,7 +227,7 @@
   source location. For sections, clicking on the lambda link will do
   the same (see *DOCUMENT-FANCY-HTML-NAVIGATION*).
 
-  Finally, note that the URLs exposed by the web server are subject to
+  Finally, note that the \URLs exposed by the web server are subject to
   change, and even the port used may vary by session if the Elisp
   variable `mgl-pax-web-server-port` is nil."""
   (*browse-html-style* variable))
@@ -377,44 +400,99 @@
           dirname)))))
 
 
-;;;; Handling of "pax-eval:" URLs
+(defsection @browsing-dynamic-content (:title "Browsing Dynamic Content")
+  """Both @APROPOS and @PAX-LIVE-HOME-PAGE generate dynamic content via
+  the `pax-eval:` mechanism, which allows certain functions to be
+  evaluated with literal arguments.
+
+  The following example demonstrates the basic mechanics. We define
+  `GENERATE-RANDOM`, which returns a @DOCUMENTABLE (a single string
+  here). Next, we tell the web server that this function is safe to
+  call when processing a `pax-eval:` \URL. Finally, we define a
+  section that dynamically generates content with DEFSECTION's :SPLICE
+  feature. This content includes a `pax-eval:` link to
+  `GENERATE-RANDOM`.
+
+  ```
+  (defun generate-random (limit)
+    (format nil "Your random number is ~S.~%" (random limit)))
+
+  (pushnew 'generate-random *browse-safe-functions*)
+
+  (defsection @random (:export nil)
+    :splice (list (if (livep)
+                      (format nil "[Get a random number](~A)"
+                              (make-pax-eval-url `(generate-random 10)))
+                      "Cannot generate dynamic offline documentation")))
+  ```"""
+  :splice (list
+           (if (livep)
+               (format nil "This is how it looks live:~%~
+                       [Get a random number](~A)"
+                       (make-pax-eval-url `(generate-random 10)))
+               "> /NOTE In live documentation, you could play with the above
+               > example right here."))
+  (make-pax-eval-url function)
+  (*browse-safe-functions* variable)
+  (livep function))
+
+(defun generate-random (limit)
+  (format nil "Your random number is ~S.~%" (random limit)))
+
+(defun make-pax-eval-url (form)
+  """Return a `pax-eval:` \URL that, when visited, calls `(APPLY (FIRST
+  FORM) (REST FORM))` and DOCUMENTs the returned @DOCUMENTABLE.
+
+  Using APPLY this way is like EVAL, but it does not evaluate the
+  arguments. To tighten security further, an error is signalled
+  if `(FIRST FORM)` is not among *BROWSE-SAFE-FUNCTIONS*.
+
+  > /NOTE The returned value depends on whether one is
+  > @BROWSING-WITH-W3M."""
+  (finalize-pax-url
+   (format nil "pax-eval:~A" (urlencode (pax-eval-form-to-string form)))))
+
+(defvar/auto *browse-safe-functions*
+  '(pax-live-home-page pax-apropos* generate-random)
+  """A list of symbols naming functions which are allowed to be
+  evaluated through `pax-eval:` \URLs.
+
+  The default lists functions necessary for the dynamically generated
+  @PAX-LIVE-HOME-PAGE and the @APROPOS result pages.""")
+
+(defun pax-eval (form)
+  ;; For the sake of MGL-PAX/WEB, don't allow arbitrary evaluations.
+  (unless (and (listp form)
+               (member (first form) *browse-safe-functions*))
+    (error "Not allowed to evaluate ~S." form))
+  (apply (first form) (rest form)))
 
 (defun document-pax-eval-url (url-path output)
   (let* ((path (urldecode url-path))
-         (form (read-from-string path))
+         (form (let ((*read-eval* nil))
+                 (read-from-string path)))
          (stuff (pax-eval form)))
     (when output
-      (let* ((canonical-path (with-standard-io-syntax*
-                               (prin1-to-string form)))
+      (let* ((canonical-path (pax-eval-form-to-string form))
              (filename (filename-for-pax-url
                         output
                         (format nil "pax-eval:~A" (urlencode canonical-path)))))
         (document/live/file filename stuff :title path)
         filename))))
 
-(defun pax-eval (form)
-  ;; For the sake of MGL-PAX/WEB, don't allow arbitrary evaluations.
-  (unless (and (listp form)
-               (member (first form) '(pax-apropos* pax-live-home-page))
-               (every (lambda (arg)
-                        (and (constantp arg)
-                             (or (not (symbolp arg))
-                                 (allowed-to-evaluate-symbol-p arg))))
-                      (rest form)))
-    (error "Not allowed to evaluate ~S." form))
-  (eval form))
+(defun pax-eval-form-to-string (form)
+  (with-standard-io-syntax*
+    ;; Avoid mentions of BASE-CHAR and such.
+    (let ((*print-readably* nil))
+      (prin1-to-string form))))
 
-(defun allowed-to-evaluate-symbol-p (symbol)
-  (or (keywordp symbol)
-      (member symbol '(nil t))))
+(defun livep ()
+  """User-defined dynamically generated content is advised to
+  be guarded by LIVEP. This way, setting *BROWSE-CONTEXT* can serve
+  its purpose.
 
-(defun make-pax-eval-url (form)
-  (finalize-pax-url
-   (format nil "pax-eval:~A"
-           (urlencode (with-standard-io-syntax*
-                        ;; Avoid mentions of BASE-CHAR and such.
-                        (let ((*print-readably* nil))
-                          (prin1-to-string form)))))))
+  This is (AND (BROWSINGP) (NULL *BROWSE-CONTEXT*))."""
+  (and (browsingp) (null *browse-context*)))
 
 
 ;;;; Handling of "pax:" URLs
@@ -463,10 +541,12 @@
             drefs (format nil "pax:~A" (urlencode path))
             path output)))))
 
-;;; See if (DOCUMENT REFERENCE) with *DOCUMENT-OPEN-LINKING* T would
-;;; try to document an external reference and return it.
+;;; See if (DOCUMENT REFERENCE) with (LIVEP) would try to document an
+;;; external reference and return it.
 (defun open-reference-if-external (reference)
-  (let ((*document-open-linking* t))
+  (let ((*browsing* t)
+        (*browse-context* nil))
+    (assert (livep))
     (let ((dref (locate reference)))
       (when (external-dref-p dref)
         dref))))

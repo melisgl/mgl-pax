@@ -1592,7 +1592,8 @@ docstring</li>
   (with-test ("live browsing")
     (let ((dref (locate (asdf:find-system "mgl-pax"))))
       (with-failure-expected ((alexandria:featurep '(:not (:or :ccl :sbcl))))
-        (is (equal (pax::documentable-for-reference dref)
+        (is (null (mismatch%
+                   (pax::documentable-for-reference dref)
                    `("Up: [Links and Systems](/pax:MGL-PAX:@LINKS-AND-SYSTEMS%20MGL-PAX:SECTION#%22mgl-pax%22%20ASDF%2FSYSTEM:SYSTEM)"
                      ,dref
                      "### PAX Entry Points"
@@ -1609,7 +1610,8 @@ docstring</li>
                      "### [Related][PAX::@RELATED] Packages"
                      "- [\\MGL-PAX][cl:package]"
                      "- [\\MGL-PAX-PLN][cl:package]"
-                     "- [\\MGL-PAX-TEST][cl:package]")))))))
+                     "- [\\MGL-PAX-TEST][cl:package]")
+                   :test #'equal)))))))
 
 
 (deftest test-package ()
@@ -2216,7 +2218,7 @@ docstring</li>
                    (is (alexandria:starts-with-subseq "CLHS/" url)))))))
   (with-test ("ambiguous link")
     ;; This used to fail because CLHS aliases are XREFs and not DREFs.
-    (let ((pax::*document-open-linking* t))
+    (let ((pax::*browsing* t))
       (pax:document "DOUBLE-FLOAT" :stream nil :format :html))))
 
 (defsection @bad-section (:export nil)

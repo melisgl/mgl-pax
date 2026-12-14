@@ -1633,16 +1633,30 @@ The convenience function
 mgl-pax-current-definition-toggle-view (C-c C-d c) documents the
 definition with point in it.
 
-- [variable] *BROWSE-CONTEXT*
+- [function] BROWSINGP
 
-    When set to a DOCUMENTABLE, live browsing will link only to
-    definitions reachable from it as opposed to linking to all
-    definitions in the running Lisp when it is unbound. This makes
-    it easier to see how offline generated documentation will turn
-    out.
+    Whether we are Browsing Live Documentation.
+    Useful when Extending DOCUMENT or dynamically generating
+    documentation with DEFSECTION's :SPLICE.
 
-    For convenience, setting *BROWSE-CONTEXT* to :PAX-WORLD is
-    equivalent to listing all registered sections.
+    When this is true and *BROWSE-CONTEXT* is NIL, all definitions
+    present in the running Lisp are linkable, and they are linked to
+    with magic pax: URLs.
+
+- [variable] *BROWSE-CONTEXT* NIL
+
+    Controls the linking behaviour when BROWSINGP and affects LIVEP.
+    Its purpose is to make it easier to see live how offline, generated
+    documentation would turn out.
+
+    When NIL, live browsing will allow linking to all definitions in the
+    running Lisp.
+
+    When non-NIL, it is interpreted as a DOCUMENTABLE, and live
+    browsing will link only to definitions reachable from it.
+
+    For convenience, the value :PAX-WORLD is equivalent to listing all
+    registered sections.
 
 #### Browsing with w3m
 
@@ -1911,6 +1925,62 @@ definitions.
 
     Two definitions are related if the directory of one's
     SOURCE-LOCATIONs contains the directory of the other's.
+
+#### Browsing Dynamic Content
+
+Both Apropos and PAX Live Home Page generate dynamic content via
+the pax-eval: mechanism, which allows certain functions to be
+evaluated with literal arguments.
+
+The following example demonstrates the basic mechanics. We define
+GENERATE-RANDOM, which returns a DOCUMENTABLE (a single string
+here). Next, we tell the web server that this function is safe to
+call when processing a pax-eval: URL. Finally, we define a
+section that dynamically generates content with DEFSECTION's :SPLICE
+feature. This content includes a pax-eval: link to
+GENERATE-RANDOM.
+
+    (defun generate-random (limit)
+      (format nil "Your random number is ~S.~%" (random limit)))
+    
+    (pushnew 'generate-random *browse-safe-functions*)
+    
+    (defsection @random (:export nil)
+      :splice (list (if (livep)
+                        (format nil "[Get a random number](~A)"
+                                (make-pax-eval-url `(generate-random 10)))
+                        "Cannot generate dynamic offline documentation")))
+
+> Note: In live documentation, you could play with the above
+> example right here.
+
+- [function] MAKE-PAX-EVAL-URL FORM
+
+    Return a pax-eval: URL that, when visited, calls (APPLY (FIRST
+    FORM) (REST FORM)) and DOCUMENTs the returned DOCUMENTABLE.
+
+    Using APPLY this way is like EVAL, but it does not evaluate the
+    arguments. To tighten security further, an error is signalled
+    if (FIRST FORM) is not among *BROWSE-SAFE-FUNCTIONS*.
+
+    > Note: The returned value depends on whether one is
+    > Browsing with w3m.
+
+- [variable] *BROWSE-SAFE-FUNCTIONS* (PAX-LIVE-HOME-PAGE PAX-APROPOS* GENERATE-RANDOM)
+
+    A list of symbols naming functions which are allowed to be
+    evaluated through pax-eval: URLs.
+
+    The default lists functions necessary for the dynamically generated
+    PAX Live Home Page and the Apropos result pages.
+
+- [function] LIVEP
+
+    User-defined dynamically generated content is advised to
+    be guarded by LIVEP. This way, setting *BROWSE-CONTEXT* can serve
+    its purpose.
+
+    This is (AND (BROWSINGP) (NULL *BROWSE-CONTEXT*)).
 
 ### Markdown Support
 

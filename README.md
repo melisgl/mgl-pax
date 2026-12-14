@@ -60,6 +60,8 @@
 
         - [8.2.4 PAX Live Home Page][9d50]
 
+        - [8.2.5 Browsing Dynamic Content][edce]
+
     - [8.3 Markdown Support][c2d3]
 
         - [8.3.1 Markdown in Docstrings][7bf5]
@@ -1947,18 +1949,34 @@ The convenience function
 `mgl-pax-current-definition-toggle-view` (`C-c C-d c`) documents the
 definition with point in it.
 
+<a id="x-28MGL-PAX-3ABROWSINGP-20FUNCTION-29"></a>
+
+- \[function\] **BROWSINGP**
+
+    Whether we are [Browsing Live Documentation][a595].
+    Useful when [Extending `DOCUMENT`][574a] or dynamically generating
+    documentation with [`DEFSECTION`][72b4]'s `:SPLICE`.
+
+    When this is true and [`*BROWSE-CONTEXT*`][805d] is `NIL`, all definitions
+    present in the running Lisp are [linkable][7eb5], and they are linked to
+    with magic `pax:` `URL`s.
+
 <a id="x-28MGL-PAX-3A-2ABROWSE-CONTEXT-2A-20VARIABLE-29"></a>
 
-- \[variable\] **\*BROWSE-CONTEXT\***
+- \[variable\] **\*BROWSE-CONTEXT\*** *NIL*
 
-    When set to a [`DOCUMENTABLE`][0702], live browsing will link only to
-    definitions reachable from it as opposed to linking to all
-    definitions in the running Lisp when it is unbound. This makes
-    it easier to see how offline generated documentation will turn
-    out.
+    Controls the linking behaviour when [`BROWSINGP`][3844] and affects [`LIVEP`][6093].
+    Its purpose is to make it easier to see live how offline, generated
+    documentation would turn out.
 
-    For convenience, setting `*BROWSE-CONTEXT*` to `:PAX-WORLD` is
-    equivalent to listing all [registered][f4fd] sections.
+    When `NIL`, live browsing will allow linking to all definitions in the
+    running Lisp.
+
+    When non-`NIL`, it is interpreted as a [`DOCUMENTABLE`][0702], and live
+    browsing will link only to definitions reachable from it.
+
+    For convenience, the value `:PAX-WORLD` is equivalent to listing all
+    [registered][f4fd] sections.
 
 <a id="x-28MGL-PAX-3A-40BROWSING-WITH-W3M-20MGL-PAX-3ASECTION-29"></a>
 
@@ -2020,7 +2038,7 @@ manager focus stealing settings), then go to the corresponding
 source location. For sections, clicking on the lambda link will do
 the same (see [`*DOCUMENT-FANCY-HTML-NAVIGATION*`][6ab0]).
 
-Finally, note that the `URL`s exposed by the web server are subject to
+Finally, note that the URLs exposed by the web server are subject to
 change, and even the port used may vary by session if the Elisp
 variable `mgl-pax-web-server-port` is nil.
 
@@ -2253,6 +2271,72 @@ definitions.
 
     Two definitions are *related* if the directory of one's
     `SOURCE-LOCATION`s contains the directory of the other's.
+
+<a id="x-28MGL-PAX-3A-40BROWSING-DYNAMIC-CONTENT-20MGL-PAX-3ASECTION-29"></a>
+
+#### 8.2.5 Browsing Dynamic Content
+
+Both [Apropos][b7fc] and [PAX Live Home Page][9d50] generate dynamic content via
+the `pax-eval:` mechanism, which allows certain functions to be
+evaluated with literal arguments.
+
+The following example demonstrates the basic mechanics. We define
+`GENERATE-RANDOM`, which returns a [`DOCUMENTABLE`][0702] (a single string
+here). Next, we tell the web server that this function is safe to
+call when processing a `pax-eval:` URL. Finally, we define a
+section that dynamically generates content with [`DEFSECTION`][72b4]'s `:SPLICE`
+feature. This content includes a `pax-eval:` link to
+`GENERATE-RANDOM`.
+
+```
+(defun generate-random (limit)
+  (format nil "Your random number is ~S.~%" (random limit)))
+
+(pushnew 'generate-random *browse-safe-functions*)
+
+(defsection @random (:export nil)
+  :splice (list (if (livep)
+                    (format nil "[Get a random number](~A)"
+                            (make-pax-eval-url `(generate-random 10)))
+                    "Cannot generate dynamic offline documentation")))
+```
+
+> *Note*: In live documentation, you could play with the above
+> example right here.
+
+<a id="x-28MGL-PAX-3AMAKE-PAX-EVAL-URL-20FUNCTION-29"></a>
+
+- \[function\] **MAKE-PAX-EVAL-URL** *FORM*
+
+    Return a `pax-eval:` URL that, when visited, calls `(APPLY (FIRST
+    FORM) (REST FORM))` and [`DOCUMENT`][432c]s the returned [`DOCUMENTABLE`][0702].
+
+    Using [`APPLY`][d811] this way is like [`EVAL`][0d6e], but it does not evaluate the
+    arguments. To tighten security further, an error is signalled
+    if `(FIRST FORM)` is not among [`*BROWSE-SAFE-FUNCTIONS*`][93ef].
+
+    > *Note*: The returned value depends on whether one is
+    > [Browsing with w3m][83d5].
+
+<a id="x-28MGL-PAX-3A-2ABROWSE-SAFE-FUNCTIONS-2A-20VARIABLE-29"></a>
+
+- \[variable\] **\*BROWSE-SAFE-FUNCTIONS\*** *(PAX-LIVE-HOME-PAGE PAX-APROPOS\* GENERATE-RANDOM)*
+
+    A list of symbols naming functions which are allowed to be
+    evaluated through `pax-eval:` URLs.
+
+    The default lists functions necessary for the dynamically generated
+    [PAX Live Home Page][9d50] and the [Apropos][b7fc] result pages.
+
+<a id="x-28MGL-PAX-3ALIVEP-20FUNCTION-29"></a>
+
+- \[function\] **LIVEP**
+
+    User-defined dynamically generated content is advised to
+    be guarded by `LIVEP`. This way, setting [`*BROWSE-CONTEXT*`][805d] can serve
+    its purpose.
+
+    This is ([`AND`][94b8] ([`BROWSINGP`][3844]) ([`NULL`][5866] `*BROWSE-CONTEXT*`)).
 
 <a id="x-28MGL-PAX-3A-40MARKDOWN-SUPPORT-20MGL-PAX-3ASECTION-29"></a>
 
@@ -5599,6 +5683,8 @@ they are presented.
 
 [3831]: http://www.lispworks.com/documentation/HyperSpec/Body/v_sl_sls.htm "/// (MGL-PAX:CLHS VARIABLE)"
 
+[3844]: #x-28MGL-PAX-3ABROWSINGP-20FUNCTION-29 "MGL-PAX:BROWSINGP FUNCTION"
+
 [38a2]: http://www.lispworks.com/documentation/HyperSpec/Body/a_eql.htm "EQL (MGL-PAX:CLHS NIL)"
 
 [38de]: #x-28MGL-PAX-3A-40SPECIFIC-AUTOLINK-20MGL-PAX-3ASECTION-29 "Specific Autolink"
@@ -5673,6 +5759,8 @@ they are presented.
 
 [5825]: #x-28-22mgl-pax-2Ftranscribe-22-20ASDF-2FSYSTEM-3ASYSTEM-29 "\"mgl-pax/transcribe\" ASDF/SYSTEM:SYSTEM"
 
+[5866]: http://www.lispworks.com/documentation/HyperSpec/Body/a_null.htm "NULL (MGL-PAX:CLHS NIL)"
+
 [587f]: #x-28MGL-PAX-3AMAKE-GIT-SOURCE-URI-FN-20FUNCTION-29 "MGL-PAX:MAKE-GIT-SOURCE-URI-FN FUNCTION"
 
 [5884]: http://www.lispworks.com/documentation/HyperSpec/Body/f_find_.htm "FIND-IF (MGL-PAX:CLHS FUNCTION)"
@@ -5700,6 +5788,8 @@ they are presented.
 [5fd4]: http://www.lispworks.com/documentation/HyperSpec/Body/t_eql.htm "EQL (MGL-PAX:CLHS TYPE)"
 
 [6067]: http://www.lispworks.com/documentation/HyperSpec/Body/26_glo_d.htm#destructuring_lambda_list "\"destructuring lambda list\" (MGL-PAX:CLHS MGL-PAX:GLOSSARY-TERM)"
+
+[6093]: #x-28MGL-PAX-3ALIVEP-20FUNCTION-29 "MGL-PAX:LIVEP FUNCTION"
 
 [60d0]: #x-28MGL-PAX-3ASECTION-NAME-20-28MGL-PAX-3AREADER-20MGL-PAX-3ASECTION-29-29 "MGL-PAX:SECTION-NAME (MGL-PAX:READER MGL-PAX:SECTION)"
 
@@ -5873,11 +5963,15 @@ they are presented.
 
 [935f]: http://www.lispworks.com/documentation/HyperSpec/Issues/iss045.htm "\"SUMMARY:CHARACTER-PROPOSAL:2-6-5\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
 
+[93ef]: #x-28MGL-PAX-3A-2ABROWSE-SAFE-FUNCTIONS-2A-20VARIABLE-29 "MGL-PAX:*BROWSE-SAFE-FUNCTIONS* VARIABLE"
+
 [9439]: http://www.lispworks.com/documentation/HyperSpec/Body/m_pr_unr.htm "PRINT-UNREADABLE-OBJECT (MGL-PAX:CLHS MGL-PAX:MACRO)"
 
 [945b]: http://www.lispworks.com/documentation/HyperSpec/Body/22_cgc.htm "\"22.3.7.3\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
 
 [9478]: http://www.lispworks.com/documentation/HyperSpec/Body/02_dhv.htm "\"2.4.8.22\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
+
+[94b8]: http://www.lispworks.com/documentation/HyperSpec/Body/a_and.htm "AND (MGL-PAX:CLHS NIL)"
 
 [94c7]: #x-28MGL-PAX-3A-40BASICS-20MGL-PAX-3ASECTION-29 "Basics"
 
@@ -6152,6 +6246,8 @@ they are presented.
 [ed5f]: #x-28MGL-PAX-3ACLHS-20MGL-PAX-3ALOCATIVE-29 "MGL-PAX:CLHS MGL-PAX:LOCATIVE"
 
 [ed9f]: http://www.lispworks.com/documentation/HyperSpec/Body/22_ceb.htm "\"22.3.5.2\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
+
+[edce]: #x-28MGL-PAX-3A-40BROWSING-DYNAMIC-CONTENT-20MGL-PAX-3ASECTION-29 "Browsing Dynamic Content"
 
 [ee51]: #x-28MGL-PAX-3AUPDATE-PAX-WORLD-20FUNCTION-29 "MGL-PAX:UPDATE-PAX-WORLD FUNCTION"
 

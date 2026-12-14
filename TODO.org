@@ -186,15 +186,12 @@ documentation for a non-PAX system.
 Packages defined are linked already, which handles many cases but not
 all, and of course includes definitions (e.g methods) not defined in
 the system.
-** TODO expose *DOCUMENT-LIVE*, MAKE-PAX-EVAL-URL,
-... the list safe-functions, *DOCUMENT-OPEN-LINKING*, PAX-APROPOS*,
-some notion of LINKABLE-STRING-REF-P, etc.
-
+** TODO expose PAX-APROPOS* and some notion of LINKABLE-STRING-REF-P, etc.
 This is so that one can :SPLICE based on whether it's a live image:
 
-  :splice (when pax::*document-live*
+  :splice (when (livep)
             (list (format nil "See also the [list of all locatives](~A) ~
-                                in the image."
+                              in the image."
                           (pax::make-pax-eval-url
                            `(pax::pax-apropos* " dref:locative")))))
 * web

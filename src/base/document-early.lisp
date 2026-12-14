@@ -2,8 +2,6 @@
 
 (in-readtable pythonic-string-syntax)
 
-(declaim (special *document-live*))
-
 ;;; Silence SBCL compiler notes about undefined types when these are
 ;;; used in a condition handler.
 #+sbcl
@@ -201,12 +199,12 @@
 (defvar *dref-being-documented* nil)
 
 ;;; This may eventually be exported
-(defmacro with-errors-downgraded-when-live ((&key on-error) &body body)
+(defmacro with-errors-downgraded-when-browsing ((&key on-error) &body body)
   (let ((body-fn (gensym))
         (error (gensym)))
     `(flet ((,body-fn ()
               ,@body))
-       (if *document-live*
+       (if (browsingp)
            (handler-case
                (,body-fn)
              (error (,error)

@@ -35,9 +35,9 @@
  "mgl-pax")
 
 (autoload::export*
- '("*browse-context*" "*browse-html-style*" "*discard-documentation-p*"
-   "*document-base-url*" "*document-downcase-uppercase-code*"
-   "*document-fancy-html-navigation*"
+ '("*browse-context*" "*browse-html-style*" "*browse-safe-functions*"
+   "*discard-documentation-p*" "*document-base-url*"
+   "*document-downcase-uppercase-code*" "*document-fancy-html-navigation*"
    "*document-html-bottom-blocks-of-links*" "*document-html-charset*"
    "*document-html-default-style*" "*document-html-head*"
    "*document-html-lang*"
@@ -55,18 +55,18 @@
    "*document-pandoc-program*" "*document-text-navigation*"
    "*document-tight*" "*document-uppercase-is-code*"
    "*document-url-versions*" "*format*" "*transcribe-check-consistency*"
-   "*transcribe-syntaxes*" "accessor" "argument" "clhs" "concept" "constant"
-   "define-concept" "define-glossary-term" "define-package" "defsection"
-   "delete-comments" "delete-trailing-whitespace" "dislocated" "docstring"
-   "doctitle" "doctitle*" "document" "document-docstring" "document-object*"
-   "documenting-definition" "ensure-md-paragraph" "ensure-web-server"
-   "escape-markdown" "exportable-locative-type-p" "exportable-reference-p"
-   "glossary-term" "glossary-term-name" "glossary-term-title"
-   "glossary-term-url" "go" "home-section" "include" "install-pax-elisp"
-   "locative" "macro" "make-git-source-uri-fn" "make-github-source-uri-fn"
-   "note" "output-label" "output-reflink" "prin1-to-markdown" "reader"
-   "register-doc-in-pax-world" "section" "section-entries"
-   "section-name" "section-package"
+   "*transcribe-syntaxes*" "accessor" "argument" "browsingp" "clhs" "concept"
+   "constant" "define-concept" "define-glossary-term" "define-package"
+   "defsection" "delete-comments" "delete-trailing-whitespace" "dislocated"
+   "docstring" "doctitle" "doctitle*" "document" "document-docstring"
+   "document-object*" "documenting-definition" "ensure-md-paragraph"
+   "ensure-web-server" "escape-markdown" "exportable-locative-type-p"
+   "exportable-reference-p" "glossary-term" "glossary-term-name"
+   "glossary-term-title" "glossary-term-url" "go" "home-section" "include"
+   "install-pax-elisp" "livep" "locative" "macro" "make-git-source-uri-fn"
+   "make-github-source-uri-fn" "make-pax-eval-url" "note" "output-label"
+   "output-reflink" "prin1-to-markdown" "reader" "register-doc-in-pax-world"
+   "section" "section-entries" "section-name" "section-package"
    "section-readtable" "section-title" "squeeze-whitespace"
    "standard-transcribe-dynenv" "structure-accessor" "symbol-macro"
    "transcribe" "transcription-consistency-error" "transcription-error"
@@ -78,15 +78,19 @@
 
 (autoload::foreshadow-defvar
  mgl-pax:*browse-context*
- :docstring "When set to a @DOCUMENTABLE, live browsing will link only to
-      definitions reachable from it as opposed to linking to all
-      definitions in the running Lisp when it is unbound. This makes
-      it easier to see how offline generated documentation will turn
-      out.
+ :init nil
+ :docstring "Controls the linking behaviour when BROWSINGP and affects LIVEP.
+  Its purpose is to make it easier to see live how offline, generated
+  documentation would turn out.
 
-      For convenience, setting *BROWSE-CONTEXT* to :PAX-WORLD is
-      equivalent to listing all [registered][
-      register-doc-in-pax-world] sections.")
+  When NIL, live browsing will allow linking to all definitions in the
+  running Lisp.
+
+  When non-NIL, it is interpreted as a @DOCUMENTABLE, and live
+  browsing will link only to definitions reachable from it.
+
+  For convenience, the value :PAX-WORLD is equivalent to listing all
+  [registered][ register-doc-in-pax-world] sections.")
 
 (autoload::foreshadow-defvar
  mgl-pax:*browse-html-style*
@@ -98,6 +102,16 @@
 
   If you change this variable, you may need to do a hard refresh in
   the browser (often `C-<f5>`).")
+
+(autoload::foreshadow-defvar
+ mgl-pax:*browse-safe-functions*
+ :init
+ '(mgl-pax::pax-live-home-page mgl-pax::pax-apropos* mgl-pax::generate-random)
+ :docstring "A list of symbols naming functions which are allowed to be
+  evaluated through `pax-eval:` \\URLs.
+
+  The default lists functions necessary for the dynamically generated
+  @PAX-LIVE-HOME-PAGE and the @APROPOS result pages.")
 
 (autoload::foreshadow-defvar
  mgl-pax:*document-base-url*
