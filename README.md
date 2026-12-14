@@ -881,10 +881,10 @@ Now let's examine the most important pieces.
     use nearby.
 
     ```common-lisp
-    (note @@xxx "We change the package."
+    (note /xxx "We change the package."
       (in-package :mgl-pax))
     ==> #<PACKAGE "MGL-PAX">
-    (values (docstring (dref '@@xxx 'note)))
+    (values (docstring (dref '/xxx 'note)))
     => "We change the package."
     ```
 
@@ -901,7 +901,7 @@ Now let's examine the most important pieces.
 
     - If the first element of `ARGS` is not a string, then it is a `NAME` (a
       non-`NIL` [`SYMBOL`][e5af]) or a name with options, currently destructured
-      as `(NAME &KEY JOIN)`. By convention, `NAME` starts with `@@` to
+      as `(NAME &KEY JOIN)`. By convention, `NAME` starts with `/` to
       distinguish them from e.g. [`SECTION-NAME`][60d0]s.
 
         `JOIN` is [`PRINC`][676d]ed before the docstring of a child note is output.
@@ -944,15 +944,15 @@ Now let's examine the most important pieces.
     **Overdone example**
 
     ```common-lisp
-    (note @@how-to-add-1
+    (note /how-to-add-1
       "This is a seriously overdone example."
       (defun 1+* (x)
-        ;; This is a specific link to the @@HOW-TO-ADD-1 NOTE (the naming
+        ;; This is a specific link to the /HOW-TO-ADD-1 NOTE (the naming
         ;; convention should prevent multiple definition). Thus, its
         ;; docstring gets auto-included by DOCUMENT.
-        "Adds 1 to X. @@HOW-TO-ADD-1"
+        "Adds 1 to X. /HOW-TO-ADD-1"
         (if (stringp x)
-            (note (@@subnote :join #\Newline)
+            (note (/subnote :join #\Newline)
               "- If X is a STRING, then it is parsed as a REAL number."
               (let ((obj (read-from-string x)))
                 (note "It is an error if X does not contain a REAL."
@@ -970,7 +970,7 @@ Now let's examine the most important pieces.
     The docstring is joined with the lexically contained notes:
 
     ```common-lisp
-    (values (docstring (dref '@@how-to-add-1 'note)))
+    (values (docstring (dref '/how-to-add-1 'note)))
     => "This is a seriously overdone example.
     
     - If X is a STRING, then it is parsed as a REAL number.
@@ -979,7 +979,7 @@ Now let's examine the most important pieces.
     - Else, X is assumed to be a REAL number, and we simply
     add 1 to it."
     
-    (values (docstring (dref '@@subnote 'note)))
+    (values (docstring (dref '/subnote 'note)))
     => "- If X is a STRING, then it is parsed as a REAL number.
     It is an error if X does not contain a REAL."
     ```

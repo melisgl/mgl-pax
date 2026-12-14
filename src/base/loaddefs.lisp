@@ -930,7 +930,7 @@
 
   INPUT can be a stream or a string, while OUTPUT can be a stream or
   NIL, in which case output goes into a string.
-  @@TRANSCRIBE-1ST-RETURN-VALUE @@TRANSCRIBE-2ND-RETURN-VALUE
+  /TRANSCRIBE-1ST-RETURN-VALUE /TRANSCRIBE-2ND-RETURN-VALUE
 
   Go up to @TRANSCRIBING-WITH-EMACS for nice examples. A more
   mind-bending one is this:

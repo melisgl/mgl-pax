@@ -242,7 +242,7 @@
     (test1 "heading3" "x~%~%    # x"        "x~%~%    \\# x")))
 
 (deftest test-pax-constructs-are-not-sanitized-agressively ()
-  (is (equal (docstring (dref '@@1+* 'note))
+  (is (equal (docstring (dref '/1+* 'note))
              "### This is a seriously overdone example.
 
 - If X is a STRING, then it is parsed as a REAL number.
@@ -250,7 +250,7 @@ It is an error if X does not contain a REAL.
 
 - Else, X is assumed to be REAL number, and we simply
 add 1 to it."))
-  (is (equal (docstring (dref '@@@1+* 'note))
+  (is (equal (docstring (dref '/@1+* 'note))
              "### This is a seriously overdone example.
 
 - If X is a STRING, then it is parsed as a REAL number.
@@ -2479,29 +2479,29 @@ example section
     (signals (error)
       (eval '(note (xxx 1)))))
   (with-test ("nameless note wrapping named note")
-    (eval '(note @@note-wrap "outer"
+    (eval '(note /note-wrap "outer"
             (note "nameless"
-              (note @@note-deep "deep"))))
-    (is (equal (docstring (dref '@@note-wrap 'note))
+              (note /note-deep "deep"))))
+    (is (equal (docstring (dref '/note-wrap 'note))
                (format nil "outer~%~%nameless~%~%deep")))
-    (is (equal (docstring (dref '@@note-deep 'note))
+    (is (equal (docstring (dref '/note-deep 'note))
                "deep")))
   (with-test ("redefining note removes deleted children")
-    (eval '(note @@note-redef "v1"
+    (eval '(note /note-redef "v1"
             (note "child-1")
             (note "child-2")))
-    (is (equal (docstring (dref '@@note-redef 'note))
+    (is (equal (docstring (dref '/note-redef 'note))
                (format nil "v1~%~%child-1~%~%child-2")))
-    (eval '(note @@note-redef "v2"
+    (eval '(note /note-redef "v2"
             (note "child-2")))
-    (is (equal (docstring (dref '@@note-redef 'note))
+    (is (equal (docstring (dref '/note-redef 'note))
                (format nil "v2~%~%child-2"))))
   (with-test ("lexical environment support in macroexpand-all")
     (with-failure-expected ((alexandria:featurep '(:or :clisp :cmucl :ecl)))
-      (is (equal (docstring (dref '@@1 'note)) "1 2"))))
-  (check-head "x @@NOTE-WITHOUT-DOCSTRING y" "x  y")
-  (check-head "x @@NOTE-WITH-EMPTY-DOCSTRING y" "x  y")
-  (check-head "@@NOTE-X @@NOTE-X" "x x"))
+      (is (equal (docstring (dref '/1 'note)) "1 2"))))
+  (check-head "x /NOTE-WITHOUT-DOCSTRING y" "x  y")
+  (check-head "x /NOTE-WITH-EMPTY-DOCSTRING y" "x  y")
+  (check-head "/NOTE-X /NOTE-X" "x x"))
 
 
 (deftest test-pax-transcripts ()

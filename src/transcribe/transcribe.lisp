@@ -235,7 +235,7 @@
   ..   "(foo 7)"
   ```
 
-  @@TRANSCRIPTION-ERROR-DOWNGRADE
+  /TRANSCRIPTION-ERROR-DOWNGRADE
 
   When such fancy transcripts are not required, @CL-TRANSCRIPT-EXPECT
   is also an option.
@@ -347,7 +347,7 @@
       ;;;; => :HELLO
       ;;;; => (1 2)
 
-  @@TRANSCRIBE-STRIP-PREFIX
+  /TRANSCRIBE-STRIP-PREFIX
 
   The dynamic environment of the transcription is determined by the
   :DYNENV argument of the enclosing @CL-TRANSCRIPT code block (see
@@ -379,7 +379,7 @@
                                       :cl-transcript-args args))))))))))
 
 (defun parse-cl-transcribe-args (string)
-  (note @@cl-transcript-syntax
+  (note /cl-transcript-syntax
     "The `cl-transcript` code blocks have the following syntax:
 
         ```cl-transcript (&key dynenv expect (lang \"common-lisp\") &allow-other-keys)
@@ -402,7 +402,7 @@
                                &key expect default-syntax update-only
                                echo cl-transcript-args)
   (multiple-value-bind (string prefix1 prefix)
-      (note @@transcribe-strip-prefix
+      (note /transcribe-strip-prefix
         "With `mgl-pax-transcribe-last-expression`, we strip the
         longest run of leading spaces and semicolons common to all
         lines of the expression in the buffer.
@@ -443,7 +443,7 @@
 
 
 (defsection @cl-transcript (:title "`cl-transcript`")
-  "@@CL-TRANSCRIPT-SYNTAX"
+  "/CL-TRANSCRIPT-SYNTAX"
   (@cl-transcript-dynenv section)
   (@cl-transcript-expect section)
   (@cl-transcript-lang section))
@@ -454,9 +454,9 @@
   transcript are evaluated in the current dynamic environment with the
   following exceptions.
 
-  - @@TRANSCRIBE-UPDATE-REPL-VARS
+  - /TRANSCRIBE-UPDATE-REPL-VARS
 
-  - @@TRANSCRIBE-OUTPUT-VARS
+  - /TRANSCRIBE-OUTPUT-VARS
 
   If TRANSCRIBE or the [EXPECT function][ @cl-transcript-expect] is
   invoked [by Emacs][ @transcribing-with-emacs] or [by the DOCUMENT
@@ -685,7 +685,7 @@
 
   INPUT can be a stream or a string, while OUTPUT can be a stream or
   NIL, in which case output goes into a string.
-  @@TRANSCRIBE-1ST-RETURN-VALUE @@TRANSCRIBE-2ND-RETURN-VALUE
+  /TRANSCRIBE-1ST-RETURN-VALUE /TRANSCRIBE-2ND-RETURN-VALUE
 
   Go up to @TRANSCRIBING-WITH-EMACS for nice examples. A more
   mind-bending one is this:
@@ -890,7 +890,7 @@
                               :echo echo
                               :default-syntax default-syntax
                               :syntaxes output-syntaxes)
-            (note @@transcribe-2nd-return-value
+            (note /transcribe-2nd-return-value
               "As the second value, a generalized boolean indicating
               whether any form was transcribed is returned."
               (not (not (find-if-not
@@ -1255,7 +1255,7 @@
                             ,output))
 
 (defun call-with-output-stream (fn output)
-  (note @@transcribe-1st-return-value
+  (note /transcribe-1st-return-value
     "The return value is the OUTPUT stream or the string that was
     constructed.")
   (cond ((streamp output)
@@ -1320,7 +1320,7 @@
                                    include-no-value)))))))))
 
 (defun update-repl-vars (values errorp)
-  (note @@transcribe-update-repl-vars
+  (note /transcribe-update-repl-vars
     """The variables [*][variable], [**][], [\***][], [/][variable],
     [//][], [///][], [-][variable], [+][variable], [++][], [+++][] are
     locally bound and updated as in a new [REPL]["Lisp read-eval-print
@@ -1434,7 +1434,7 @@
   (let* ((buffer (make-array 0 :element-type 'character
                              :fill-pointer 0 :adjustable t))
          (values (with-output-to-string (output buffer)
-                   (note @@transcribe-output-vars
+                   (note /transcribe-output-vars
                      "*STANDARD-OUTPUT*, *ERROR-OUTPUT*,
                      *TRACE-OUTPUT*, *DEBUG-IO*, *QUERY-IO* and
                      *TERMINAL-IO* are redirected to capture the

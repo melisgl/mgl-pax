@@ -198,12 +198,12 @@
 (defun xxx ())
 (defun xxxs ())
 
-(note @@1+*
+(note /1+*
   "### This is a seriously overdone example."
   (defun 1+* (x)
-    "@@1+*"
+    "/1+*"
     (if (stringp x)
-        (note (@@1+*/1 :join #\Newline)
+        (note (/1+*/1 :join #\Newline)
           "- If X is a STRING, then it is parsed as a REAL number."
           (let ((obj (read-from-string x)))
             (note "It is an error if X does not contain a REAL."
@@ -215,12 +215,12 @@
           (1+ x)))))
 
 ;;; Same thing but EVALed.
-(eval '(note @@@1+*
+(eval '(note /@1+*
         "### This is a seriously overdone example."
         (defun 1+*/eval (x)
-          "@@@1+*"
+          "/@1+*"
           (if (stringp x)
-              (note (@@@1+*/1 :join #\Newline)
+              (note (/@1+*/1 :join #\Newline)
                 "- If X is a STRING, then it is parsed as a REAL number."
                 (let ((obj (read-from-string x)))
                   (note "It is an error if X does not contain a REAL."
@@ -232,15 +232,15 @@
                 (1+ x))))))
 
 (macrolet ((foo ()
-             '(note @@2 "2")))
-  (note (@@1 :join " ") "1"
+             '(note /2 "2")))
+  (note (/1 :join " ") "1"
     (foo)))
 
 (defun fn-with-inside-note ()
   (let ((x 7))
-    (note @@in-1 "dsf"
+    (note /in-1 "dsf"
       (* x 7)
-      (note @@in-2 "aas"))))
+      (note /in-2 "aas"))))
 
 (defun $x_0$ ())
 
@@ -259,10 +259,10 @@ y"))
 
 (define-glossary-term @title-with-emph (:title "_x_ **y**"))
 
-(note @@note-without-docstring)
-(note @@note-with-empty-docstring
+(note /note-without-docstring)
+(note /note-with-empty-docstring
   "")
-(note @@note-x "x")
+(note /note-x "x")
 
 (defun dynenv-with-consistency (fn)
   (let ((*transcribe-check-consistency* t))
