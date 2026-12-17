@@ -702,7 +702,7 @@
     (:objects (, @pax-manual)
      :output "build/tmp/manual.html"
      ;; Links from the extension api page to the manual page will
-     ;; be to ../user/pax-manual#<anchor>, while links going to
+     ;; be to ../user/pax-manual#<anchor>, while links going in
      ;; the opposite direction will be to
      ;; ../dev/pax-extension-api.html#<anchor>.
      :uri-fragment "doc/user/pax-manual.html"
@@ -711,10 +711,10 @@
   ```
 
   Documentation is initially sent to a default stream (the STREAM
-  argument of DOCUMENT), but output is temporary redirected to :OUTPUT
+  argument of DOCUMENT), but output is temporarily redirected to :OUTPUT
   for the duration of generating documentation for a docstring or
   DREF::@DEFINITION that matches :OBJECTS, shadowing any existing
-  redirection if any. This nesting typically happens when a SECTION
+  redirection. This nesting typically happens when a SECTION
   references another definition and they both have their own page
   specs.
 
@@ -734,9 +734,9 @@
         ENSURE-DIRECTORIES-EXIST will be called on the pathname (the
         first element) before it's opened.
 
-      Note that even if PAGES is specified, STREAM acts as a catch
-      all, absorbing the generated documentation for references not
-      claimed by any pages.
+      Note that even if PAGES is specified, STREAM acts as a
+      catch-all, absorbing the generated documentation for references
+      not claimed by any pages.
 
   - __:HEADER-FN__, if not NIL, is a function of a single stream
     argument, which is called just before the first write to the page.
@@ -1117,7 +1117,7 @@
           [Daring Fireball]: http://daringfireball.net/
 
       can be defined anywhere, they wouldn't be resolvable in that
-      case, their use is discouraged. Currently, only reflink
+      case, so their use is discouraged. Currently, only reflink
       definitions within the documentation of the same
       DREF::@DEFINITION are guaranteed to be resolvable. This is left
       intentionally vague because the specifics are subject to change.
@@ -1253,7 +1253,7 @@
 
 (defun sanitize-aggressively-p ()
   "Docstrings of definitions that do not have a HOME-SECTION and are
-  not PAX constructs themselves (e.g SECTION, GLOSSARY-TERM, NOTE) are
+  not PAX constructs themselves (e.g. SECTION, GLOSSARY-TERM, NOTE) are
   assumed to have been written with no knowledge of PAX and to conform
   to Markdown only by accident. These docstrings are thus sanitized
   more aggressively."
@@ -2428,8 +2428,8 @@
   (:report print-unresolvable-reflink)
   (:documentation """When DOCUMENT encounters a @REFLINK that looks
   like a PAX construct but has no matching definition, it signals an
-  UNRESOLVABLE-REFLINK warning with the [OUTPUT-REFLINK][restart] and
-  OUTPUT-LABEL restarts available.
+  [UNRESOLVABLE-REFLINK][condition] warning with the
+  [OUTPUT-REFLINK][restart] and OUTPUT-LABEL restart available.
 
   If the warning is not handled, then it is printed to *ERROR-OUTPUT*,
   and it behaves as if [OUTPUT-LABEL][restart] was invoked."""))
@@ -2976,8 +2976,8 @@
   "When true, HTML anchors and PDF destinations are generated before
   the headings (e.g. of sections), which allows the table of contents
   to contain links and also code-like references to sections (like
-  `@FOO-MANUAL`) to be translated to links with the
-  [TITLE][DEFSECTION] being the link text.")
+  `@FOO-MANUAL`) to be translated to links with the SECTION-TITLE
+  being the link text.")
 
 (defvar/auto *document-max-numbering-level* 3
   "A non-negative integer. In their hierarchy, sections on levels less
@@ -3224,7 +3224,7 @@
 
   In this example, while the docstring of FOO is being processed, the
   global definition `(DREF 'FOO 'FUNCTION)` is also considered local,
-  which suppresses linking FOO in the FOO's docstring back to its
+  which suppresses linking FOO in FOO's docstring back to its
   definition. If FOO has other definitions, @UNSPECIFIC-AUTOLINKing to
   those is also suppressed.
 
@@ -3706,8 +3706,8 @@
       http://lisp.org/doc?a=1
       http://lisp.org/doc#fragment.
 
-  Note that intra-page links using only URL fragments (e.g. and
-  explicit HTML links (e.g. `<a href="...">`) in Markdown are not
+  Note that intra-page links using only URL fragments (e.g. `#a=1`)
+  and explicit HTML links (e.g. `<a href="...">`) in Markdown are not
   affected.""")
 
 (defun add-base-url (parse-tree)
@@ -3740,7 +3740,7 @@
   works.
 
   - One backslash in front of a @WORD turns codification off. Use this
-    to prevent codification words such as \DOCUMENT, which is all
+    to prevent codification of words such as \DOCUMENT, which is all
     uppercase hence @CODIFIABLE, and it names an exported symbol hence
     it is @INTERESTING.
 
@@ -3767,8 +3767,8 @@
       [DOCUMENT][dislocated]  => `document`            (CDa)
 
   Note that in the example marked with `\*`, the single backslash,
-  that would normally turn autolinking off is ignored because it is in
-  an explicit link.""")
+  which would normally turn autolinking off, is ignored because it is
+  in an explicit link.""")
 
 
 (defsection @document-implementation-notes
@@ -3776,7 +3776,7 @@
   """Documentation Generation is supported on ABCL, AllegroCL, CLISP,
   \CCL, CMUCL, ECL and SBCL, but their outputs may differ due to the
   lack of some introspective capability. SBCL generates complete
-  output. see ARGLIST, DOCSTRING and SOURCE-LOCATION for
+  output. See ARGLIST, DOCSTRING and SOURCE-LOCATION for
   implementation notes.
 
   In addition, CLISP does not support the ambiguous case of

@@ -322,7 +322,7 @@
                                  (not (whitespacep char2)))))
                 (fail))
               (cond ((whitespacep char1)
-                     (note "where consecutive whitepace characters are
+                     (note "where consecutive whitespace characters are
                      replaced with a single space in both strings,"
                        (peek-char t stream nil)
                        (peek-char t stream2 nil)))

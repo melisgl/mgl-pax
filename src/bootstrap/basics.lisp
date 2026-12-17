@@ -91,26 +91,26 @@
 
       - Docstrings are arbitrary strings in Markdown format.
 
-      - References are [XREF][class]s given in the form `(NAME LOCATIVE)`.
-        For example, `(FOO FUNCTION)` refers to the function `FOO`, `(@BAR
-        SECTION)` says that `@BAR` is a subsection of this
-        one. `(BAZ (METHOD (T T T)))` refers to the default method of the
-        three argument generic function `BAZ`. `(FOO FUNCTION)` is
-        equivalent to `(FOO (FUNCTION))`. See the DRef DREF::@INTRODUCTION
-        for more.
+      - References are [XREF][class]s given in the form `(NAME
+        LOCATIVE)`. For example, `(FOO FUNCTION)` refers to the
+        function `FOO`, `(@BAR SECTION)` says that `@BAR` is a
+        subsection of this one. `(BAZ (METHOD (T T T)))` refers to the
+        default method of the three argument generic function
+        `BAZ`. `(FOO FUNCTION)` is equivalent to `(FOO (FUNCTION))`.
+        See the DRef DREF::@INTRODUCTION for more.
 
-          The same name may occur in multiple references, typically with
-          different DREF::@LOCATIVEs, but this is not required.
+          The same name may occur in multiple references, typically
+          with different DREF::@LOCATIVEs, but this is not required.
 
-          The references are not LOCATEd until documentation is generated,
-          so they may refer to things yet to be defined.
+          The references are not LOCATEd until documentation is
+          generated, so they may refer to things yet to be defined.
 
-      - Splices consist of two elements: the :SPLICE keyword followed by a
-        form that evaluates to a list of docstrings and references as
-        described above. The returned list is spliced in the spirit of
-        `,@` into the ENTRIES list. The spliced form is evaluated every
-        time SECTION-ENTRIES is accessed (e.g. when
-        @GENERATING-DOCUMENTATION) Example:
+      - Splices consist of two elements: the :SPLICE keyword followed
+        by a form that evaluates to a list of docstrings and
+        references as described above. The returned list is spliced in
+        the spirit of `,@` into the ENTRIES list. The spliced form is
+        evaluated every time SECTION-ENTRIES is accessed (e.g. when
+        @GENERATING-DOCUMENTATION). Example:
 
               :splice (list (if (find-package \"ABC\")
                                 (read-from-string \"(abc:foo function)\")

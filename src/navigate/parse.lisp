@@ -203,7 +203,7 @@
                    (funcall fn raw adjusted)))))))))
 
 (defun depluralize (string)
-  "If a @WORD ends with what looks like a plural marker (case-insensitive),
+  "if a @WORD ends with what looks like a plural marker (case-insensitive),
   then a @NAME is created by removing it. For example, from the word
   `BUSES` the plural marker `ES` is removed to produce the name `BUS`.
   The list of plural markers considered is `SES` (e.g. `GASSES`),

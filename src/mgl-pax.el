@@ -503,7 +503,7 @@ a URL string (implicitly `:hyperspec'), or a list of the form
 
 ;;;; Find possible words and locatives at point (see MGL-PAX::WALL).
 
-;;; Return a list of of things like (word (locative1 locative2 ...))
+;;; Return a list of things like (word (locative1 locative2 ...))
 ;;; representing the possible references (word locative1), (word
 ;;; locative2), and so on, where MGL-PAX::@WORD may be processed
 ;;; further into a MGL-PAX::@NAME on the CL side.

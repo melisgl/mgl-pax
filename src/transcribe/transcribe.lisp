@@ -322,7 +322,7 @@
   Note how the indentation and comments of `(1 2)` were left alone,
   but the output and the first return value got updated.
 
-  Also note that when the cursor is in `cl-transcript` code block,
+  Also note that when the cursor is in a `cl-transcript` code block,
   `mgl-pax-retranscribe-region` defaults to the whole block when there
   is no active region.
 
@@ -587,7 +587,7 @@
 (defsection @cl-transcript-lang (:title "Controlling the Output Language")
   """The LANG argument of @CL-TRANSCRIPT controls the language of the
   output code block when generating documentation. By default, the
-  output code block start with
+  output code block starts with
 
       ```common-lisp
 
@@ -645,7 +645,7 @@
   "The default syntaxes used by TRANSCRIBE for reading and writing
   lines containing output and values of an evaluated form.
 
-  A syntax is a list of of the form `(SYNTAX-ID &REST PREFIXES)` where
+  A syntax is a list of the form `(SYNTAX-ID &REST PREFIXES)` where
   `PREFIXES` is a list of `(PREFIX-ID PREFIX-STRING)` elements. For
   example the syntax :COMMENTED-1 looks like this:
 
@@ -862,7 +862,7 @@
   DEFAULT-SYNTAX is NIL, then the syntax used by the same form in the
   INPUT is used or (if that could not be determined) the syntax of the
   previous form. If there was no previous form, then the first syntax
-  if OUTPUT-SYNTAXES is used.
+  in OUTPUT-SYNTAXES is used.
 
   To produce a transcript that's executable Lisp code,
   use :DEFAULT-SYNTAX :COMMENTED-1:

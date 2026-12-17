@@ -127,8 +127,8 @@
       http://lisp.org/doc?a=1
       http://lisp.org/doc#fragment.
 
-  Note that intra-page links using only URL fragments (e.g. and
-  explicit HTML links (e.g. `<a href=\"...\">`) in Markdown are not
+  Note that intra-page links using only URL fragments (e.g. `#a=1`)
+  and explicit HTML links (e.g. `<a href=\"...\">`) in Markdown are not
   affected.")
 
 (autoload::foreshadow-defvar
@@ -381,8 +381,8 @@
  :docstring "When true, HTML anchors and PDF destinations are generated before
   the headings (e.g. of sections), which allows the table of contents
   to contain links and also code-like references to sections (like
-  `@FOO-MANUAL`) to be translated to links with the
-  [TITLE][DEFSECTION] being the link text.")
+  `@FOO-MANUAL`) to be translated to links with the SECTION-TITLE
+  being the link text.")
 
 (autoload::foreshadow-defvar
  mgl-pax:*document-link-to-hyperspec*
@@ -640,7 +640,7 @@
  :docstring "The default syntaxes used by TRANSCRIBE for reading and writing
   lines containing output and values of an evaluated form.
 
-  A syntax is a list of of the form `(SYNTAX-ID &REST PREFIXES)` where
+  A syntax is a list of the form `(SYNTAX-ID &REST PREFIXES)` where
   `PREFIXES` is a list of `(PREFIX-ID PREFIX-STRING)` elements. For
   example the syntax :COMMENTED-1 looks like this:
 
@@ -1143,7 +1143,7 @@
   DEFAULT-SYNTAX is NIL, then the syntax used by the same form in the
   INPUT is used or (if that could not be determined) the syntax of the
   previous form. If there was no previous form, then the first syntax
-  if OUTPUT-SYNTAXES is used.
+  in OUTPUT-SYNTAXES is used.
 
   To produce a transcript that's executable Lisp code,
   use :DEFAULT-SYNTAX :COMMENTED-1:
@@ -1225,11 +1225,11 @@
  "(&key (mgl-pax::docs mgl-pax::*registered-pax-world-docs*) (mgl-pax::formats (quote (:html))) mgl-pax::dir mgl-pax::update-css-p (mgl-pax::style mgl-pax:*document-html-default-style*))"
  :docstring "Generate HTML documentation for all DOCS. Files are created in
   DIR (`(asdf:system-relative-pathname :mgl-pax \"world/\")` by
-  default if DIR is NIL). DOCS is a list of entries of the form (NAME
-  SECTIONS PAGE-SPECS). The default for DOCS is all the sections and
+  default if DIR is NIL). DOCS is a list of entries of the form `(NAME
+  SECTIONS PAGE-SPECS)`. The default for DOCS is all the sections and
   pages registered with REGISTER-DOC-IN-PAX-WORLD.
 
-  In the absence of :HEADER-FN :FOOTER-FN, :OUTPUT, every spec in
+  In the absence of :HEADER-FN, :FOOTER-FN and :OUTPUT, every spec in
   PAGE-SPECS is augmented with HTML headers, footers and output
   location specifications (based on the name of the section).
 

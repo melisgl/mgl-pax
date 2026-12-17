@@ -40,7 +40,7 @@
   [prompts][@M-.-PROMPTING].
 
   First, the sexp at point `(slime-sexp-at-point)` or
-  `(sly-sexp-at-point)` is taken as a @WORD,from which the @NAME will
+  `(sly-sexp-at-point)` is taken as a @WORD, from which the @NAME will
   be [parsed][@parsing]. Then, candidate locatives are looked for
   before and after the @WORD. Thus, if a locative is the previous or
   the next expression, then `\\M-.` will go straight to the definition
@@ -198,16 +198,16 @@
   will be recognized as `\PRINT` and `\pax` as `"PAX"`.
 
   The package in which symbols are read is the Elisp
-  `slime-current-package` or `sly-current-package`. In Lisp
-  buffers,this is the buffer's package, else it's the package of the
-  client repl buffer.""")
+  `slime-current-package` or `sly-current-package`. In Lisp buffers,
+  this is the buffer's package, else it's the package of the client
+  repl buffer.""")
 
 
 ;;;; Completion of names and locatives for the Elisp function
 ;;;; `mgl-pax-name-completions-at-point'
 
 (defsection @m-.-completion (:title "`\\\\M-.` Completion")
-  """When `\\\\M-.` prompts for the definition to edit, TAB-completion
+  """When `\\M-.` prompts for the definition to edit, TAB-completion
   is available in the minibuffer for both names and locatives. To
   reduce clutter, string names are completed only if they are typed
   explicitly with an opening quotation mark, and they are

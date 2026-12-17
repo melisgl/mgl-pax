@@ -101,12 +101,12 @@
 
       - If NIL, then it is not printed.
 
-      - If it is a list, then it is must be a [lambda list][clhs] and
+      - If it is a list, then it must be a [lambda list][clhs] and
         is printed without the outermost parens and with the package
         names removed from the argument names.
 
           &AUX variables, `SUPPLIED-P-PARAMETER`s, and VAR in
-          the (KEYWORD VAR) form of keyword arguments f are considered
+          the (KEYWORD VAR) form of keyword arguments are considered
           internal and are not printed. If the default value of an
           optional or keyword argument is NIL, then it is not printed.
           See [Ordinary Lambda List][clhs]. Thus,
@@ -273,7 +273,7 @@
 
   - If ASDF-SYSTEM is non-NIL, then GIT-ROOT defaults to the directory
     of the `.asd` file of the system. Similarly, GIT-VERSION defaults
-    current commit id in the checkout at GIT-ROOT.
+    to the current commit id in the checkout at GIT-ROOT.
 
   - If both GIT-ROOT and GIT-VERSION are explicitly provided,
     ASDF-SYSTEM has no effect.

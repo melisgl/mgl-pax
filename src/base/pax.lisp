@@ -589,7 +589,7 @@
 (defmacro note (&body args &environment env)
   """Define a note, which is like a Lisp comment, but which may have a
   global name and docstring and it may wrap arbitrary code. Named
-  notes can be referred with the NOTE locative.
+  notes can be referred to with the NOTE locative.
 
   > /NOTE NOTE is experimental and, as such, subject to change.
 
@@ -666,7 +666,7 @@
     "This is a seriously overdone example."
     (defun 1+* (x)
       ;; This is a specific link to the /HOW-TO-ADD-1 NOTE (the naming
-      ;; convention should prevent multiple definition). Thus, its
+      ;; convention should prevent multiple definitions). Thus, its
       ;; docstring gets auto-included by DOCUMENT.
       "Adds 1 to X. /HOW-TO-ADD-1"
       (if (stringp x)

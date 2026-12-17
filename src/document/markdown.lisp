@@ -175,7 +175,7 @@
           (prefix-lines "  " (pt-get tree :content)))
     tree))
 
-;;; This may return NIL (e.g for ((:EMPH "XXX")) :DEEMPH NIL).
+;;; This may return NIL (e.g. for ((:EMPH "XXX")) :DEEMPH NIL).
 (defun parse-tree-to-text (parse-tree &key deemph)
   (labels
       ((recurse (e)

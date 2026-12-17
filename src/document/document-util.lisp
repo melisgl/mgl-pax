@@ -389,11 +389,11 @@
      update-css-p (style *document-html-default-style*))
   "Generate HTML documentation for all DOCS. Files are created in
   DIR (`(asdf:system-relative-pathname :mgl-pax \"world/\")` by
-  default if DIR is NIL). DOCS is a list of entries of the form (NAME
-  SECTIONS PAGE-SPECS). The default for DOCS is all the sections and
+  default if DIR is NIL). DOCS is a list of entries of the form `(NAME
+  SECTIONS PAGE-SPECS)`. The default for DOCS is all the sections and
   pages registered with REGISTER-DOC-IN-PAX-WORLD.
 
-  In the absence of :HEADER-FN :FOOTER-FN, :OUTPUT, every spec in
+  In the absence of :HEADER-FN, :FOOTER-FN and :OUTPUT, every spec in
   PAGE-SPECS is augmented with HTML headers, footers and output
   location specifications (based on the name of the section).
 

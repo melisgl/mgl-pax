@@ -28,7 +28,7 @@
     (pax:document "Hello, World!" :stream s :format :pdf))
   ```
 
-  To see how the output looks like, visit
+  To see what the output looks like, visit
   [pax-manual-v0.4.1.pdf][pax-manual-sample] and
   [dref-manual-v0.4.1.pdf][dref-manual-sample].
 
@@ -167,7 +167,7 @@
 \newunicodechar{⟶}{\ensuremath{\longrightarrow}}
 
 %% Adjust the width of section numbers in the PDF table of contents, so
-%% that e.g "17.10.13" doesn't protude from its box.
+%% that e.g. "17.10.13" doesn't protude from its box.
 \makeatletter
 % \@dottedtocline{level}{indent_before_number}{width_of_number_box}
 \renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{2.8em}}
