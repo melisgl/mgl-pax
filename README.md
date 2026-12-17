@@ -1073,8 +1073,9 @@ in the context of [Generating Documentation][2c93]).
 
     - This is a `PSEUDO` locative type.
 
-    Refers to a symbol in a non-specific context. Useful for
-    suppressing [Unspecific Autolink][e2a4]ing. For example, if there is a
+    Refers to a name in a non-specific context. Useful for
+    suppressing [Unspecific Autolink][e2a4]ing and warnings when
+    [Specific Link][0361]ing with the [`OR`][c4ae] locative. For example, if there is a
     function called `FOO` then
 
         `FOO`
@@ -1083,8 +1084,8 @@ in the context of [Generating Documentation][2c93]).
 
         [`FOO`][dislocated]
 
-    will not be. With a dislocated locative, `LOCATE` always fails with a
-    `LOCATE-ERROR` condition. Also see [Escaping Autolinking][a270].
+    will not be. With a [`DISLOCATED`][e391] locative, `LOCATE` always succeeds.
+    Also see [Escaping Autolinking][a270].
 
     `DISLOCATED` references do not `RESOLVE`.
 
@@ -1224,29 +1225,70 @@ in the context of [Generating Documentation][2c93]).
           (defmethod macro)
           (call-next-method (go (defmethod macro))))
 
-    The `GO` reference exports the symbol [`CALL-NEXT-METHOD`][6832] and also
+    The `GO` reference above exports the symbol [`CALL-NEXT-METHOD`][6832] and also
     produces a terse redirection message in the documentation.
 
-    `GO` behaves as described below.
+    `RESOLVE`, `ARGLIST`, `DOCSTRING`, [`DOCTITLE`][e619], and `SOURCE-LOCATION` return
+    the corresponding value(s) for the embedded reference.
 
-    - A `GO` reference `RESOLVE`s to what `NAME` with `LOCATIVE` resolves to:
+<a id="x-28MGL-PAX-3AURL-20MGL-PAX-3ALOCATIVE-29"></a>
 
-        ```common-lisp
-        (resolve (dref 'xxx '(go (print function))))
-        ==> #<FUNCTION PRINT>
-        => T
-        ```
+- \[locative\] **URL** *URL-STRING \&KEY TITLE*
 
-    - The `DOCSTRING` of a `GO` reference is `NIL`.
+    - This is a `PSEUDO` locative type.
 
-    - `SOURCE-LOCATION` (thus `M-.`) returns the source location of the
-      embedded reference:
+    This pseudo locative is intended for use in docstrings, in which
+    case it simply links to `URL-STRING`.
 
-        ```common-lisp
-        (equal (source-location (dref 'xxx '(go (print function))))
-               (source-location (dref 'print 'function)))
-        => T
-        ```
+        "[CAR](https://metaspec.dev/f_car.html)"
+
+    is equivalent to
+
+        "[CAR][clhs]"
+
+    if [`*DOCUMENT-HYPERSPEC-ROOT*`][f585] is `"https://metaspec.dev"`.
+
+    `TITLE` is the title (or label) of the link (the stuff that goes
+    between `<a>` and `</a>` in HTML). This is returned by [`DOCTITLE`][e619] on a
+    `URL` `DREF`.
+
+    `URL` is most often used within an [`OR`][c4ae] locative to provide a fallback
+    and it has no `ARGLIST`, `DOCSTRING`, or `SOURCE-LOCATION`.
+
+<a id="x-28OR-20MGL-PAX-3ALOCATIVE-29"></a>
+
+- \[locative\] **OR** *\&REST LOCATIVES*
+
+    - This is a `PSEUDO` locative type.
+
+    This is a fallback mechanism for linking in docstrings.
+    Attempts to look up a definition outside [`DOCUMENT`][432c] calls signal a
+    `LOCATE-ERROR`.
+
+    `LOCATIVES` is a list of locative forms and strings. If a string is
+    encountered, the locative is read from it in the `:KEYWORD`
+    package (with errors ignored).
+
+    The following links to the `FOO` function, or if that's not
+    possible, it links to `lisp.org`:
+
+        [foo][(or function (url "http://lisp.org"))]
+
+    `OR` pairs the name (e.g. `FOO` above) with each of `LOCATIVES` until it
+    finds a name / locative pair that refers to a [possibly linkable][b8d3]
+    definition.
+
+    Tips:
+
+    - Use the [`GO`][58f6] locative to override the name.
+
+    - If a long, unwieldy `OR` link repeats, factor it out with [`NOTE`][e2ae].
+
+    - Put a [`DISLOCATED`][e391] locative at the end of an `OR` to suppress
+      [`UNRESOLVABLE-REFLINK`][64be] warnings.
+
+    `RESOLVE`, `ARGLIST`, `DOCSTRING`, [`DOCTITLE`][e619], and `SOURCE-LOCATION` return
+    the corresponding value(s) for the first match.
 
 <a id="x-28MGL-PAX-3ACLHS-20MGL-PAX-3ALOCATIVE-29"></a>
 
@@ -3029,6 +3071,21 @@ table of contents and navigation links.
     Whether definitions of things other than [`SECTION`][5fac]s
     are allowed to be [linkable][7eb5].
 
+<a id="x-28MGL-PAX-3A-40POSSIBLY-LINKABLE-20MGL-PAX-3AGLOSSARY-TERM-29"></a>
+
+- \[glossary-term\] **possibly linkable**
+
+    A definition is said to be possibly linkable in the context of a
+    currently executing call to [`DOCUMENT`][432c] if
+
+    - we are [`LIVEP`][6093], or
+
+    - the definition identifies an external resource (e.g. it has a
+      [`CLHS`][ed5f]), or
+
+    - the definition is reachable from the `@DOCUMENTABLE` argument of
+      `DOCUMENT` (see also [`*BROWSE-CONTEXT*`][805d]).
+
 <a id="x-28MGL-PAX-3A-40LINKABLE-20MGL-PAX-3AGLOSSARY-TERM-29"></a>
 
 - \[glossary-term\] **linkable**
@@ -3048,9 +3105,9 @@ table of contents and navigation links.
     - D is an external definition ([`CLHS`][ed5f] or denotes a
       [`GLOSSARY-TERM`][8251] with a [`URL`][8ece]), or
 
-    - D's page is C, or
+    - D has a page and it's C, or
 
-    - D's page is relativizable to C.
+    - D has a page that's relativizable to C.
 
     In the above, *D's page* is the last of the pages in the
     [`DOCUMENTABLE`][0702] to which D's documentation is written (see `:OBJECTS` in
@@ -6069,6 +6126,8 @@ they are presented.
 
 [b89a]: #x-28MGL-PAX-3A-40CODIFIABLE-20MGL-PAX-3AGLOSSARY-TERM-29 "codifiable"
 
+[b8d3]: #x-28MGL-PAX-3A-40POSSIBLY-LINKABLE-20MGL-PAX-3AGLOSSARY-TERM-29 "possibly linkable"
+
 [b93c]: http://www.lispworks.com/documentation/HyperSpec/Body/t_string.htm "STRING (MGL-PAX:CLHS CLASS)"
 
 [ba76]: #x-28MGL-PAX-3A-2ADOCUMENT-INDEX-FORMATS-2A-20VARIABLE-29 "MGL-PAX:*DOCUMENT-INDEX-FORMATS* VARIABLE"
@@ -6104,6 +6163,8 @@ they are presented.
 [c434]: #x-28MGL-PAX-3A-40BROWSING-WITH-OTHER-BROWSERS-20MGL-PAX-3ASECTION-29 "Browsing with Other Browsers"
 
 [c4a3]: http://www.lispworks.com/documentation/HyperSpec/Body/f_sin_c.htm "COS (MGL-PAX:CLHS FUNCTION)"
+
+[c4ae]: #x-28OR-20MGL-PAX-3ALOCATIVE-29 "OR MGL-PAX:LOCATIVE"
 
 [c4ce]: #x-28MGL-PAX-3A-40EXTENSION-API-20MGL-PAX-3ASECTION-29 "Writing Extensions"
 

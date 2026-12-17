@@ -817,8 +817,9 @@ in the context of Generating Documentation).
 
     - This is a PSEUDO locative type.
 
-    Refers to a symbol in a non-specific context. Useful for
-    suppressing Unspecific Autolinking. For example, if there is a
+    Refers to a name in a non-specific context. Useful for
+    suppressing Unspecific Autolinking and warnings when
+    Specific Linking with the OR locative. For example, if there is a
     function called FOO then
 
         `FOO`
@@ -827,8 +828,8 @@ in the context of Generating Documentation).
 
         [`FOO`][dislocated]
 
-    will not be. With a dislocated locative, LOCATE always fails with a
-    LOCATE-ERROR condition. Also see Escaping Autolinking.
+    will not be. With a DISLOCATED locative, LOCATE always succeeds.
+    Also see Escaping Autolinking.
 
     DISLOCATED references do not RESOLVE.
 
@@ -952,25 +953,66 @@ in the context of Generating Documentation).
           (defmethod macro)
           (call-next-method (go (defmethod macro))))
 
-    The GO reference exports the symbol CALL-NEXT-METHOD and also
+    The GO reference above exports the symbol CALL-NEXT-METHOD and also
     produces a terse redirection message in the documentation.
 
-    GO behaves as described below.
+    RESOLVE, ARGLIST, DOCSTRING, DOCTITLE, and SOURCE-LOCATION return
+    the corresponding value(s) for the embedded reference.
 
-    - A GO reference RESOLVEs to what NAME with LOCATIVE resolves to:
+- [locative] URL URL-STRING &KEY TITLE
 
-            (resolve (dref 'xxx '(go (print function))))
-            ==> #<FUNCTION PRINT>
-            => T
+    - This is a PSEUDO locative type.
 
-    - The DOCSTRING of a GO reference is NIL.
+    This pseudo locative is intended for use in docstrings, in which
+    case it simply links to URL-STRING.
 
-    - SOURCE-LOCATION (thus M-.) returns the source location of the
-      embedded reference:
+        "[CAR](https://metaspec.dev/f_car.html)"
 
-            (equal (source-location (dref 'xxx '(go (print function))))
-                   (source-location (dref 'print 'function)))
-            => T
+    is equivalent to
+
+        "[CAR][clhs]"
+
+    if *DOCUMENT-HYPERSPEC-ROOT* is "https://metaspec.dev".
+
+    TITLE is the title (or label) of the link (the stuff that goes
+    between <a> and </a> in HTML). This is returned by DOCTITLE on a
+    URL DREF.
+
+    URL is most often used within an OR locative to provide a fallback
+    and it has no ARGLIST, DOCSTRING, or SOURCE-LOCATION.
+
+- [locative] OR &REST LOCATIVES
+
+    - This is a PSEUDO locative type.
+
+    This is a fallback mechanism for linking in docstrings.
+    Attempts to look up a definition outside DOCUMENT calls signal a
+    LOCATE-ERROR.
+
+    LOCATIVES is a list of locative forms and strings. If a string is
+    encountered, the locative is read from it in the :KEYWORD
+    package (with errors ignored).
+
+    The following links to the FOO function, or if that's not
+    possible, it links to lisp.org:
+
+        [foo][(or function (url "http://lisp.org"))]
+
+    OR pairs the name (e.g. FOO above) with each of LOCATIVES until it
+    finds a name / locative pair that refers to a possibly linkable
+    definition.
+
+    Tips:
+
+    - Use the GO locative to override the name.
+
+    - If a long, unwieldy OR link repeats, factor it out with NOTE.
+
+    - Put a DISLOCATED locative at the end of an OR to suppress
+      UNRESOLVABLE-REFLINK warnings.
+
+    RESOLVE, ARGLIST, DOCSTRING, DOCTITLE, and SOURCE-LOCATION return
+    the corresponding value(s) for the first match.
 
 - [locative] CLHS &OPTIONAL NESTED-LOCATIVE
 
@@ -2585,6 +2627,19 @@ table of contents and navigation links.
     Whether definitions of things other than SECTIONs
     are allowed to be linkable.
 
+- [glossary-term] possibly linkable
+
+    A definition is said to be possibly linkable in the context of a
+    currently executing call to DOCUMENT if
+
+    - we are LIVEP, or
+
+    - the definition identifies an external resource (e.g. it has a
+      CLHS), or
+
+    - the definition is reachable from the @DOCUMENTABLE argument of
+      DOCUMENT (see also *BROWSE-CONTEXT*).
+
 - [glossary-term] linkable
 
     When a reference is encountered to definition D
@@ -2602,9 +2657,9 @@ table of contents and navigation links.
     - D is an external definition (CLHS or denotes a
       GLOSSARY-TERM with a URL), or
 
-    - D's page is C, or
+    - D has a page and it's C, or
 
-    - D's page is relativizable to C.
+    - D has a page that's relativizable to C.
 
     In the above, D's page is the last of the pages in the
     DOCUMENTABLE to which D's documentation is written (see :OBJECTS in

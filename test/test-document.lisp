@@ -126,6 +126,7 @@
   (test-glossary-term)
   (test-go)
   (test-url)
+  (test-or)
   (test-docstring)
   (test-include)
   (test-clhs)
@@ -1726,8 +1727,8 @@ docstring</li>
 
 (deftest test-go ()
   (let ((p (dref 'print 'function))
-        (g1 (dref:dref nil '(go (print function))))
-        (g2 (dref:dref nil '(go (nil (go (print function)))))))
+        (g1 (dref nil '(go (print function))))
+        (g2 (dref nil '(go (nil (go (print function)))))))
     (with-failure-expected ((alexandria:featurep :clisp))
       (is (equal (multiple-value-list (arglist p))
                  (multiple-value-list (arglist g1))))
@@ -1752,7 +1753,10 @@ docstring</li>
   (check-head "XXX `(go (3.4.1 clhs))`" "[`XXX`][4336] `(go (3.4.1 clhs))`")
   (check-head "&KEY `(go (1 clhs))`" "[`&KEY`][81be] `(go (1 clhs))`")
   (with-test ("accidental GO with no arguments")
-    (check-head "PRINT go" "[`PRINT`][d451] go")))
+    (check-head "PRINT go" "[`PRINT`][d451] go"))
+  (with-test ("nested go")
+    (is (equal (docstring (dref 'foo '(go (bar (go (foo2 function))))))
+               "FOO2 has args [OOK][] and X."))))
 
 (deftest test-url ()
   (check-document "[CAR][(url \"http://xxx\" :title \"a-title\")]"
@@ -1760,6 +1764,35 @@ docstring</li>
 
 [9990]: http://xxx \"a-title\"
 "))
+
+(deftest test-or ()
+  (signals (locate-error :pred "only meaningful in docstrings")
+    (dref 'print '(or function)))
+  (check-document
+   "[CAR][(or function (url \"http://xxx\" :title \"a-title\"))]"
+   "[a-title][9990]
+
+[9990]: http://xxx \"a-title\"
+")
+  (check-document
+   "[CAR][(or (clhs function) (url \"http://xxx\" :title \"a-title\"))]"
+   "[`CAR`][d5a2]
+
+[d5a2]: CLHS/Body/f_car_c.htm \"CAR (MGL-PAX:CLHS FUNCTION)\"
+")
+  (check-document "[CAR][(or (url \"http://xxx\" :title \"a-title\") function)]"
+                  "[a-title][9990]
+
+[9990]: http://xxx \"a-title\"
+")
+  (check-head "[CAR][(or)]" "`CAR`" :warnings 1)
+  (check-head "[CAR][(or dislocated)]" "`CAR`")
+  (with-test ("nested or")
+    (check-head "[print][(or (clhs function))]" "[print][d451]")
+    (check-head "[print][(or (or (or (clhs function))))]" "[print][d451]")
+    (check-head "[car][(or (go (print (clhs function))))]" "[car][d451]"))
+  (with-test ("string locative")
+    (check-head "[print][(or \"(pax:clhs cl:function)\")]" "[print][d451]")))
 
 (deftest test-docstring ()
   (check-head "[BAR CONSTANT][docstring]" "`BAR` is not a link.")

@@ -31,7 +31,7 @@
    ("alexandria" . "read-stream-content-into-string")
    ("alexandria" . "starts-with") ("alexandria" . "starts-with-subseq")
    ("alexandria" . "when-let") ("alexandria" . "with-gensyms")
-   ("common-lisp" . "go"))
+   ("common-lisp" . "go") ("common-lisp" . "or"))
  "mgl-pax")
 
 (autoload::export*
@@ -64,7 +64,7 @@
    "exportable-reference-p" "glossary-term" "glossary-term-name"
    "glossary-term-title" "glossary-term-url" "go" "home-section" "include"
    "install-pax-elisp" "livep" "locative" "macro" "make-git-source-uri-fn"
-   "make-github-source-uri-fn" "make-pax-eval-url" "note" "output-label"
+   "make-github-source-uri-fn" "make-pax-eval-url" "note" "or" "output-label"
    "output-reflink" "prin1-to-markdown" "reader" "register-doc-in-pax-world"
    "section" "section-entries" "section-name" "section-package"
    "section-readtable" "section-title" "squeeze-whitespace"

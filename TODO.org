@@ -18,8 +18,8 @@ The API is Markdown. This is all that docstrings have. There is no
 reason to have anything beyond what MGL-PAX::@EXTENDING-DOCUMENT
 currently offers.
 ** MAYBE support external links
-This is partially done. There is CLHS and there are glossary terms
-with URLs. See EXTERNAL-DREF-P and co.
+This is partially done. The related locatives are CLHS, GLOSSARY-TERM
+(with :URL), and URL. See EXTERNAL-DREF-P and co.
 ** MAYBE link to MOP
 ** MAYBE pretty print lambda-lists (including default values)
 and values of variables. Unfortunately, there seems to be no way to
@@ -65,57 +65,15 @@ This is doable when printing symbols directly, but not so easy when
 the symbol is in a list or similar, so consistency would be a problem.
 If anywhere, this belongs in the Lisp.
 ** MAYBE always replace titles but follow the link suppression rules?
-** TODO documentation conditional on live/offline
-Note that :SPLICE handles some of this.
+** TODO dynamically generated notes (or pax-macros)
+Note that :SPLICE handles dynamic content on the section level.
+Linking with OR handles linking fallbacks.
 
-E.g. in DREF::@LOCATIVE-TYPE, we could link to the apropos page
-linking all locatives in the running lisp, which makes no sense in
+But it would be nice in e.g. DREF::@LOCATIVE-TYPE to the apropos page
+listing all locatives in the running lisp, which makes no sense in
 offline documentation.
 
-Maybe this is a special case of dynamically generated documentation.
-Or related to [[support external links]].
-
 This would come in handy in the SBCL documentation as well.
-
-Or maybe this is better thought of as a fallback to an external link
-if not being documented: [ironclad][asdf:system] is a broken link if
-ironclad is not loaded (live doc) or not being documented (offline).
-
-Introduce the OR locative.
-
-Fallback:
-
-    [ironclad][(or asdf:system (url "<http://...>"))]
-
-No linking if undefined:
-
-    [ironclad][(or asdf:system nil)]
-
-One could define
-
-    (note /ironclad "[ironclad][(or asdf:system (url "<http://...>"))]")
-
-if this occurs many times. The URL may just be (LAMBDA :DOCSTRING
-"http://..."). Also, this works only if the full locative is readable:
-if the locative itself references an undefined package, then it won't.
-
-This is very manual though and won't work well for more than a handful
-of links. We could instead do this:
-
-    (define-fallback "ironclad:.*" (name-as-string locative)
-      ... compute external url ...)
-
-More in the spirit of DRef, we could register all ironclad definitions
-as pseudo definition, much like the CLHS stuff. Alas, that requires
-knowing what the definitions are, so it's probably best to keep links
-to optionally present stuff sparse.
-
-Maybe even
-
-    (define-pax-macro /ironclad ()
-      (if (linkable-string-ref-p "ironclad" "asdf:system")
-          "[ironclad][asdf:system]"
-          "http://"))
 ** MAYBE 40ants asdf-system-relative images?
 https://github.com/40ants/doc/commit/4ae22efa20a4a2117da9dd8e96c1117458904d73
 ** MAYBE support generating cross-linked READMEs easily

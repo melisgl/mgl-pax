@@ -22,4 +22,5 @@
   (docstring locative)
   (go locative)
   (url locative)
+  (or locative)
   (clhs locative))

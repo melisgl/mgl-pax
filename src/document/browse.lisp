@@ -553,7 +553,7 @@
 
 ;;; E.g. "pax:foo function"
 (defun document-for-emacs/reference (reference output)
-  (let ((reference (replace-go-target reference)))
+  (let ((reference (resolve-redirect reference)))
     (if-let (external-reference (open-reference-if-external reference))
       (external-dref-url external-reference)
       (let ((url (format nil "pax:~A" (urlencode (dref-to-anchor reference)))))
@@ -741,7 +741,7 @@
       (document/live/file
        filename (cons (format nil "## Disambiguation for [~A][pax:dislocated]"
                               (escape-markdown title))
-                      (sort-references (replace-go-targets references)))
+                      (sort-references (resolve-redirects references)))
        :title title)
       filename)))
 

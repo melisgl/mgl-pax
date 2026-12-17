@@ -282,8 +282,8 @@
 ;;; documented. In case the same definition is documented on multiple
 ;;; pages, links will target the last such page.
 ;;;
-;;; FIND-TARGET may add more TARGETs in the second pass for
-;;; *DOCUMENT-OPEN-LINKING* and CLHS definitions.
+;;; FIND-TARGET may add more TARGETs in the second pass when LIVEP and
+;;; for CLHS definitions.
 (defvar *targets*)
 
 (declaim (inline set-target))
@@ -322,7 +322,7 @@
                                     (clhs-target dref)))
           (set-target key clhs-target)))))
 
-;;; Create a "pax:" TARGET (null TARGET-PAGE) if open-linking
+;;; Create a "pax:" TARGET (null TARGET-PAGE) if open-linking.
 (defun maybe-add-pax-target (key dref)
   (when (or (livep)
             ;; Under the following conditions, we `fake' a PAX target,
@@ -1954,6 +1954,7 @@
 
 (defsection @filtering-links (:title "Filtering Links")
   (*document-link-code* variable)
+  (@possibly-linkable glossary-term)
   ;; FIXME: This is misplaced as it applies to sections as well. Maybe
   ;; *DOCUMENT-LINK-SECTIONS* belongs here.
   (@linkable glossary-term)
@@ -1995,8 +1996,8 @@
   - we are @BROWSING-LIVE-DOCUMENTATION, or
   - D is an external definition ([CLHS][locative] or denotes a
     [GLOSSARY-TERM][class] with a [URL][define-glossary-term]), or
-  - D's page is C, or
-  - D's page is relativizable to C.
+  - D has a page and it's C, or
+  - D has a page that's relativizable to C.
 
   In the above, _D's page_ is the last of the pages in the
   @DOCUMENTABLE to which D's documentation is written (see :OBJECTS in
@@ -2006,7 +2007,7 @@
 
 ;;; See if we are allowed to link to DREF and that we know how to.
 (defun linkable-dref-p (dref &key page)
-  (let ((dref (replace-go-target dref)))
+  (let ((dref (resolve-redirect dref)))
     (and (if (typep dref 'section-dref)
              *document-link-sections*
              *document-link-code*)
@@ -2041,6 +2042,26 @@
                                   collect target)
                           :key #'target-dref))
 
+(define-glossary-term @possibly-linkable (:title "possibly linkable")
+  "A definition is said to be possibly linkable in the context of a
+  currently executing call to DOCUMENT if
+
+  - we are LIVEP, or
+
+  - the definition identifies an external resource (e.g. it has a
+    [CLHS][locative]), or
+
+  - the definition is reachable from the @DOCUMENTABLE argument of
+    DOCUMENT (see also *BROWSE-CONTEXT*).")
+
+(defun possibly-linkable-p (dref)
+  (and (boundp '*targets*)
+       (let ((dref (resolve-redirect dref)))
+         (or (livep)
+             (external-dref-p dref)
+             (typep dref 'dislocated-dref)
+             (get-target (dref-ht-key dref))))))
+
 (defsection @specific-link (:title "Specific Link")
   """Specific links are those @REFLINKs and @AUTOLINKs that have a
   single DREF::@LOCATIVE and therefore at most a single matching
@@ -2056,15 +2077,17 @@
 ;;; is not predictable (consider PAX World and the value of
 ;;; *DOCUMENT-LINK-TO-HYPERSPEC*).
 (defun specific-link-dref (name locative)
-  (if (member (locative-type locative) '(dislocated argument))
+  (if (eq (locative-type locative) 'argument)
       (xref name 'dislocated)
-      (substitute-clhs-for-missing-standard-definition
-       (dref name locative nil) name locative)))
+      (let ((dref (dref name locative nil)))
+        (when dref
+          (setq dref (resolve-redirect dref)))
+        (substitute-clhs-for-missing-standard-definition dref name locative))))
 
 (defun dref-to-targets/specific (dref)
   (drefs-to-targets
    (maybe-filter-clhs-drefs
-    (replace-go-targets (list dref)))))
+    (resolve-redirects (list dref)))))
 
 (defsection @unspecific-link (:title "Unspecific Link")
   """Unspecific links are those @REFLINKs and @AUTOLINKs that do not
@@ -2111,15 +2134,16 @@
     (drefs-to-targets
      (filter-locative-drefs
       (maybe-filter-clhs-drefs
-       (replace-go-targets drefs)))))))
+       (resolve-redirects drefs)))))))
 
-(defun replace-go-targets (drefs)
-  (mapcar #'replace-go-target drefs))
+(defun resolve-redirects (drefs)
+  (mapcar #'resolve-redirect drefs))
 
-(defun replace-go-target (dref)
-  (if (eq (xref-locative-type dref) 'go)
-      (go-target-dref dref)
-      dref))
+(defun resolve-redirect (dref)
+  (typecase dref
+    (go-dref (resolve-redirect (go-target-dref dref)))
+    (or-dref (resolve-redirect (or-target-dref dref)))
+    (t dref)))
 
 (defun filter-string-based-drefs (drefs)
   "Definitions that are not symbol-based (i.e. whose DREF-NAME

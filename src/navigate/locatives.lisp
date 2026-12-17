@@ -197,29 +197,11 @@
         (defmethod macro)
         (call-next-method (go (defmethod macro))))
 
-  The GO reference exports the symbol CALL-NEXT-METHOD and also
+  The GO reference above exports the symbol CALL-NEXT-METHOD and also
   produces a terse redirection message in the documentation.
 
-  GO behaves as described below.
-
-  - A GO reference RESOLVEs to what NAME with LOCATIVE resolves to:
-
-      ```cl-transcript (:dynenv pax-std-env)
-      (resolve (dref 'xxx '(go (print function))))
-      ==> #<FUNCTION PRINT>
-      => T
-      ```
-
-  - The DOCSTRING of a GO reference is NIL.
-
-  - SOURCE-LOCATION (thus `\\M-.`) returns the source location of the
-    embedded reference:
-
-      ```cl-transcript
-      (equal (source-location (dref 'xxx '(go (print function))))
-             (source-location (dref 'print 'function)))
-      => T
-      ```"""
+  RESOLVE, ARGLIST, DOCSTRING, DOCTITLE, and SOURCE-LOCATION return
+  the corresponding value(s) for the embedded reference."""
   (defclass go-dref ()
     ((target-dref :initarg :target-dref :reader go-target-dref))))
 
@@ -231,24 +213,24 @@
                                      ,(dref-locative go-dref)))
                      :target-dref go-dref))))
 
-(defun go-embedded-dref (go-dref)
-  (apply #'dref (first (dref-locative-args go-dref))))
-
 ;;; Delegate all known extension methods. For GO definitions to
 ;;; automatically work with other operations, another approach would
 ;;; be needed.
 
 (defmethod resolve* ((dref go-dref))
-  (resolve* (go-embedded-dref dref)))
+  (resolve* (go-target-dref dref)))
 
 (defmethod arglist* ((dref go-dref))
-  (arglist* (go-embedded-dref dref)))
+  (arglist* (go-target-dref dref)))
 
 (defmethod docstring* ((dref go-dref))
-  (docstring* (go-embedded-dref dref)))
+  (docstring* (go-target-dref dref)))
+
+(defmethod doctitle* ((dref go-dref))
+  (doctitle* (go-target-dref dref)))
 
 (defmethod source-location* ((dref go-dref))
-  (source-location (go-embedded-dref dref)))
+  (source-location (go-target-dref dref)))
 
 
 ;;;; URL locative
@@ -266,7 +248,7 @@
   if *DOCUMENT-HYPERSPEC-ROOT* is `"https://metaspec.dev"`.
 
   TITLE is the title (or label) of the link (the stuff that goes
-  between `<a>` and `</a>` in HTML). This is return by DOCTITLE on an
+  between `<a>` and `</a>` in HTML). This is returned by DOCTITLE on a
   URL DREF.
 
   URL is most often used within an OR locative to provide a fallback
@@ -281,11 +263,86 @@
     title))
 
 
+;;;;; OR locative
+
+(define-pseudo-locative-type (or &rest locatives) ()
+  """This is a fallback mechanism for linking in docstrings.
+  Attempts to look up a definition outside DOCUMENT calls signal a
+  LOCATE-ERROR.
+
+  LOCATIVES is a list of locative forms and strings. If a string is
+  encountered, the locative is read from it in the :KEYWORD
+  package (with errors ignored).
+
+  The following links to the `FOO` function, or if that's not
+  possible, it links to `lisp.org`:
+
+      [foo][(or function (url "http://lisp.org"))]
+
+  OR pairs the name (e.g. `FOO` above) with each of LOCATIVES until it
+  finds a name / locative pair that refers to a @POSSIBLY-LINKABLE
+  definition.
+
+  Tips:
+
+  - Use the GO locative to override the name.
+
+  - If a long, unwieldy OR link repeats, factor it out with NOTE.
+
+  - Put a DISLOCATED locative at the end of an OR to suppress
+    UNRESOLVABLE-REFLINK warnings.
+
+  RESOLVE, ARGLIST, DOCSTRING, DOCTITLE, and SOURCE-LOCATION return
+  the corresponding value(s) for the first match."""
+  (defclass or-dref ()
+    ((target-dref :initarg :target-dref :reader or-target-dref))))
+
+(declaim (ftype function possibly-linkable-p))
+
+(define-lookup or (name locative-args)
+  (unless (boundp '*targets*)
+    (locate-error "The ~S locative is only meaningful in docstrings." 'or))
+  (dolist (arg locative-args (locate-error))
+    (let ((locative (if (stringp arg)
+                        (read-or-clause arg)
+                        arg)))
+      (let ((or-dref (dref name locative nil)))
+        (when (and or-dref (possibly-linkable-p or-dref))
+          (return (make-instance 'or-dref :name name
+                                 :locative `(or ,@locative-args)
+                                 :target-dref or-dref)))))))
+
+(defun read-or-clause (string)
+  (with-standard-io-syntax*
+    (let ((*package* (find-package :keyword)))
+      (ignore-errors (read-from-string string)))))
+
+;;; Delegate all known extension methods. For OR definitions to
+;;; automatically work with other operations, another approach would
+;;; be needed.
+
+(defmethod resolve* ((dref or-dref))
+  (resolve* (or-target-dref dref)))
+
+(defmethod arglist* ((dref or-dref))
+  (arglist* (or-target-dref dref)))
+
+(defmethod docstring* ((dref or-dref))
+  (docstring* (or-target-dref dref)))
+
+(defmethod doctitle* ((dref or-dref))
+  (doctitle* (or-target-dref dref)))
+
+(defmethod source-location* ((dref or-dref))
+  (source-location (or-target-dref dref)))
+
+
 ;;;; DISLOCATED locative
 
 (define-pseudo-locative-type dislocated ()
-  "Refers to a symbol in a non-specific context. Useful for
-  suppressing @UNSPECIFIC-AUTOLINKing. For example, if there is a
+  "Refers to a name in a non-specific context. Useful for
+  suppressing @UNSPECIFIC-AUTOLINKing and warnings when
+  @SPECIFIC-LINKing with the OR locative. For example, if there is a
   function called `FOO` then
 
       `FOO`
@@ -294,14 +351,19 @@
 
       [`FOO`][dislocated]
 
-  will not be. With a dislocated locative, LOCATE always fails with a
-  LOCATE-ERROR condition. Also see @ESCAPING-AUTOLINKING.
+  will not be. With a DISLOCATED locative, LOCATE always succeeds.
+  Also see @ESCAPING-AUTOLINKING.
 
   DISLOCATED references do not RESOLVE.")
 
-(define-lookup dislocated (symbol locative-args)
-  (declare (ignorable symbol))
-  (locate-error "~S can never be located." 'dislocated))
+(define-lookup dislocated (name locative-args)
+  (make-instance 'dislocated-dref :name name :locative 'dislocated))
+
+(defmethod map-definitions-of-name (fn name (locative-type (eql 'dislocated)))
+  (declare (ignorable fn name)))
+
+(defmethod map-definitions-of-type (fn (locative-type (eql 'dislocated)))
+  (declare (ignorable fn)))
 
 
 ;;;; ARGUMENT locative
