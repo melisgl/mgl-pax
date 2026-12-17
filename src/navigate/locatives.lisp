@@ -251,6 +251,36 @@
   (source-location (go-embedded-dref dref)))
 
 
+;;;; URL locative
+
+(define-pseudo-locative-type (url url-string &key title) ()
+  """This pseudo locative is intended for use in docstrings, in which
+  case it simply links to URL-STRING.
+
+      "[CAR](https://metaspec.dev/f_car.html)"
+
+  is equivalent to
+
+      "[CAR][clhs]"
+
+  if *DOCUMENT-HYPERSPEC-ROOT* is `"https://metaspec.dev"`.
+
+  TITLE is the title (or label) of the link (the stuff that goes
+  between `<a>` and `</a>` in HTML). This is return by DOCTITLE on an
+  URL DREF.
+
+  URL is most often used within an OR locative to provide a fallback
+  and it has no ARGLIST, DOCSTRING, or SOURCE-LOCATION.""")
+
+(define-lookup url (name locative-args)
+  (make-instance 'url-dref :name name :locative `(url ,@locative-args)))
+
+(defmethod doctitle* ((dref url-dref))
+  (destructuring-bind (url-string &key title) (dref-locative-args dref)
+    (declare (ignore url-string))
+    title))
+
+
 ;;;; DISLOCATED locative
 
 (define-pseudo-locative-type dislocated ()

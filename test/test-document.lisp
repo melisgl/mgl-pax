@@ -125,6 +125,7 @@
   (test-section)
   (test-glossary-term)
   (test-go)
+  (test-url)
   (test-docstring)
   (test-include)
   (test-clhs)
@@ -1752,6 +1753,13 @@ docstring</li>
   (check-head "&KEY `(go (1 clhs))`" "[`&KEY`][81be] `(go (1 clhs))`")
   (with-test ("accidental GO with no arguments")
     (check-head "PRINT go" "[`PRINT`][d451] go")))
+
+(deftest test-url ()
+  (check-document "[CAR][(url \"http://xxx\" :title \"a-title\")]"
+                  "[a-title][9990]
+
+[9990]: http://xxx \"a-title\"
+"))
 
 (deftest test-docstring ()
   (check-head "[BAR CONSTANT][docstring]" "`BAR` is not a link.")

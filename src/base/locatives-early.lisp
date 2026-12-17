@@ -21,4 +21,5 @@
   (include locative)
   (docstring locative)
   (go locative)
+  (url locative)
   (clhs locative))

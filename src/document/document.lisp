@@ -2931,7 +2931,9 @@
         (find-clhs-url dref))
       (when (typep dref 'glossary-term-dref)
         (when-let (glossary-term (resolve dref nil))
-          (glossary-term-url glossary-term)))))
+          (glossary-term-url glossary-term)))
+      (when (typep dref 'url-dref)
+        (first (dref-locative-args dref)))))
 
 (defun external-dref-p (dref)
   (external-dref-url dref))

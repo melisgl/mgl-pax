@@ -73,7 +73,7 @@
    "transcription-output-consistency-error"
    "transcription-values-consistency-error" "unknown" "unresolvable-reflink"
    "update-asdf-system-html-docs" "update-asdf-system-readmes"
-   "update-pax-world" "with-dislocated-names" "with-heading" "writer")
+   "update-pax-world" "url" "with-dislocated-names" "with-heading" "writer")
  "mgl-pax")
 
 (autoload::foreshadow-defvar
