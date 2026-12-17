@@ -257,6 +257,12 @@
 (define-lookup url (name locative-args)
   (make-instance 'url-dref :name name :locative `(url ,@locative-args)))
 
+(defmethod map-definitions-of-name (fn name (locative-type (eql 'url)))
+  (declare (ignorable fn name)))
+
+(defmethod map-definitions-of-type (fn (locative-type (eql 'url)))
+  (declare (ignorable fn)))
+
 (defmethod doctitle* ((dref url-dref))
   (destructuring-bind (url-string &key title) (dref-locative-args dref)
     (declare (ignore url-string))
@@ -316,6 +322,12 @@
   (with-standard-io-syntax*
     (let ((*package* (find-package :keyword)))
       (ignore-errors (read-from-string string)))))
+
+(defmethod map-definitions-of-name (fn name (locative-type (eql 'or)))
+  (declare (ignorable fn name)))
+
+(defmethod map-definitions-of-type (fn (locative-type (eql 'or)))
+  (declare (ignorable fn)))
 
 ;;; Delegate all known extension methods. For OR definitions to
 ;;; automatically work with other operations, another approach would
