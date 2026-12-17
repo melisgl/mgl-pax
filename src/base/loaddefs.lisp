@@ -696,6 +696,18 @@
  :arglist "(dref:dref stream)")
 
 (autoload:autoload
+ mgl-pax:browsingp
+ "mgl-pax/document"
+ :arglist "nil"
+ :docstring "Whether we are @BROWSING-LIVE-DOCUMENTATION.
+  Useful when @EXTENDING-DOCUMENT or dynamically generating
+  documentation with DEFSECTION's :SPLICE.
+
+  When this is true and *BROWSE-CONTEXT* is NIL, all definitions
+  present in the running Lisp are @LINKABLE, and they are linked to
+  with magic `pax:` URLs.")
+
+(autoload:autoload
  mgl-pax:delete-comments
  "mgl-pax/transcribe"
  :arglist "(string &key (mgl-pax::pattern \";\"))"
@@ -895,6 +907,16 @@
   intended home section of a definition among multiple containing
   sections with high probability. However, for names which are not
   symbols, there is no package system to take advantage of.")
+
+(autoload:autoload
+ mgl-pax:livep
+ "mgl-pax/document"
+ :arglist "nil"
+ :docstring "User-defined dynamically generated content is advised to
+  be guarded by LIVEP. This way, setting *BROWSE-CONTEXT* can serve
+  its purpose.
+
+  This is (AND (BROWSINGP) (NULL *BROWSE-CONTEXT*)).")
 
 (autoload:autoload
  mgl-pax:prin1-to-markdown

@@ -93,7 +93,7 @@
 
 (defvar *browsing* nil)
 
-(defun browsingp ()
+(defun/auto browsingp ()
   """Whether we are @BROWSING-LIVE-DOCUMENTATION.
   Useful when @EXTENDING-DOCUMENT or dynamically generating
   documentation with DEFSECTION's :SPLICE.
@@ -486,7 +486,7 @@
     (let ((*print-readably* nil))
       (prin1-to-string form))))
 
-(defun livep ()
+(defun/auto livep ()
   """User-defined dynamically generated content is advised to
   be guarded by LIVEP. This way, setting *BROWSE-CONTEXT* can serve
   its purpose.

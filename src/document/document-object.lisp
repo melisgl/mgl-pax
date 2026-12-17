@@ -414,8 +414,6 @@
 
 (declaim (ftype function maybe-add-targets-for-live-definitions))
 
-(declaim (ftype function browsingp livep))
-
 (defmacro documenting-section ((section stream) &body body)
   (with-gensyms (same-package)
     (once-only (section)
