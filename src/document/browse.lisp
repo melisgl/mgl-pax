@@ -159,10 +159,10 @@
                  (when (typep dref 'section-dref)
                    (dolist (entry (section-entries (resolve dref)))
                      (when-let (child (and (typep entry 'xref)
-                                           (locate entry nil)))
+                                           (locate-or-docover entry nil)))
                        (recurse child (1+ level))))))))
       (map-documentable (lambda (object)
-                          (when-let (dref (locate object nil))
+                          (when-let (dref (locate-or-docover object nil))
                             (recurse dref 0)))
                         documentable))
     (hash-table-values ht)))
@@ -514,11 +514,13 @@
                  ;; DREF-TO-PAX-URL, NAME-TO-PAX-URL) (e.g. for open
                  ;; linking or CURRENT-DEFINITION-PAX-URL-FOR-EMACS),
                  ;; properly parsing names with spaces, colons and all
-                 ;; kind of funny characters.
+                 ;; kinds of funny characters.
                  (ignore-errors (definitions-for-pax-url-path path))
                  ;; These follow @PARSING so that `mgl-pax-document'
                  ;; either with defaulting or prompting works
-                 ;; similarly to @NAVIGATION and @LINKING.
+                 ;; similarly to @NAVIGATION and @LINKING. We can end
+                 ;; up on this branch e.g. when mgl-pax-document is
+                 ;; called non-interactively.
                  (ensure-list (parse-dref path))
                  (parse-definitions* path))))
     (cond ((endp drefs)
@@ -553,7 +555,7 @@
 
 ;;; E.g. "pax:foo function"
 (defun document-for-emacs/reference (reference output)
-  (let ((reference (resolve-redirect reference)))
+  (let ((reference (redirect reference)))
     (if-let (external-reference (open-reference-if-external reference))
       (external-dref-url external-reference)
       (let ((url (format nil "pax:~A" (urlencode (dref-to-anchor reference)))))

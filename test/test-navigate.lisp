@@ -273,7 +273,8 @@
     (/in-2 note (note /in-2)
            ,@(when (or (not (alexandria:featurep :sbcl))
                        #+sbcl (not (eq (backend) :swank)))
-               '((defun fn-with-inside-note))))))
+               '((defun fn-with-inside-note))))
+    (docover-xxx (docover function) (define-docover (docover-xxx function)))))
 
 (deftest test-navigation-to-source ()
   (let ((*package* (find-package :mgl-pax-test)))

@@ -280,6 +280,9 @@
 
 (defmethod exportable-locative-type-p ((locative-type (eql 'include)))
   nil)
+
+(defmethod exportable-locative-type-p ((locative-type (eql 'docover)))
+  nil)
 
 
 (defclass glossary-term ()

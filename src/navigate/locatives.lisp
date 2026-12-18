@@ -203,34 +203,32 @@
   RESOLVE, ARGLIST, DOCSTRING, DOCTITLE, and SOURCE-LOCATION return
   the corresponding value(s) for the embedded reference."""
   (defclass go-dref ()
-    ((target-dref :initarg :target-dref :reader go-target-dref))))
+    ((redirect :initarg :redirect :reader redirect*))))
 
 (define-lookup go (name locative-args)
   (destructuring-bind ((go-name go-locative)) locative-args
-    (let ((go-dref (dref go-name go-locative)))
-      (make-instance 'go-dref :name name
-                     :locative `(go (,(dref-name go-dref)
-                                     ,(dref-locative go-dref)))
-                     :target-dref go-dref))))
+    (make-instance 'go-dref :name name
+                   :locative `(go (,go-name ,go-locative))
+                   :redirect (dref go-name go-locative))))
 
 ;;; Delegate all known extension methods. For GO definitions to
 ;;; automatically work with other operations, another approach would
 ;;; be needed.
 
 (defmethod resolve* ((dref go-dref))
-  (resolve* (go-target-dref dref)))
+  (resolve* (redirect* dref)))
 
 (defmethod arglist* ((dref go-dref))
-  (arglist* (go-target-dref dref)))
+  (arglist* (redirect* dref)))
 
 (defmethod docstring* ((dref go-dref))
-  (docstring* (go-target-dref dref)))
+  (docstring* (redirect* dref)))
 
 (defmethod doctitle* ((dref go-dref))
-  (doctitle* (go-target-dref dref)))
+  (doctitle* (redirect* dref)))
 
 (defmethod source-location* ((dref go-dref))
-  (source-location (go-target-dref dref)))
+  (source-location (redirect* dref)))
 
 
 ;;;; URL locative
@@ -301,7 +299,7 @@
   RESOLVE, ARGLIST, DOCSTRING, DOCTITLE, and SOURCE-LOCATION return
   the corresponding value(s) for the first match."""
   (defclass or-dref ()
-    ((target-dref :initarg :target-dref :reader or-target-dref))))
+    ((redirect :initarg :redirect :reader redirect*))))
 
 (declaim (ftype function possibly-linkable-p))
 
@@ -312,11 +310,11 @@
     (let ((locative (if (stringp arg)
                         (read-or-clause arg)
                         arg)))
-      (let ((or-dref (dref name locative nil)))
-        (when (and or-dref (possibly-linkable-p or-dref))
+      (let ((redirect (dref name locative nil)))
+        (when (and redirect (possibly-linkable-p redirect))
           (return (make-instance 'or-dref :name name
                                  :locative `(or ,@locative-args)
-                                 :target-dref or-dref)))))))
+                                 :redirect redirect)))))))
 
 (defun read-or-clause (string)
   (with-standard-io-syntax*
@@ -334,19 +332,124 @@
 ;;; be needed.
 
 (defmethod resolve* ((dref or-dref))
-  (resolve* (or-target-dref dref)))
+  (resolve* (redirect* dref)))
 
 (defmethod arglist* ((dref or-dref))
-  (arglist* (or-target-dref dref)))
+  (arglist* (redirect* dref)))
 
 (defmethod docstring* ((dref or-dref))
-  (docstring* (or-target-dref dref)))
+  (docstring* (redirect* dref)))
 
 (defmethod doctitle* ((dref or-dref))
-  (doctitle* (or-target-dref dref)))
+  (doctitle* (redirect* dref)))
 
 (defmethod source-location* ((dref or-dref))
-  (source-location (or-target-dref dref)))
+  (source-location (redirect* dref)))
+
+
+;;;; DOCOVER locative
+
+(define-locative-type (docover locative) ()
+  """Refers to a documentation override defined with DEFINE-DOCOVER.
+
+  When @GENERATING-DOCUMENTATION, ARGLIST, DOCSTRING, DOCTITLE, and
+  SOURCE-LOCATION return the properties specified in DEFINE-DOCOVER,
+  falling back to the real definition of NAME and LOCATIVE if present.
+  DOCOVER definitions are documented with
+  DOCUMENT-OBJECT* `(method (dref t))`.
+
+  Outside the documentation generation process, ARGLIST, DOCSTRING,
+  and DOCTITLE return NIL, while SOURCE-LOCATION returns the source
+  location of the corresponding DEFINE-DOCOVER form.
+
+  In DEFSECTION, `(NAME (DOCOVER LOCATIVE))` behaves like `(NAME
+  LOCATIVE)` except that NAME is never exported (because DOCOVER is
+  not EXPORTABLE-LOCATIVE-TYPE-P).
+
+  DOCOVER definitions do not RESOLVE."""
+  (defclass docover-dref ()
+    ((redirect :initarg :redirect :reader redirect*))))
+
+(define-lookup docover (name locative-args)
+  (let ((locative (first locative-args)))
+    (unless (find-docover name locative)
+      (locate-error))
+    (make-instance 'docover-dref :name name
+                   :locative `(docover ,locative)
+                   :redirect (dref name locative nil))))
+
+(defmethod map-definitions-of-name (fn name (locative-type (eql 'docover)))
+  (dolist (entry (gethash name *docovers*))
+    (funcall fn (dref name `(docover ,(first entry))))))
+
+(defmethod map-definitions-of-type (fn (locative-type (eql 'docover)))
+  (maphash (lambda (name entries)
+             (dolist (entry entries)
+               (funcall fn (dref name `(docover ,(first entry))))))
+           *docovers*))
+
+(defun docover-properties (dref)
+  (cddr (find-docover (dref-name dref) (first (dref-locative-args dref)))))
+
+(defmacro docover-property (dref indicator &optional default-form)
+  (let ((value (gensym "VALUE")))
+    `(let ((,value (getf (docover-properties ,dref) ,indicator '%not-there)))
+       (if (eq ,value '%not-there)
+           ,default-form
+           ,value))))
+
+(defmethod arglist* ((dref docover-dref))
+  (when (documentingp)
+    (values (docover-property dref :arglist
+                             (when-let (redirect (redirect* dref))
+                               (arglist redirect)))
+            (docover-property dref :arglist-kind
+                             (when-let (redirect (redirect* dref))
+                               (nth-value 1 (arglist redirect)))))))
+
+(defmethod docstring* ((dref docover-dref))
+  (when (documentingp)
+    (values (docover-property dref :docstring
+                             (when-let (redirect (redirect* dref))
+                               (docstring redirect)))
+            (docover-property dref :docstring-package
+                             (when-let (redirect (redirect* dref))
+                               (nth-value 1 (docstring redirect)))))))
+
+(defmethod doctitle* ((dref docover-dref))
+  (when (documentingp)
+    (docover-property dref :doctitle
+                     (when-let (redirect (redirect* dref))
+                       (doctitle redirect)))))
+
+(defmethod source-location* ((dref docover-dref))
+  (if (documentingp)
+      (docover-property dref :source-location
+                       (when-let (redirect (redirect* dref))
+                         (source-location redirect)))
+      (when-let (srcloc-fn (second
+                            (find-docover (dref-name dref)
+                                         (first (dref-locative-args dref)))))
+        (funcall srcloc-fn))))
+
+(defmethod dref-document-princ-name-p ((dref docover-dref))
+  (docover-property dref :princ-name))
+
+(defmethod dref-document-locative ((dref docover-dref))
+  (first (dref-locative-args dref)))
+
+(defun locate-or-docover (object &optional (errorp t))
+  (let ((dref (locate object nil)))
+    (or dref
+        (when (typep object 'xref)
+          (dref (xref-name object) `(docover ,(xref-locative object))
+                nil))
+        (when errorp
+          (let ((dref::*locating-object* object))
+            (locate-error))))))
+
+(defun dref-or-docover (name locative &optional (errorp t))
+  (locate-or-docover (xref name locative) errorp))
 
 
 ;;;; DISLOCATED locative

@@ -127,6 +127,7 @@
   (test-go)
   (test-url)
   (test-or)
+  (test-docover)
   (test-docstring)
   (test-include)
   (test-clhs)
@@ -1745,8 +1746,7 @@ docstring</li>
                  (multiple-value-list (source-location g2))))))
   (with-test ("canonicalize GO target")
     (check-ref (dref 'xxx '(go (stream type)))
-               'xxx '(go (stream #-abcl class
-                                 #+abcl structure))))
+               'xxx '(go (stream type))))
   (check-head "[XXX][(go (3.4.1 clhs))]" "[`XXX`][4336]")
   (check-head "[&KEY][(go (3.4.1 clhs))]" "[`&KEY`][4336]")
   (check-head "&KEY" "[`&KEY`][4336]")
@@ -1793,6 +1793,190 @@ docstring</li>
     (check-head "[car][(or (go (print (clhs function))))]" "[car][d451]"))
   (with-test ("string locative")
     (check-head "[print][(or \"(pax:clhs cl:function)\")]" "[print][d451]")))
+
+(deftest test-docover ()
+  (test-docover/real)
+  (test-docover/no-real)
+  (test-docover/canonicalization))
+
+(defun docover-test (z)
+  "docover-test doc"
+  z)
+(defvar docover-test)
+
+(deftest test-docover/real ()
+  (pax::undefine-docover 'docover-test 'function)
+  (is (= (length (definitions 'docover-test :dtype 'top)) 2))
+  (multiple-value-bind (orig-docstring orig-package)
+      (docstring #'docover-test)
+    (multiple-value-bind (orig-arglist orig-arglist-kind)
+        (arglist #'docover-test)
+      (let ((orig-srcloc (source-location #'docover-test)))
+        (with-test ("empty docover")
+          (define-docover (docover-test function))
+          (is (xref= (pax::redirect (dref 'docover-test '(docover function)))
+                     (xref 'docover-test 'function)))
+          (is (= (length (definitions 'docover-test :dtype 'top)) 3))
+          (let ((dref (dref 'docover-test '(docover function)))
+                (pax::*documentingp* t))
+            (match-values (docstring dref)
+              (eq * orig-docstring)
+              (eq * orig-package))
+            (match-values (arglist dref)
+              (eq * orig-arglist)
+              (eq * orig-arglist-kind))
+            (try:match-values (source-location dref)
+              (eq * orig-srcloc))))
+        (with-test ("full docover")
+          (define-docover (docover-test function)
+                         :docstring "1"
+                         :docstring-package (find-package :keyword)
+                         :arglist '(x y)
+                         :arglist-kind :macro
+                         :source-location (make-source-location
+                                           :file "x.lisp"))
+          (is (xref= (pax::redirect (dref 'docover-test '(docover function)))
+                     (xref 'docover-test 'function)))
+          (is (= (length (definitions 'docover-test :dtype 'top)) 3))
+          (let ((dref (dref 'docover-test '(docover function)))
+                (pax::*documentingp* t))
+            (match-values (docstring dref)
+              (equal * "1")
+              (eq * (find-package :keyword)))
+            (match-values (arglist dref)
+              (equal * '(x y))
+              (eq * :macro))
+            (try:match-values (source-location dref)
+              (equal * (make-source-location :file "x.lisp"))))))))
+  (with-test ("specific links")
+    (let ((expected "[docover-test][6aef]
+
+<a id=\"MGL-PAX-TEST:DOCOVER-TEST%20FUNCTION\"></a>
+
+- \\[function\\] **DOCOVER-TEST** *X Y*
+
+    1
+
+<a id=\"MGL-PAX-TEST:DOCOVER-TEST%20FUNCTION\"></a>
+
+- \\[function\\] **DOCOVER-TEST** *X Y*
+
+    1
+
+[6aef]: #MGL-PAX-TEST:DOCOVER-TEST%20FUNCTION \"MGL-PAX-TEST:DOCOVER-TEST FUNCTION\"
+"))
+      (with-test ("linking to the real function")
+        (check-document (list "[docover-test][function]"
+                              (dref 'docover-test '(docover function))
+                              (dref 'docover-test 'function))
+                        expected))
+      (with-test ("linking to the real function 1")
+        (check-head (list "[docover-test][function]"
+                          (dref 'docover-test '(docover function)))
+                    "[docover-test][6aef]"))
+      (with-test ("linking to the docover")
+        (check-document (list "[docover-test][(docover function)]"
+                              (dref 'docover-test '(docover function))
+                              (dref 'docover-test 'function))
+                        expected))
+      (with-test ("linking to the docover goes to its redirect")
+        (check-head (list "[docover-test][(docover function)]"
+                          (dref 'docover-test 'function))
+                    "[docover-test][6aef]"))
+      (with-test ("linking to the docover itself")
+        ;; This doesn't really matter.
+        (check-head (list "[docover-test][(docover function)]"
+                          (dref 'docover-test '(docover function)))
+                    "[docover-test][6aef]"))))
+  (with-test ("unspecific links")
+    (check-head (list "DOCOVER-TEST"
+                      (dref 'docover-test 'function)
+                      (dref 'docover-test 'variable))
+                "`DOCOVER-TEST`([`0`][6aef] [`1`][99ea])")))
+
+(defvar docover-test/no)
+
+(deftest test-docover/no-real ()
+  (is (not (fboundp 'docover-test/no)))
+  (pax::undefine-docover 'docover-test/no 'function)
+  (with-test ("empty docover")
+    (define-docover (docover-test/no function))
+    (is (xref= (pax::redirect (dref 'docover-test/no '(docover function)))
+               (xref 'docover-test/no '(docover function))))
+    (let ((dref (dref 'docover-test/no '(docover function)))
+          (pax::*documentingp* t))
+      (match-values (docstring dref)
+        (null *)
+        (null *))
+      (match-values (arglist dref)
+        (null *)
+        (null *))
+      (try:match-values (source-location dref)
+        (null *))))
+  (with-test ("full docover")
+    (define-docover (docover-test/no function)
+                   :docstring "1"
+                   :docstring-package (find-package :keyword)
+                   :arglist '(x y)
+                   :arglist-kind :macro
+                   :source-location (make-source-location
+                                     :file "x.lisp"))
+    (is (xref= (pax::redirect (dref 'docover-test/no '(docover function)))
+               (xref 'docover-test/no '(docover function))))
+    (let ((dref (dref 'docover-test/no '(docover function)))
+          (pax::*documentingp* t))
+      (match-values (docstring dref)
+        (equal * "1")
+        (eq * (find-package :keyword)))
+      (match-values (arglist dref)
+        (equal * '(x y))
+        (eq * :macro))
+      (try:match-values (source-location dref)
+        (equal * (make-source-location :file "x.lisp")))))
+  (with-test ("specific links")
+    (let ((expected "[docover-test/no][4f8f]
+
+<a id=\"MGL-PAX-TEST:DOCOVER-TEST%2FNO%20FUNCTION\"></a>
+
+- \\[function\\] **DOCOVER-TEST/NO** *X Y*
+
+    1
+
+[4f8f]: #MGL-PAX-TEST:DOCOVER-TEST%2FNO%20FUNCTION \"MGL-PAX-TEST:DOCOVER-TEST/NO FUNCTION\"
+"))
+      (with-test ("linking to the non-existent real function")
+        (check-document (list "[docover-test/no][function]"
+                              (dref 'docover-test/no '(docover function)))
+                        expected))
+      (with-test ("linking to docover itself")
+        (check-head (list "[docover-test/no][(docover function)]"
+                          (dref 'docover-test/no '(docover function)))
+                    "[docover-test/no][4f8f]"))
+      (with-test ("document xref")
+        ;; This is also the code path where (DEFSECTION @XXX
+        ;; (DOCOVER-TEST/NO FUNCTION)) ends up.
+        (check-document (list "[docover-test/no][(docover function)]"
+                              (xref 'docover-test/no 'function))
+                        expected))))
+  (define-docover (docover-test/no variable))
+  (with-test ("unspecific links")
+    (check-head (list "DOCOVER-TEST/NO"
+                      (dref 'docover-test/no '(docover function))
+                      (dref 'docover-test/no '(docover variable)))
+                "`DOCOVER-TEST/NO`([`0`][4f8f] [`1`][272f])")))
+
+(defgeneric docover-fn ()
+  (:documentation "7"))
+
+(deftest test-docover/canonicalization ()
+  (let ((pax::*documentingp* t))
+    (define-docover (docover-fn function) :docstring "8")
+    (define-docover (docover-fn generic-function) :docstring "9")
+    (is (equal (docstring (dref 'docover-fn '(docover function))) "8"))
+    (is (equal (docstring (dref 'docover-fn '(docover generic-function))) "9"))
+    (check-pred (xref 'docover-fn 'function) "8")
+    (check-pred #'docover-fn "9")
+    (check-pred (dref 'docover-fn 'generic-function) "9")))
 
 (deftest test-docstring ()
   (check-head "[BAR CONSTANT][docstring]" "`BAR` is not a link.")

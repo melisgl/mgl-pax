@@ -67,7 +67,7 @@
           (multiple-value-bind (locative pos)
               (parse-locative (subseq string name-end-pos))
             (if locative
-                (values (find-name (rcurry #'dref locative nil)
+                (values (find-name (rcurry #'dref-or-docover locative nil)
                                    (trim-whitespace raw))
                         locative
                         (maybe-junk (+ name-end-pos pos)))
@@ -82,7 +82,7 @@
 ;;;; Funny printing of @NAMEs
 
 ;;; Symbols in names (they can be lists) are printed almost as PRIN1
-;;; would with *PACKAGE* were the CL package. Differences:
+;;; would if *PACKAGE* were the CL package. Differences:
 ;;;
 ;;; - For symbols in other packages, a single #\: is printed even if
 ;;;   it is an internal symbol.
@@ -101,6 +101,9 @@
           (prin1-funny* name stream))
          ((eq package keyword-package)
           (write-char #\: stream)
+          (prin1-funny* name stream))
+         ((null package)
+          (write-string "#:" stream)
           (prin1-funny* name stream))
          (t
           (prin1-funny* (package-name package) stream)

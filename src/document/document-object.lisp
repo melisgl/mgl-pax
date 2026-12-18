@@ -141,7 +141,7 @@
                      (prin1-to-markdown name))))
     ;; To avoid warnings, do not link explicitly if there is nothing
     ;; to link to.
-    (if (dref name locative nil)
+    (if (dref-or-docover name locative nil)
         (format nil "[~A][~A]" md-name
                 (let ((*print-readably* nil))
                   (prin1-to-markdown locative)))

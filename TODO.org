@@ -133,6 +133,19 @@ GLOSSARY-TERMs, pure/non-pure CONCEPTs.
 
 Do we have a way to define an alias that indexes? (an alias is a thing
 that redirects when linked to)
+** MAYBE use DOCUMENTINGP in e.g. ARGLIST  method
+This way we could remove all the special DOCUMENT-OBJECT* methods and
+DOCDEF would work perfectly. Problem is that many of the ARGLIST
+methods are in DRef. Ew.
+** TODO implement dumb DEFINE-DOCDEF extractor
+... from elisp and CL files. Specify the file and e.g. "(defun
+mgl-pax-document (", and the extractor will write the DEFINE-DOCDEF
+form to a file.
+** TODO print-dref-bullet: define gf DREF-DOCUMENT-LOCATIVE-TYPE
+So that, we can have e.g.
+
+- [clhs section]
+- [elisp function]
 * live
 ** MAYBE live browsing: allow filtering out local definitions when there is a clhs definition?
 ** MAYBE have apropos name be editable?

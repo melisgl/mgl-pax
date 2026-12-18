@@ -14,7 +14,7 @@
     (dolist (section all-sections)
       (dolist (entry (section-entries section))
         (when-let (dref (and (typep entry 'xref)
-                             (locate entry nil)))
+                             (locate-or-docover entry nil)))
           (pushnew section (gethash (dref-ht-key dref)
                                     definition-to-parents)))))
     (list all-sections definition-to-parents)))
@@ -30,7 +30,7 @@
   *all-sections*)
 
 (defun find-parent-sections (object)
-  (let ((dref (locate object)))
+  (let ((dref (locate-or-docover object)))
     (sort-by-proximity (gethash (dref-ht-key dref) *definition-to-parents*)
                        (dref-name dref))))
 

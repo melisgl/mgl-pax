@@ -451,7 +451,7 @@
 
 (declaim (inline dref-ht-key))
 (defun dref-ht-key (dref)
-  (cons (dref-name dref) (dref-locative dref)))
+  (cons (dref-name dref) (dref-document-locative dref)))
 
 (defun delete-duplicate-xrefs (xrefs &key key)
   (delete-duplicates xrefs :key key :test #'xref=))

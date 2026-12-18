@@ -1003,6 +1003,122 @@ Now let's examine the most important pieces.
     => NIL
     ```
 
+<a id="x-28MGL-PAX-3ADEFINE-DOCOVER-20MGL-PAX-3AMACRO-29"></a>
+
+- \[macro\] **DEFINE-DOCOVER** *(NAME LOCATIVE) \&BODY PLIST \&KEY PRINC-NAME ARGLIST ARGLIST-KIND DOCSTRING DOCSTRING-PACKAGE DOCTITLE SOURCE-LOCATION \&ALLOW-OTHER-KEYS*
+
+    In the context of a [`DOCUMENT`][432c] call, *over*ride the documentation of the
+    existing the definition designated by `NAME` and `LOCATIVE` or add a
+    fallback definition that *cover*s for a missing definition.
+
+    Properties in the [plist][ea29] `PLIST` override the corresponding
+    properties during documentation generation. Example *override*:
+
+    ```common-lisp
+    (defun foo (x #+extra y)
+      "doc"
+      (declare (ignore x #+win32 y)))
+    
+    ;; Ensure there is no DOCOVER override.
+    (undefine-docover 'foo 'function)
+    
+    (document #'foo)
+    .. - [function] FOO X
+    ..
+    ..     doc
+    ..
+    
+    (define-docover (foo function)
+      :arglist "x #+extra y")
+    
+    (document #'foo)
+    .. - [function] FOO x #+extra y
+    ..
+    ..     doc
+    ..
+    
+    (arglist #'foo)
+    => (X)
+    => :ORDINARY
+    
+    (arglist (dref 'foo '(docover function)))
+    => NIL
+    ```
+
+    In the *cover* case , the function `FOO` is not defined but still
+    needs to be documented e.g. because it exists on other platforms,
+    then `DEFINE-DOCOVER` can still provide a dummy definition for
+    `DOCUMENT`:
+
+    ```common-lisp
+    (fmakunbound 'foo)
+    
+    (define-docover (foo function)
+      :arglist '(x #:|#+EXTRA| y)
+      :arglist-kind :ordinary
+      :docstring "doc")
+    
+    (document (xref 'foo 'function))
+    .. - [function] FOO X #+EXTRA Y
+    ..
+    ..     doc
+    ..
+    ```
+
+    In a [`DEFSECTION`][72b4], `(FOO FUNCTION)` behaves similarly
+    to `(DOCUMENT (XREF 'FOO 'FUNCTION))` above.
+
+    The following properties are supported out of the box in `PLIST`:
+
+    - `:PRINC-NAME`: If true, `NAME` is interpreted as a [string
+      designator][5c01] and is [`PRINC`][676d]ed in the context of
+      [Markdown Output][dd29] and in `URL`s. This is not affected by e.g.
+      [`*DOCUMENT-DOWNCASE-UPPERCASE-CODE*`][a5ee].
+
+        For example, if you wish to document Elisp functions:
+
+        ```common-lisp
+        (define-docover ("my-elisp-fun" elisp-function)
+          :princ-name t
+          :arglist "(x &optional y)"
+          :arglist-kind :string
+          :docstring "doc")
+        
+        (document (dref "my-elisp-fun" '(pax:docover elisp-function)))
+        .. - [elisp-function] my-elisp-fun (x &optional y)
+        ..
+        ..     doc
+        ..
+        => NIL
+        ```
+
+    - `:ARGLIST`: The first return value of the `ARGLIST` function when
+      invoked on a `DOCOVER` definition. Normally, this is a list. If a
+      [`STRING`][68cc], it's `PRINC`ed when `DOCUMENT`ing (again, not affected by
+      `*DOCUMENT-DOWNCASE-UPPERCASE-CODE*`).
+
+    - `:ARGLIST-KIND`: The second return value of `ARGLIST`.
+
+    - `:DOCSTRING`: The first return value of `DOCSTRING`.
+
+    - `:DOCSTRING-PACKAGE`: The second return value of `DOCSTRING`.
+
+    - `:DOCTITLE`: The return value of `DOCTITLE`.
+
+    - `:SOURCE-LOCATION`: The return value of `SOURCE-LOCATION`.
+
+    When any of these is omitted, the corresponding value is inherited
+    from the real definition of `NAME` with `LOCATIVE` if one exists.
+
+    > *Note*: To override e.g. `(FOO GENERIC-FUNCTION)` in `DEFSECTION`, one
+    > must write `(DEFINE-DOCOVER (FOO GENERIC-FUNCTION) ...)`.
+    > Writing `(DEFINE-DOCOVER (FOO FUNCTION) ...)` will not work.
+    > Similarly, in the absence of a real definition [Specific Link][0361]s
+    > must use the exact same locative: e.g. `[FOO][generic-function]`.
+    > Linking with `[FOO][function]` will not work.
+
+    See the [`DOCOVER`][5323] locative for more.
+
 <a id="x-28MGL-PAX-3A-40PAX-LOCATIVES-20MGL-PAX-3ASECTION-29"></a>
 
 ## 6 PAX Locatives
@@ -1289,6 +1405,28 @@ in the context of [Generating Documentation][2c93]).
 
     `RESOLVE`, `ARGLIST`, `DOCSTRING`, [`DOCTITLE`][e619], and `SOURCE-LOCATION` return
     the corresponding value(s) for the first match.
+
+<a id="x-28MGL-PAX-3ADOCOVER-20MGL-PAX-3ALOCATIVE-29"></a>
+
+- \[locative\] **DOCOVER** *LOCATIVE*
+
+    Refers to a documentation override defined with [`DEFINE-DOCOVER`][99c8].
+
+    When [Generating Documentation][2c93], `ARGLIST`, `DOCSTRING`, [`DOCTITLE`][e619], and
+    `SOURCE-LOCATION` return the properties specified in `DEFINE-DOCOVER`,
+    falling back to the real definition of `NAME` and `LOCATIVE` if present.
+    `DOCOVER` definitions are documented with
+    `DOCUMENT-OBJECT*` `(method (dref t))`.
+
+    Outside the documentation generation process, `ARGLIST`, `DOCSTRING`,
+    and `DOCTITLE` return `NIL`, while `SOURCE-LOCATION` returns the source
+    location of the corresponding `DEFINE-DOCOVER` form.
+
+    In [`DEFSECTION`][72b4], `(NAME (DOCOVER LOCATIVE))` behaves like `(NAME
+    LOCATIVE)` except that `NAME` is never exported (because `DOCOVER` is
+    not [`EXPORTABLE-LOCATIVE-TYPE-P`][c930]).
+
+    `DOCOVER` definitions do not `RESOLVE`.
 
 <a id="x-28MGL-PAX-3ACLHS-20MGL-PAX-3ALOCATIVE-29"></a>
 
@@ -3933,8 +4071,9 @@ like this:
 Documentation Generation is supported on ABCL, AllegroCL, CLISP,
 CCL, CMUCL, ECL and SBCL, but their outputs may differ due to the
 lack of some introspective capability. SBCL generates complete
-output. See `ARGLIST`, `DOCSTRING` and `SOURCE-LOCATION` for
-implementation notes.
+output. See `ARGLIST`, `DOCSTRING`, [`DOCTITLE`][e619] and `SOURCE-LOCATION` for
+implementation notes. See also [`DEFINE-DOCOVER`][99c8], which can paper over
+the differences.
 
 In addition, CLISP does not support the ambiguous case of
 [Browsing Live Documentation][a595] because the current implementation
@@ -5803,6 +5942,8 @@ they are presented.
 
 [519c]: http://www.lispworks.com/documentation/HyperSpec/Body/f_stgeq_.htm "STRING< (MGL-PAX:CLHS FUNCTION)"
 
+[5323]: #x-28MGL-PAX-3ADOCOVER-20MGL-PAX-3ALOCATIVE-29 "MGL-PAX:DOCOVER MGL-PAX:LOCATIVE"
+
 [5483]: http://www.lispworks.com/documentation/HyperSpec/Body/v__.htm "- (MGL-PAX:CLHS VARIABLE)"
 
 [54d8]: #x-28MGL-PAX-3A-40ADDING-NEW-LOCATIVES-20MGL-PAX-3ASECTION-29 "Adding New Locatives"
@@ -5836,6 +5977,8 @@ they are presented.
 [5ab6]: http://www.lispworks.com/documentation/HyperSpec/Body/v_pr_rig.htm "*PRINT-RIGHT-MARGIN* (MGL-PAX:CLHS VARIABLE)"
 
 [5b4d]: http://www.lispworks.com/documentation/HyperSpec/Body/22_ccd.htm "\"22.3.3.4\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
+
+[5c01]: http://www.lispworks.com/documentation/HyperSpec/Body/26_glo_s.htm#string_designator "\"string designator\" (MGL-PAX:CLHS MGL-PAX:GLOSSARY-TERM)"
 
 [5cd7]: #x-28MGL-PAX-3AINCLUDE-20MGL-PAX-3ALOCATIVE-29 "MGL-PAX:INCLUDE MGL-PAX:LOCATIVE"
 
@@ -6040,6 +6183,8 @@ they are presented.
 [9927]: http://www.lispworks.com/documentation/HyperSpec/Body/22_cba.htm "\"22.3.2.1\" (MGL-PAX:CLHS MGL-PAX:SECTION)"
 
 [99b0]: http://www.lispworks.com/documentation/HyperSpec/Body/26_glo_s.htm#setf_function "\"setf function\" (MGL-PAX:CLHS MGL-PAX:GLOSSARY-TERM)"
+
+[99c8]: #x-28MGL-PAX-3ADEFINE-DOCOVER-20MGL-PAX-3AMACRO-29 "MGL-PAX:DEFINE-DOCOVER MGL-PAX:MACRO"
 
 [9b15]: http://www.lispworks.com/documentation/HyperSpec/Body/26_glo_a.htm#accessible "\"accessible\" (MGL-PAX:CLHS MGL-PAX:GLOSSARY-TERM)"
 
@@ -6296,6 +6441,8 @@ they are presented.
 [e7e0]: #x-28MGL-PAX-3A-40REFERRER-20MGL-PAX-3AGLOSSARY-TERM-29 "referrer"
 
 [e7ee]: http://www.lispworks.com/documentation/HyperSpec/Body/v_debug_.htm "*STANDARD-OUTPUT* (MGL-PAX:CLHS VARIABLE)"
+
+[ea29]: http://www.lispworks.com/documentation/HyperSpec/Body/26_glo_p.htm#plist "\"plist\" (MGL-PAX:CLHS MGL-PAX:GLOSSARY-TERM)"
 
 [ea37]: http://www.lispworks.com/documentation/HyperSpec/Body/v__stst_.htm "*** (MGL-PAX:CLHS VARIABLE)"
 

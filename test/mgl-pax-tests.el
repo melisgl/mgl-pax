@@ -297,7 +297,9 @@
       ("note /1+*" "(note /1+*")
       ("note /1+*/1" "(note (/1+*/1 :join")
       ("note /in-1" "(note /in-1")
-      ("note /in-2" "(note /in-2"))
+      ("note /in-2" "(note /in-2")
+      ("(docover function) docover-xxx"
+       "(define-docover (docover-xxx function)"))
   (load-mgl-pax-test-system)
   (mgl-pax-test-with-buffer-package "MGL-PAX-TEST"
     (let ((test-name (format "%S visits snippet %S or %S."

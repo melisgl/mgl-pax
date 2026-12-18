@@ -578,8 +578,11 @@
   (*discard-documentation-p* variable)
   (define-package macro)
   (define-glossary-term macro)
-  (note macro))
+  (note macro)
+  (define-docover macro))
 
+
+;;;; NOTE
 
 ;;; We could hide the global NOTE macro with a MACROLET for
 ;;; MACROEXPAND-ALL, but on ECL it does not expand MACROLETs
@@ -830,3 +833,154 @@
                                      child
                                      (install-note-tree child)))))
       note)))
+
+
+;;;; DOCOVER
+
+;;; NAME -> (LOCATIVE SOURCE-LOCATION-FN . PLIST)*
+(defvar *docovers* (make-hash-table :test #'equal))
+
+(defmacro define-docover ((name locative) &body plist
+                          &key princ-name arglist arglist-kind
+                          docstring docstring-package
+                          doctitle source-location &allow-other-keys)
+  """In the context of a DOCUMENT call, *over*ride the documentation of the
+  existing the definition designated by NAME and LOCATIVE or add a
+  fallback definition that *cover*s for a missing definition.
+
+  Properties in the [plist][clhs] PLIST override the corresponding
+  properties during documentation generation. Example *override*:
+
+  ```cl-transcript (:dynenv pax-std-env)
+  (defun foo (x #+extra y)
+    "doc"
+    (declare (ignore x #+win32 y)))
+
+  ;; Ensure there is no DOCOVER override.
+  (undefine-docover 'foo 'function)
+
+  (document #'foo)
+  .. - [function] FOO X
+  ..
+  ..     doc
+  ..
+
+  (define-docover (foo function)
+    :arglist "x #+extra y")
+
+  (document #'foo)
+  .. - [function] FOO x #+extra y
+  ..
+  ..     doc
+  ..
+
+  (arglist #'foo)
+  => (X)
+  => :ORDINARY
+
+  (arglist (dref 'foo '(docover function)))
+  => NIL
+  ```
+
+  In the *cover* case , the function `FOO` is not defined but still
+  needs to be documented e.g. because it exists on other platforms,
+  then DEFINE-DOCOVER can still provide a dummy definition for
+  DOCUMENT:
+
+  ```cl-transcript (:dynenv pax-std-env)
+  (fmakunbound 'foo)
+
+  (define-docover (foo function)
+    :arglist '(x #:|#+EXTRA| y)
+    :arglist-kind :ordinary
+    :docstring "doc")
+
+  (document (xref 'foo 'function))
+  .. - [function] FOO X #+EXTRA Y
+  ..
+  ..     doc
+  ..
+  ```
+
+  In a DEFSECTION, `(FOO FUNCTION)` behaves similarly
+  to `(DOCUMENT (XREF 'FOO 'FUNCTION))` above.
+
+  The following properties are supported out of the box in PLIST:
+
+  - :PRINC-NAME: If true, NAME is interpreted as a [string
+    designator][clhs] and is PRINCed in the context of
+    @MARKDOWN-OUTPUT and in URLs. This is not affected by e.g.
+    *DOCUMENT-DOWNCASE-UPPERCASE-CODE*.
+
+      For example, if you wish to document Elisp functions:
+
+      ```cl-transcript (:dynenv pax-std-env)
+      (define-docover ("my-elisp-fun" elisp-function)
+        :princ-name t
+        :arglist "(x &optional y)"
+        :arglist-kind :string
+        :docstring "doc")
+
+      (document (dref "my-elisp-fun" '(pax:docover elisp-function)))
+      .. - [elisp-function] my-elisp-fun (x &optional y)
+      ..
+      ..     doc
+      ..
+      => NIL
+      ```
+
+  - :ARGLIST: The first return value of the ARGLIST function when
+    invoked on a DOCOVER definition. Normally, this is a list. If a
+    STRING, it's PRINCed when DOCUMENTing (again, not affected by
+    *DOCUMENT-DOWNCASE-UPPERCASE-CODE*).
+
+  - :ARGLIST-KIND: The second return value of ARGLIST.
+
+  - :DOCSTRING: The first return value of DOCSTRING.
+
+  - :DOCSTRING-PACKAGE: The second return value of DOCSTRING.
+
+  - :DOCTITLE: The return value of DOCTITLE.
+
+  - :SOURCE-LOCATION: The return value of SOURCE-LOCATION.
+
+  When any of these is omitted, the corresponding value is inherited
+  from the real definition of NAME with LOCATIVE if one exists.
+
+  > /NOTE To override e.g. `(FOO GENERIC-FUNCTION)` in DEFSECTION, one
+  > must write `(DEFINE-DOCOVER (FOO GENERIC-FUNCTION) ...)`.
+  > Writing `(DEFINE-DOCOVER (FOO FUNCTION) ...)` will not work.
+  > Similarly, in the absence of a real definition @SPECIFIC-LINKs
+  > must use the exact same locative: e.g. `[FOO][generic-function]`.
+  > Linking with `[FOO][function]` will not work.
+
+  See the DOCOVER locative for more."""
+  (declare (ignore princ-name arglist arglist-kind docstring docstring-package
+                   doctitle source-location))
+  ;; Note that implementing this functionality in DEFSECTION (e.g.
+  ;; using the LAMBDA locative) is not possible because the section
+  ;; context is not always available. So, we establish a proper
+  ;; (dummy) definition to hold the documentation override info. This
+  ;; way M-. and linking works, too.
+  `(ensure-docover ',name ',locative (this-source-location) (list ,@plist)))
+
+(defun find-docover (name locative)
+  (find locative (gethash name *docovers*) :key #'first :test #'equal))
+
+(defun ensure-docover (name locative source-location-fn plist)
+  (let ((entry (find-docover name locative)))
+    (if entry
+        (setf (cdr entry) (cons source-location-fn plist))
+        (push (list* locative source-location-fn plist)
+              (gethash name *docovers*))))
+  name)
+
+;;; This is not exported, as a DREF:UNBIND generic function could be better.
+(defun undefine-docover (name locative)
+  "Remove any DOCOVER registered by DEFINE-DOCOVER for NAME and LOCATIVE."
+  (let ((entries (remove locative (gethash name *docovers*)
+                         :key #'first :test #'equal)))
+    (if entries
+        (setf (gethash name *docovers*) entries)
+        (remhash name *docovers*))
+    name))

@@ -267,3 +267,6 @@ y"))
 (defun dynenv-with-consistency (fn)
   (let ((*transcribe-check-consistency* t))
     (funcall fn)))
+
+(define-docover (docover-xxx function)
+  :source-location (make-source-location :file "x.lisp"))

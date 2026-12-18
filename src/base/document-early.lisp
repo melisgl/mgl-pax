@@ -34,6 +34,11 @@
       output to depend on the output format.")
 (declaim (special *subformat*))
 
+(defvar *documentingp* nil)
+(declaim (inline documentingp))
+(defun documentingp ()
+  *documentingp*)
+
 (defmacro with-heading ((stream &key dref link-title-to (numbered t))
                         &body body)
   "Write a Markdown heading with the DOCTITLE of DREF to STREAM.
@@ -62,6 +67,30 @@
                         ,@body)))
 
 (declaim (special *first-pass*))
+
+(defun redirect (dref)
+  (loop (let ((new (redirect* dref)))
+          (if new
+              (setq dref new)
+              (return dref)))))
+
+(without-redefinition-warnings
+  (defgeneric redirect* (dref)
+    (:method ((dref dref))
+      nil)))
+
+;;; For DEFINE-DOCOVER's :PRINC-NAME.
+(defgeneric dref-document-princ-name-p (dref)
+  (:method ((dref dref))
+    nil))
+
+;;; To override the printed locative-type in PRINT-DREF-BULLET and the
+;;; whole locative in e.g. DREF-TO-ANCHOR. Also used in XREF
+;;; comparisons where a DOCOVER needs to be equivalent to the
+;;; definition it overrides.
+(defgeneric dref-document-locative (dref)
+  (:method ((dref dref))
+    (dref-locative dref)))
 
 (without-redefinition-warnings
   (defgeneric doctitle* (object)

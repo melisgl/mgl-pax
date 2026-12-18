@@ -127,7 +127,7 @@
                                                 :name name)))
         (set-unreadable)
         (when (and locative (not (eq locative 'unreadable)))
-          (dref name locative nil))))))
+          (dref-or-docover name locative nil))))))
 
 ;;; List Swank source locations (suitable for `make-slime-xref') for
 ;;; the things that the Elisp side considers possible around the point

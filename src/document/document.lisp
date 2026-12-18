@@ -601,7 +601,8 @@
                (*indexing-definitions* nil)
                (*indexing-dref-to-referrers* nil)
                (*indexing-concept-key-to-referrers* nil)
-               (*document-title-cache* (make-hash-table :test #'equal)))
+               (*document-title-cache* (make-hash-table :test #'equal))
+               (*documentingp* t))
           (declare (special *document-title-cache*))
           (progv/find-symbol (("*NORMALIZE-SBCL-DOCSTRINGS*" "SB-PCL") nil)
             (document-return stream (%document documentable stream
@@ -849,7 +850,10 @@
      (dolist (page *pages*)
        (dolist (boundary (page-boundaries page))
          (when (and (typep boundary 'dref)
-                    (xref= boundary dref-or-string))
+                    ;; Like XREF=, but with DREF-DOCUMENT-LOCATIVE
+                    (equal (dref-name boundary) (dref-name dref-or-string))
+                    (equal (dref-document-locative boundary)
+                           (dref-document-locative dref-or-string)))
            (return-from boundary-page page)))))))
 
 
@@ -990,11 +994,19 @@
   (:method :around (object stream)
     (declare (ignorable stream))
     (let ((*objects-being-documented* (cons object *objects-being-documented*)))
-      (if (typep object 'dref)
-          (let ((*dref-being-documented* object))
-            (maybe-index-dref object)
-            (call-next-method))
-          (call-next-method))))
+      (let ((docover (and (typep object 'xref)
+                          (not (typep object 'docover-dref))
+                          (dref (xref-name object)
+                                `(docover ,(xref-locative object))
+                                nil))))
+        (cond (docover
+               (document-object docover stream))
+              ((typep object 'dref)
+               (let ((*dref-being-documented* object))
+                 (maybe-index-dref object)
+                 (call-next-method)))
+              (t
+               (call-next-method))))))
   (:method (object stream)
     (document-object (locate object) stream))
   (:method ((string string) stream)
@@ -1764,7 +1776,8 @@
                              :content ,transcript))
               (multiple-value-bind (dynenv expect output-lang args)
                   (parse-cl-transcribe-args args-string)
-                (let ((*transcribe-check-consistency* t))
+                (let ((*transcribe-check-consistency* t)
+                      (*documentingp* nil))
                   ;; Check consistency and ignore the output.
                   (call-in-dynenv dynenv
                                   (lambda ()
@@ -1840,6 +1853,12 @@
                           :downcase
                           :upcase)))
     (prin1-to-string object)))
+
+(defun princ-to-string* (object)
+  (let ((*print-case* (if (downcasingp)
+                          :downcase
+                          :upcase)))
+    (princ-to-string object)))
 
 (defun/auto prin1-to-markdown
     (object &key (escape-inline t) (escape-mathjax t) (escape-html t)
@@ -2007,7 +2026,7 @@
 
 ;;; See if we are allowed to link to DREF and that we know how to.
 (defun linkable-dref-p (dref &key page)
-  (let ((dref (resolve-redirect dref)))
+  (let ((dref (redirect dref)))
     (and (if (typep dref 'section-dref)
              *document-link-sections*
              *document-link-code*)
@@ -2056,7 +2075,7 @@
 
 (defun possibly-linkable-p (dref)
   (and (boundp '*targets*)
-       (let ((dref (resolve-redirect dref)))
+       (let ((dref (redirect dref)))
          (or (livep)
              (external-dref-p dref)
              (typep dref 'dislocated-dref)
@@ -2081,8 +2100,10 @@
       (xref name 'dislocated)
       (let ((dref (dref name locative nil)))
         (when dref
-          (setq dref (resolve-redirect dref)))
-        (substitute-clhs-for-missing-standard-definition dref name locative))))
+          (setq dref (redirect dref)))
+        (substitute-clhs-for-missing-standard-definition
+         (or dref (dref name `(docover ,locative) nil))
+         name locative))))
 
 (defun dref-to-targets/specific (dref)
   (drefs-to-targets
@@ -2137,13 +2158,7 @@
        (resolve-redirects drefs)))))))
 
 (defun resolve-redirects (drefs)
-  (mapcar #'resolve-redirect drefs))
-
-(defun resolve-redirect (dref)
-  (typecase dref
-    (go-dref (resolve-redirect (go-target-dref dref)))
-    (or-dref (resolve-redirect (or-target-dref dref)))
-    (t dref)))
+  (delete-duplicate-xrefs (mapcar #'redirect drefs)))
 
 (defun filter-string-based-drefs (drefs)
   "Definitions that are not symbol-based (i.e. whose DREF-NAME
@@ -3351,22 +3366,27 @@
       ;; The locative may not be readable (e.g. methods with EQL
       ;; specializers with unreadable stuff).
       (let ((*print-readably* nil))
-        (format nil "~A ~S" (prin1-funny-to-string (dref-name dref))
-                (dref-locative dref))))))
+        (format nil "~A ~S" (dref-url-name dref)
+                (dref-document-locative dref))))))
 
 (defgeneric dref-to-anchor-v1 (dref)
   (:method (dref)
     (with-standard-io-syntax*
       (let ((*print-readably* nil))
-        (format nil "(~A ~S)" (prin1-funny-to-string (dref-name dref))
-                (dref-locative dref))))))
+        (format nil "(~A ~S)" (dref-url-name dref)
+                (dref-document-locative dref))))))
 
 (defun dref-to-pax-url (dref)
   (urlencode
    (with-standard-io-syntax*
      (let ((*print-readably* nil))
-       (format nil "pax:~A ~S" (prin1-funny-to-string (dref-name dref))
-               (dref-locative dref))))))
+       (format nil "pax:~A ~S" (dref-url-name dref)
+               (dref-document-locative dref))))))
+
+(defun dref-url-name (dref)
+  (if (dref-document-princ-name-p dref)
+      (princ-to-string (dref-name dref))
+      (prin1-funny-to-string (dref-name dref))))
 
 (defun name-to-pax-url (name)
   (urlencode
@@ -3399,7 +3419,9 @@
                    (ensure-list
                     ;; Since PATH was generated by DREF-TO-PAX-URL, we
                     ;; can simply require an exact match. This relies
-                    ;; on @STABLE-PRINTED-LOCATIVES.
+                    ;; on @STABLE-PRINTED-LOCATIVES. Conveniently,
+                    ;; DREF-TO-PAX-URL on a DOCOVER is the same as on
+                    ;; its REDIRECT.
                     (let ((urlencoded-path (format nil "pax:~A"
                                                    (urlencode path))))
                       (find urlencoded-path drefs :key #'dref-to-pax-url
@@ -3475,7 +3497,8 @@
 ;;; When generating HTML, link NAME to the anchor of DREF.
 (defun/auto print-dref-bullet (dref stream)
   (let ((label-pt (dref-bullet-label dref))
-        (locative-type (string-downcase (xref-locative-type dref))))
+        (locative-type (string-downcase
+                        (locative-type (dref-document-locative dref)))))
     (write-markdown-pt
      `((:bullet-list
         (:list-item
@@ -3545,7 +3568,9 @@
         (document-title title :dref dref
                         ;; Emphasis is set in the context.
                         :deemph t :format nil)
-        (list (prin1-to-string* (xref-name dref))))))
+        (list (if (dref-document-princ-name-p dref)
+                  (princ-to-string* (dref-name dref))
+                  (prin1-to-string* (dref-name dref)))))))
 
 (defun print-end-bullet (stream)
   (when (and (eq *format* :html)
@@ -3776,8 +3801,9 @@
   """Documentation Generation is supported on ABCL, AllegroCL, CLISP,
   \CCL, CMUCL, ECL and SBCL, but their outputs may differ due to the
   lack of some introspective capability. SBCL generates complete
-  output. See ARGLIST, DOCSTRING and SOURCE-LOCATION for
-  implementation notes.
+  output. See ARGLIST, DOCSTRING, DOCTITLE and SOURCE-LOCATION for
+  implementation notes. See also DEFINE-DOCOVER, which can paper over
+  the differences.
 
   In addition, CLISP does not support the ambiguous case of
   @BROWSING-LIVE-DOCUMENTATION because the current implementation
@@ -3790,6 +3816,8 @@
   (standard-transcribe-dynenv
    (lambda ()
      (let ((*document-downcase-uppercase-code* nil)
+           (*document-mark-up-signatures* t)
+           (*document-url-versions* '(2 1))
            (*document-index-sections* :homeless-documentable)
            (*transcribe-check-consistency* (featurep :sbcl))
            (*browse-safe-functions* *browse-safe-functions*))

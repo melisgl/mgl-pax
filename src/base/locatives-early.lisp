@@ -23,4 +23,5 @@
   (go locative)
   (url locative)
   (or locative)
+  (docover locative)
   (clhs locative))
