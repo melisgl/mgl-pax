@@ -393,7 +393,7 @@
                                                 :n-chars 76 :ellipsis " ..."))
                               wall)
                       (package-name *package*))))
-      ((1) (document-for-emacs/reference (first definitions) dirname))
+      ((1) (document-for-emacs/unambiguous (first definitions) dirname))
       (t (document-for-emacs/ambiguous
           definitions pax-url
           (format nil "~{~A~^ and ~} in buffer context" (mapcar #'first wall))
@@ -537,56 +537,46 @@
                         :message-args (list junk (package-name *package*))
                         :http-code 404))))
           ((= (length drefs) 1)
-           (document-for-emacs/reference (first drefs) output))
+           (document-for-emacs/unambiguous (first drefs) output))
           (t
            (document-for-emacs/ambiguous
             drefs (format nil "pax:~A" (urlencode path))
             path output)))))
 
-;;; See if (DOCUMENT REFERENCE) with (LIVEP) would try to document an
-;;; external reference and return it.
-(defun open-reference-if-external (reference)
-  (let ((*browsing* t)
-        (*browse-context* nil))
-    (assert (livep))
-    (let ((dref (locate reference)))
-      (when (external-dref-p dref)
-        dref))))
-
 ;;; E.g. "pax:foo function"
-(defun document-for-emacs/reference (reference output)
-  (let ((reference (redirect reference)))
-    (if-let (external-reference (open-reference-if-external reference))
-      (external-dref-url external-reference)
-      (let ((url (format nil "pax:~A" (urlencode (dref-to-anchor reference)))))
-        (values (if output
-                    (document-for-emacs/reference-1 reference output url)
-                    url))))))
+(defun document-for-emacs/unambiguous (dref output)
+  (let ((dref (redirect dref)))
+    (if (external-dref-p dref)
+        (external-dref-url dref)
+        (let ((url (format nil "pax:~A" (urlencode (dref-to-anchor dref)))))
+          (values (if output
+                      (document-for-emacs/unambiguous-1 dref output url)
+                      url))))))
 
-(defun document-for-emacs/reference-1 (reference output url)
+(defun document-for-emacs/unambiguous-1 (dref output url)
   (let* ((filename (filename-for-pax-url output url))
-         (packagep (packagep (resolve reference nil)))
+         (packagep (packagep (resolve dref nil)))
          (*package* (if packagep
-                        (resolve reference)
+                        (resolve dref)
                         *package*)))
     (document/live/file filename
                         (if packagep
                             (pax-apropos* nil t
                                           (make-symbol
                                            (package-name *package*)))
-                            (documentable-for-reference reference))
+                            (documentable-for-dref dref))
                         :title (format nil "~A ~A"
-                                       (xref-name reference)
-                                       (xref-locative reference)))
+                                       (dref-name dref)
+                                       (dref-locative dref)))
     filename))
 
-(defun documentable-for-reference (reference)
+(defun documentable-for-dref (dref)
+  (check-type dref dref)
   (remove nil
-          (append (format-up-links (find-parent-sections reference)
-                                   reference)
-                  (list reference)
-                  (format-asdf-detritus reference)
-                  (format-also-see reference))))
+          (append (format-up-links (find-parent-sections dref) dref)
+                  (list dref)
+                  (format-asdf-detritus dref)
+                  (format-also-see dref))))
 
 (defun format-up-links (sections dref)
   (when sections
@@ -747,7 +737,7 @@
        :title title)
       filename)))
 
-(defun document/live/file (filename stuff &key title)
+(defun document/live/file (filename documentable &key title)
   (with-open-file (stream (ensure-directories-exist filename)
                           :direction :output
                           :if-does-not-exist :create
@@ -755,7 +745,7 @@
                           :external-format uiop:*utf-8-external-format*)
     (when title
       (format stream "<title>~A</title>~%" (escape-html title)))
-    (document/live stuff :stream stream)))
+    (document/live documentable :stream stream)))
 
 
 (defun redocument-for-emacs (file-url output
@@ -894,7 +884,7 @@
           (values
            `((progv '(*document-max-table-of-contents-level*) '(-1))
              ,@(when %packagep
-                 (documentable-for-reference (xref package 'package)))
+                 (documentable-for-dref (dref package 'package)))
              ((progv '(*document-list-view*)
                   '(,(if just-list :terse :detailed)))
               ,(format nil "## [Apropos][pax::@apropos]~%~%```~%~A~%```~%~%"
@@ -941,7 +931,7 @@
                                         (parse-apropos-input name)
                                         (values nil t))
     (let ((package (cond
-                     ;; For DOCUMENT-FOR-EMACS/REFERENCE-1
+                     ;; For DOCUMENT-FOR-EMACS/UNAMBIGUOUS-1
                      ((symbolp package)
                       package)
                      ;; For mgl-pax-apropos-package

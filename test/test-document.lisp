@@ -1596,7 +1596,7 @@ docstring</li>
     (let ((dref (locate (asdf:find-system "mgl-pax"))))
       (with-failure-expected ((alexandria:featurep '(:not (:or :ccl :sbcl))))
         (is (null (mismatch%
-                   (pax::documentable-for-reference dref)
+                   (pax::documentable-for-dref dref)
                    `("Up: [Links and Systems](/pax:MGL-PAX:@LINKS-AND-SYSTEMS%20MGL-PAX:SECTION#%22mgl-pax%22%20ASDF%2FSYSTEM:SYSTEM)"
                      ,dref
                      "### PAX Entry Points"
@@ -2437,8 +2437,8 @@ docstring</li>
           do (let ((reference (dref object `(clhs ,locative))))
                (signals-not (error :msg ("REFERENCE=~S" reference))
                  (let ((url (let ((*standard-output* (make-broadcast-stream)))
-                              (pax::document-for-emacs/reference reference
-                                                                 nil))))
+                              (pax::document-for-emacs/unambiguous reference
+                                                                   nil))))
                    (is (stringp url))
                    (is (alexandria:starts-with-subseq "CLHS/" url)))))))
   (with-test ("ambiguous link")
